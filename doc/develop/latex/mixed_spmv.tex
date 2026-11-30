@@ -118,8 +118,8 @@ Add the random header to generate random vectors.
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueTypeIn, \textcolor{keyword}{typename} ValueTypeOut>}
 \DoxyCodeLine{\textcolor{keywordtype}{double} timing(std::shared\_ptr<const gko::Executor> exec,}
 \DoxyCodeLine{              std::shared\_ptr<const gko::LinOp> A,}
-\DoxyCodeLine{              std::shared\_ptr<\mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueTypeIn>}}> b,}
-\DoxyCodeLine{              std::shared\_ptr<\mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueTypeOut>}}> x)}
+\DoxyCodeLine{              std::shared\_ptr<\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueTypeIn>}}> b,}
+\DoxyCodeLine{              std::shared\_ptr<\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueTypeOut>}}> x)}
 \DoxyCodeLine{\{}
 \DoxyCodeLine{    \textcolor{keywordtype}{int} warmup = 2;}
 \DoxyCodeLine{    \textcolor{keywordtype}{int} rep = 10;}
@@ -188,7 +188,7 @@ copy the result back to x
 \end{DoxyCode}
 
 
-Use some shortcuts. In Ginkgo, vectors are seen as a \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko\+::matrix\+::\+Dense}} with one column/one row. The advantage of this concept is that using multiple vectors is a now a natural extension of adding columns/rows are necessary.
+Use some shortcuts. In Ginkgo, vectors are seen as a \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko\+::matrix\+::\+Multi\+Vector}} with one column/one row. The advantage of this concept is that using multiple vectors is a now a natural extension of adding columns/rows are necessary.
 
 
 \begin{DoxyCode}{0}
@@ -196,9 +196,9 @@ Use some shortcuts. In Ginkgo, vectors are seen as a \mbox{\hyperlink{classgko_1
 \DoxyCodeLine{\textcolor{keyword}{using} RealValueType = \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<HighPrecision>}};}
 \DoxyCodeLine{\textcolor{keyword}{using} LowPrecision = float;}
 \DoxyCodeLine{\textcolor{keyword}{using} IndexType = int;}
-\DoxyCodeLine{\textcolor{keyword}{using} hp\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<HighPrecision>}};}
-\DoxyCodeLine{\textcolor{keyword}{using} lp\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<LowPrecision>}};}
-\DoxyCodeLine{\textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<RealValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using} hp\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<HighPrecision>}};}
+\DoxyCodeLine{\textcolor{keyword}{using} lp\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<LowPrecision>}};}
+\DoxyCodeLine{\textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
 \end{DoxyCode}
 
 
@@ -306,7 +306,7 @@ copy the data from host to device
 \begin{DoxyCode}{0}
 \DoxyCodeLine{\textcolor{keyword}{auto} hp\_b = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{share}}(\mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(exec, host\_b));}
 \DoxyCodeLine{\textcolor{keyword}{auto} lp\_b = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{share}}(lp\_vec::create(exec));}
-\DoxyCodeLine{lp\_b-\/>copy\_from(hp\_b);}
+\DoxyCodeLine{hp\_b-\/>convert\_to(lp\_b);}
 \end{DoxyCode}
 
 
@@ -444,6 +444,7 @@ The following is the expected result (omp)\+:
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{preprocessor}{\#include <ginkgo/ginkgo.hpp>}}
 \DoxyCodeLine{}
+\DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{preprocessor}{\#include <fstream>}}
 \DoxyCodeLine{\textcolor{preprocessor}{\#include <iostream>}}
 \DoxyCodeLine{\textcolor{preprocessor}{\#include <map>}}
@@ -471,8 +472,8 @@ The following is the expected result (omp)\+:
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueTypeIn, \textcolor{keyword}{typename} ValueTypeOut>}
 \DoxyCodeLine{\textcolor{keywordtype}{double} timing(std::shared\_ptr<const gko::Executor> exec,}
 \DoxyCodeLine{              std::shared\_ptr<const gko::LinOp> A,}
-\DoxyCodeLine{              std::shared\_ptr<\mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueTypeIn>}}> b,}
-\DoxyCodeLine{              std::shared\_ptr<\mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueTypeOut>}}> x)}
+\DoxyCodeLine{              std::shared\_ptr<\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueTypeIn>}}> b,}
+\DoxyCodeLine{              std::shared\_ptr<\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueTypeOut>}}> x)}
 \DoxyCodeLine{\{}
 \DoxyCodeLine{    \textcolor{keywordtype}{int} warmup = 2;}
 \DoxyCodeLine{    \textcolor{keywordtype}{int} rep = 10;}
@@ -507,9 +508,9 @@ The following is the expected result (omp)\+:
 \DoxyCodeLine{    \textcolor{keyword}{using} RealValueType = \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<HighPrecision>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} LowPrecision = float;}
 \DoxyCodeLine{    \textcolor{keyword}{using} IndexType = int;}
-\DoxyCodeLine{    \textcolor{keyword}{using} hp\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<HighPrecision>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} lp\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<LowPrecision>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<RealValueType>}};}
+\DoxyCodeLine{    \textcolor{keyword}{using} hp\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<HighPrecision>}};}
+\DoxyCodeLine{    \textcolor{keyword}{using} lp\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<LowPrecision>}};}
+\DoxyCodeLine{    \textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} hp\_mtx = \mbox{\hyperlink{classgko_1_1matrix_1_1Ell}{gko::matrix::Ell<HighPrecision, IndexType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} lp\_mtx = \mbox{\hyperlink{classgko_1_1matrix_1_1Ell}{gko::matrix::Ell<LowPrecision, IndexType>}};}
 \DoxyCodeLine{}
@@ -556,7 +557,7 @@ The following is the expected result (omp)\+:
 \DoxyCodeLine{    \}}
 \DoxyCodeLine{    \textcolor{keyword}{auto} hp\_b = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{share}}(\mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(exec, host\_b));}
 \DoxyCodeLine{    \textcolor{keyword}{auto} lp\_b = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{share}}(lp\_vec::create(exec));}
-\DoxyCodeLine{    lp\_b-\/>copy\_from(hp\_b);}
+\DoxyCodeLine{    hp\_b-\/>convert\_to(lp\_b);}
 \DoxyCodeLine{}
 \DoxyCodeLine{    \textcolor{keyword}{auto} hp\_x = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{share}}(hp\_vec::create(exec, x\_dim));}
 \DoxyCodeLine{    \textcolor{keyword}{auto} lp\_x = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{share}}(lp\_vec::create(exec, x\_dim));}

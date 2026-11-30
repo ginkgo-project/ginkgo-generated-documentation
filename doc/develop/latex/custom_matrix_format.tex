@@ -75,7 +75,7 @@ This constructor will be called by the create method. Here we initialize the coe
 \DoxyCodeLine{    \{\}}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{protected}:}
-\DoxyCodeLine{    \textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}};}
+\DoxyCodeLine{    \textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} coef\_type = \mbox{\hyperlink{classgko_1_1array}{gko::array<ValueType>}};}
 \end{DoxyCode}
 
@@ -86,12 +86,13 @@ For simplicity, we assume that there is always only one right hand side and the 
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keywordtype}{void} apply\_impl(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* b, \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* x)\textcolor{keyword}{ const override}}
+\DoxyCodeLine{\textcolor{keywordtype}{void} apply\_impl(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* b,}
+\DoxyCodeLine{                \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* x)\textcolor{keyword}{ const override}}
 \DoxyCodeLine{\textcolor{keyword}{}\{}
 \end{DoxyCode}
 
 
-we only implement the operator for dense R\+HS. \mbox{\hyperlink{namespacegko_a618c9b64c35b0452240e9e57a9673b94}{gko\+::as}} will throw an exception if its argument is not Dense.
+we only implement the operator for dense R\+HS. \mbox{\hyperlink{namespacegko_a6a26f4824af31bd2c15b5546d3bb3542}{gko\+::as}} will throw an exception if its argument is not Multi\+Vector.
 
 
 \begin{DoxyCode}{0}
@@ -121,7 +122,7 @@ Open\+MP implementation
 \DoxyCodeLine{                \textcolor{keyword}{auto} b\_values = b-\/>get\_const\_values();}
 \DoxyCodeLine{                \textcolor{keyword}{auto} x\_values = x-\/>get\_values();}
 \DoxyCodeLine{\textcolor{preprocessor}{\#pragma omp parallel for}}
-\DoxyCodeLine{                \textcolor{keywordflow}{for} (std::size\_t i = 0; i < x-\/>\mbox{\hyperlink{classgko_1_1LinOp_a31b3c003388eb0b95393154f68c2b98d}{get\_size}}()[0]; ++i) \{}
+\DoxyCodeLine{                \textcolor{keywordflow}{for} (std::size\_t i = 0; i < x-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_ae666f37bdc1a176c632a7380c710abd6}{get\_size}}()[0]; ++i) \{}
 \DoxyCodeLine{                    \textcolor{keyword}{auto} coefs = coefficients.get\_const\_data();}
 \DoxyCodeLine{                    \textcolor{keyword}{auto} result = coefs[1] * b\_values[i];}
 \DoxyCodeLine{                    \textcolor{keywordflow}{if} (i > 0) \{}
@@ -142,7 +143,7 @@ C\+U\+DA implementation
 \begin{DoxyCode}{0}
 \DoxyCodeLine{\textcolor{keywordtype}{void} run(std::shared\_ptr<const gko::CudaExecutor>)\textcolor{keyword}{ const override}}
 \DoxyCodeLine{\textcolor{keyword}{}\{}
-\DoxyCodeLine{    stencil\_kernel(x-\/>\mbox{\hyperlink{classgko_1_1LinOp_a31b3c003388eb0b95393154f68c2b98d}{get\_size}}()[0], coefficients.get\_const\_data(),}
+\DoxyCodeLine{    stencil\_kernel(x-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_ae666f37bdc1a176c632a7380c710abd6}{get\_size}}()[0], coefficients.get\_const\_data(),}
 \DoxyCodeLine{                   b-\/>get\_const\_values(), x-\/>get\_values());}
 \DoxyCodeLine{\}}
 \end{DoxyCode}
@@ -166,8 +167,10 @@ There is also a version of the apply function which does the operation x = alpha
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    \textcolor{keywordtype}{void} apply\_impl(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* alpha, \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* b,}
-\DoxyCodeLine{                    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* beta, \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* x)\textcolor{keyword}{ const override}}
+\DoxyCodeLine{    \textcolor{keywordtype}{void} apply\_impl(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* alpha,}
+\DoxyCodeLine{                    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* b,}
+\DoxyCodeLine{                    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* beta,}
+\DoxyCodeLine{                    \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* x)\textcolor{keyword}{ const override}}
 \DoxyCodeLine{\textcolor{keyword}{    }\{}
 \DoxyCodeLine{        \textcolor{keyword}{auto} dense\_b = gko::as<vec>(b);}
 \DoxyCodeLine{        \textcolor{keyword}{auto} dense\_x = gko::as<vec>(x);}
@@ -217,7 +220,7 @@ Generates the R\+HS vector given {\ttfamily f} and the boundary conditions.
 \begin{DoxyCode}{0}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} Closure, \textcolor{keyword}{typename} ValueType>}
 \DoxyCodeLine{\textcolor{keywordtype}{void} generate\_rhs(Closure f, ValueType u0, ValueType u1,}
-\DoxyCodeLine{                  \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* rhs)}
+\DoxyCodeLine{                  \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* rhs)}
 \DoxyCodeLine{\{}
 \DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} discretization\_points = \mbox{\hyperlink{namespacegko_1_1solver_a82d21321745fbd3dc65c276d5838bb8aa83ff9f9e3dd7561d3dd91204cf546b7e}{rhs}}-\/>get\_size()[0];}
 \DoxyCodeLine{    \textcolor{keyword}{auto} values = \mbox{\hyperlink{namespacegko_1_1solver_a82d21321745fbd3dc65c276d5838bb8aa83ff9f9e3dd7561d3dd91204cf546b7e}{rhs}}-\/>get\_values();}
@@ -238,11 +241,11 @@ Prints the solution {\ttfamily u}.
 \begin{DoxyCode}{0}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
 \DoxyCodeLine{\textcolor{keywordtype}{void} print\_solution(ValueType u0, ValueType u1,}
-\DoxyCodeLine{                    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* u)}
+\DoxyCodeLine{                    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* u)}
 \DoxyCodeLine{\{}
 \DoxyCodeLine{    std::cout << u0 << \textcolor{charliteral}{'\(\backslash\)n'};}
-\DoxyCodeLine{    \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} i = 0; i < u-\/>\mbox{\hyperlink{classgko_1_1LinOp_a31b3c003388eb0b95393154f68c2b98d}{get\_size}}()[0]; ++i) \{}
-\DoxyCodeLine{        std::cout << u-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1Dense_ab83c739c1b11abaecc3bfd89506f6c9c}{get\_const\_values}}()[i] << \textcolor{charliteral}{'\(\backslash\)n'};}
+\DoxyCodeLine{    \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} i = 0; i < u-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_ae666f37bdc1a176c632a7380c710abd6}{get\_size}}()[0]; ++i) \{}
+\DoxyCodeLine{        std::cout << u-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector_a5aa6a4068831146f6eead66faedf62db}{get\_const\_values}}()[i] << \textcolor{charliteral}{'\(\backslash\)n'};}
 \DoxyCodeLine{    \}}
 \DoxyCodeLine{    std::cout << u1 << std::endl;}
 \DoxyCodeLine{\}}
@@ -255,7 +258,7 @@ Computes the 1-\/norm of the error given the computed {\ttfamily u} and the corr
 \begin{DoxyCode}{0}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} Closure, \textcolor{keyword}{typename} ValueType>}
 \DoxyCodeLine{\textcolor{keywordtype}{double} calculate\_error(\textcolor{keywordtype}{int} discretization\_points,}
-\DoxyCodeLine{                       \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* u,}
+\DoxyCodeLine{                       \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* u,}
 \DoxyCodeLine{                       Closure correct\_u)}
 \DoxyCodeLine{\{}
 \DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} h = 1.0 / (discretization\_points + 1);}
@@ -264,7 +267,7 @@ Computes the 1-\/norm of the error given the computed {\ttfamily u} and the corr
 \DoxyCodeLine{        \textcolor{keyword}{using} std::abs;}
 \DoxyCodeLine{        \textcolor{keyword}{const} \textcolor{keyword}{auto} xi = (i + 1) * h;}
 \DoxyCodeLine{        error +=}
-\DoxyCodeLine{            \mbox{\hyperlink{namespacegko_a99791881a0d56a1c5392ce52b4dce1ac}{abs}}(u-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1Dense_ab83c739c1b11abaecc3bfd89506f6c9c}{get\_const\_values}}()[i] -\/ correct\_u(xi)) / \mbox{\hyperlink{namespacegko_a99791881a0d56a1c5392ce52b4dce1ac}{abs}}(correct\_u(xi));}
+\DoxyCodeLine{            \mbox{\hyperlink{namespacegko_a99791881a0d56a1c5392ce52b4dce1ac}{abs}}(u-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector_a5aa6a4068831146f6eead66faedf62db}{get\_const\_values}}()[i] -\/ correct\_u(xi)) / \mbox{\hyperlink{namespacegko_a99791881a0d56a1c5392ce52b4dce1ac}{abs}}(correct\_u(xi));}
 \DoxyCodeLine{    \}}
 \DoxyCodeLine{    \textcolor{keywordflow}{return} error;}
 \DoxyCodeLine{\}}
@@ -283,7 +286,7 @@ Some shortcuts
 \DoxyCodeLine{\textcolor{keyword}{using} RealValueType = \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}};}
 \DoxyCodeLine{\textcolor{keyword}{using} IndexType = int;}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
 \DoxyCodeLine{\textcolor{keyword}{using} mtx = \mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{gko::matrix::Csr<ValueType, IndexType>}};}
 \DoxyCodeLine{\textcolor{keyword}{using} cg = \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<ValueType>}};}
 \end{DoxyCode}
@@ -430,10 +433,11 @@ notice how our custom Stencil\+Matrix can be used in the same way as any built-\
 \DoxyCodeLine{    \{\}}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{protected}:}
-\DoxyCodeLine{    \textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}};}
+\DoxyCodeLine{    \textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} coef\_type = \mbox{\hyperlink{classgko_1_1array}{gko::array<ValueType>}};}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keywordtype}{void} apply\_impl(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* b, \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* x)\textcolor{keyword}{ const override}}
+\DoxyCodeLine{    \textcolor{keywordtype}{void} apply\_impl(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* b,}
+\DoxyCodeLine{                    \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* x)\textcolor{keyword}{ const override}}
 \DoxyCodeLine{\textcolor{keyword}{    }\{}
 \DoxyCodeLine{        \textcolor{keyword}{auto} dense\_b = gko::as<vec>(b);}
 \DoxyCodeLine{        \textcolor{keyword}{auto} dense\_x = gko::as<vec>(x);}
@@ -449,7 +453,7 @@ notice how our custom Stencil\+Matrix can be used in the same way as any built-\
 \DoxyCodeLine{                \textcolor{keyword}{auto} b\_values = b-\/>get\_const\_values();}
 \DoxyCodeLine{                \textcolor{keyword}{auto} x\_values = x-\/>get\_values();}
 \DoxyCodeLine{\textcolor{preprocessor}{\#pragma omp parallel for}}
-\DoxyCodeLine{                \textcolor{keywordflow}{for} (std::size\_t i = 0; i < x-\/>\mbox{\hyperlink{classgko_1_1LinOp_a31b3c003388eb0b95393154f68c2b98d}{get\_size}}()[0]; ++i) \{}
+\DoxyCodeLine{                \textcolor{keywordflow}{for} (std::size\_t i = 0; i < x-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_ae666f37bdc1a176c632a7380c710abd6}{get\_size}}()[0]; ++i) \{}
 \DoxyCodeLine{                    \textcolor{keyword}{auto} coefs = coefficients.get\_const\_data();}
 \DoxyCodeLine{                    \textcolor{keyword}{auto} result = coefs[1] * b\_values[i];}
 \DoxyCodeLine{                    \textcolor{keywordflow}{if} (i > 0) \{}
@@ -464,7 +468,7 @@ notice how our custom Stencil\+Matrix can be used in the same way as any built-\
 \DoxyCodeLine{}
 \DoxyCodeLine{            \textcolor{keywordtype}{void} run(std::shared\_ptr<const gko::CudaExecutor>)\textcolor{keyword}{ const override}}
 \DoxyCodeLine{\textcolor{keyword}{            }\{}
-\DoxyCodeLine{                stencil\_kernel(x-\/>\mbox{\hyperlink{classgko_1_1LinOp_a31b3c003388eb0b95393154f68c2b98d}{get\_size}}()[0], coefficients.get\_const\_data(),}
+\DoxyCodeLine{                stencil\_kernel(x-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_ae666f37bdc1a176c632a7380c710abd6}{get\_size}}()[0], coefficients.get\_const\_data(),}
 \DoxyCodeLine{                               b-\/>get\_const\_values(), x-\/>get\_values());}
 \DoxyCodeLine{            \}}
 \DoxyCodeLine{}
@@ -477,8 +481,10 @@ notice how our custom Stencil\+Matrix can be used in the same way as any built-\
 \DoxyCodeLine{            stencil\_operation(coefficients, dense\_b, dense\_x));}
 \DoxyCodeLine{    \}}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keywordtype}{void} apply\_impl(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* alpha, \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* b,}
-\DoxyCodeLine{                    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* beta, \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* x)\textcolor{keyword}{ const override}}
+\DoxyCodeLine{    \textcolor{keywordtype}{void} apply\_impl(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* alpha,}
+\DoxyCodeLine{                    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* b,}
+\DoxyCodeLine{                    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* beta,}
+\DoxyCodeLine{                    \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* x)\textcolor{keyword}{ const override}}
 \DoxyCodeLine{\textcolor{keyword}{    }\{}
 \DoxyCodeLine{        \textcolor{keyword}{auto} dense\_b = gko::as<vec>(b);}
 \DoxyCodeLine{        \textcolor{keyword}{auto} dense\_x = gko::as<vec>(x);}
@@ -518,7 +524,7 @@ notice how our custom Stencil\+Matrix can be used in the same way as any built-\
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} Closure, \textcolor{keyword}{typename} ValueType>}
 \DoxyCodeLine{\textcolor{keywordtype}{void} generate\_rhs(Closure f, ValueType u0, ValueType u1,}
-\DoxyCodeLine{                  \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* rhs)}
+\DoxyCodeLine{                  \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* rhs)}
 \DoxyCodeLine{\{}
 \DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} discretization\_points = \mbox{\hyperlink{namespacegko_1_1solver_a82d21321745fbd3dc65c276d5838bb8aa83ff9f9e3dd7561d3dd91204cf546b7e}{rhs}}-\/>get\_size()[0];}
 \DoxyCodeLine{    \textcolor{keyword}{auto} values = \mbox{\hyperlink{namespacegko_1_1solver_a82d21321745fbd3dc65c276d5838bb8aa83ff9f9e3dd7561d3dd91204cf546b7e}{rhs}}-\/>get\_values();}
@@ -534,11 +540,11 @@ notice how our custom Stencil\+Matrix can be used in the same way as any built-\
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
 \DoxyCodeLine{\textcolor{keywordtype}{void} print\_solution(ValueType u0, ValueType u1,}
-\DoxyCodeLine{                    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* u)}
+\DoxyCodeLine{                    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* u)}
 \DoxyCodeLine{\{}
 \DoxyCodeLine{    std::cout << u0 << \textcolor{charliteral}{'\(\backslash\)n'};}
-\DoxyCodeLine{    \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} i = 0; i < u-\/>\mbox{\hyperlink{classgko_1_1LinOp_a31b3c003388eb0b95393154f68c2b98d}{get\_size}}()[0]; ++i) \{}
-\DoxyCodeLine{        std::cout << u-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1Dense_ab83c739c1b11abaecc3bfd89506f6c9c}{get\_const\_values}}()[i] << \textcolor{charliteral}{'\(\backslash\)n'};}
+\DoxyCodeLine{    \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} i = 0; i < u-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_ae666f37bdc1a176c632a7380c710abd6}{get\_size}}()[0]; ++i) \{}
+\DoxyCodeLine{        std::cout << u-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector_a5aa6a4068831146f6eead66faedf62db}{get\_const\_values}}()[i] << \textcolor{charliteral}{'\(\backslash\)n'};}
 \DoxyCodeLine{    \}}
 \DoxyCodeLine{    std::cout << u1 << std::endl;}
 \DoxyCodeLine{\}}
@@ -546,7 +552,7 @@ notice how our custom Stencil\+Matrix can be used in the same way as any built-\
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} Closure, \textcolor{keyword}{typename} ValueType>}
 \DoxyCodeLine{\textcolor{keywordtype}{double} calculate\_error(\textcolor{keywordtype}{int} discretization\_points,}
-\DoxyCodeLine{                       \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* u,}
+\DoxyCodeLine{                       \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* u,}
 \DoxyCodeLine{                       Closure correct\_u)}
 \DoxyCodeLine{\{}
 \DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} h = 1.0 / (discretization\_points + 1);}
@@ -555,7 +561,7 @@ notice how our custom Stencil\+Matrix can be used in the same way as any built-\
 \DoxyCodeLine{        \textcolor{keyword}{using} std::abs;}
 \DoxyCodeLine{        \textcolor{keyword}{const} \textcolor{keyword}{auto} xi = (i + 1) * h;}
 \DoxyCodeLine{        error +=}
-\DoxyCodeLine{            \mbox{\hyperlink{namespacegko_a99791881a0d56a1c5392ce52b4dce1ac}{abs}}(u-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1Dense_ab83c739c1b11abaecc3bfd89506f6c9c}{get\_const\_values}}()[i] -\/ correct\_u(xi)) / \mbox{\hyperlink{namespacegko_a99791881a0d56a1c5392ce52b4dce1ac}{abs}}(correct\_u(xi));}
+\DoxyCodeLine{            \mbox{\hyperlink{namespacegko_a99791881a0d56a1c5392ce52b4dce1ac}{abs}}(u-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector_a5aa6a4068831146f6eead66faedf62db}{get\_const\_values}}()[i] -\/ correct\_u(xi)) / \mbox{\hyperlink{namespacegko_a99791881a0d56a1c5392ce52b4dce1ac}{abs}}(correct\_u(xi));}
 \DoxyCodeLine{    \}}
 \DoxyCodeLine{    \textcolor{keywordflow}{return} error;}
 \DoxyCodeLine{\}}
@@ -567,7 +573,7 @@ notice how our custom Stencil\+Matrix can be used in the same way as any built-\
 \DoxyCodeLine{    \textcolor{keyword}{using} RealValueType = \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} IndexType = int;}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}};}
+\DoxyCodeLine{    \textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} mtx = \mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{gko::matrix::Csr<ValueType, IndexType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} cg = \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<ValueType>}};}
 \DoxyCodeLine{}

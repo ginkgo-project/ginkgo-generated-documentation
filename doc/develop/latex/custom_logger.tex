@@ -91,12 +91,12 @@ Add the vector header for storing the logger\textquotesingle{}s data
 \end{DoxyCode}
 
 
-Utility function which returns the first element (position \mbox{[}0, 0\mbox{]}) from a given \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko\+::matrix\+::\+Dense}} matrix / vector.
+Utility function which returns the first element (position \mbox{[}0, 0\mbox{]}) from a given \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko\+::matrix\+::\+Multi\+Vector}}.
 
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
-\DoxyCodeLine{ValueType get\_first\_element(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* mtx)}
+\DoxyCodeLine{ValueType get\_first\_element(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* mtx)}
 \DoxyCodeLine{\{}
 \end{DoxyCode}
 
@@ -105,18 +105,18 @@ Copy the matrix / vector to the host device before accessing the value in case i
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    \textcolor{keywordflow}{return} mtx-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_ab40586bff071b7f11c2cf6b5cbf598eb}{get\_executor}}()-\/>copy\_val\_to\_host(mtx-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1Dense_ab83c739c1b11abaecc3bfd89506f6c9c}{get\_const\_values}}());}
+\DoxyCodeLine{    \textcolor{keywordflow}{return} mtx-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_ab40586bff071b7f11c2cf6b5cbf598eb}{get\_executor}}()-\/>copy\_val\_to\_host(mtx-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector_a5aa6a4068831146f6eead66faedf62db}{get\_const\_values}}());}
 \DoxyCodeLine{\}}
 \end{DoxyCode}
 
 
-Utility function which computes the norm of a Ginkgo \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko\+::matrix\+::\+Dense}} vector.
+Utility function which computes the norm of a Ginkgo \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko\+::matrix\+::\+Multi\+Vector}} vector.
 
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
 \DoxyCodeLine{\mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}} compute\_norm(}
-\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* b)}
+\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* b)}
 \DoxyCodeLine{\{}
 \end{DoxyCode}
 
@@ -133,9 +133,8 @@ Initialize a result scalar containing the value 0.\+0.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} b\_norm =}
-\DoxyCodeLine{    gko::initialize<gko::matrix::Dense<gko::remove\_complex<ValueType>>>(}
-\DoxyCodeLine{        \{0.0\}, exec);}
+\DoxyCodeLine{\textcolor{keyword}{auto} b\_norm = \mbox{\hyperlink{group__LinOp_ga2f54bac1e95fb3ef03974fa9c9088491}{gko::initialize}}<}
+\DoxyCodeLine{    \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<gko::remove\_complex<ValueType>}}>>(\{0.0\}, exec);}
 \end{DoxyCode}
 
 
@@ -143,7 +142,7 @@ Use the dense {\ttfamily compute\+\_\+norm2} function to compute the norm.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{b-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1Dense_aed62418c4ecb58c4855b0bea1b7a680d}{compute\_norm2}}(b\_norm);}
+\DoxyCodeLine{b-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a20162b19939fdd6aff425a5744a57f9e}{compute\_norm2}}(b\_norm);}
 \end{DoxyCode}
 
 
@@ -229,8 +228,8 @@ Print a separation line
 \DoxyCodeLine{              << std::setw(26) << \textcolor{charliteral}{'|'} << std::setfill(\textcolor{charliteral}{' '}) << std::endl;}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keyword}{using} gko\_dense = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}};}
-\DoxyCodeLine{\textcolor{keyword}{using} gko\_real\_dense = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<RealValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using} gko\_dense = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using} gko\_real\_dense = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
 \end{DoxyCode}
 
 
@@ -238,14 +237,14 @@ Customize the logging hook which is called everytime an iteration is completed
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keywordtype}{void} on\_iteration\_complete(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* solver, \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* b,}
-\DoxyCodeLine{                           \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* solution,}
-\DoxyCodeLine{                           \textcolor{keyword}{const} \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\& iteration,}
-\DoxyCodeLine{                           \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* residual,}
-\DoxyCodeLine{                           \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* residual\_norm,}
-\DoxyCodeLine{                           \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* implicit\_sq\_residual\_norm,}
-\DoxyCodeLine{                           \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1array}{gko::array<gko::stopping\_status>}}*,}
-\DoxyCodeLine{                           \textcolor{keywordtype}{bool})\textcolor{keyword}{ const override}}
+\DoxyCodeLine{\textcolor{keywordtype}{void} on\_iteration\_complete(}
+\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* solver, \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* b,}
+\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* solution,}
+\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\& iteration,}
+\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* residual,}
+\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* residual\_norm,}
+\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* implicit\_sq\_residual\_norm,}
+\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1array}{gko::array<gko::stopping\_status>}}*, \textcolor{keywordtype}{bool})\textcolor{keyword}{ const override}}
 \DoxyCodeLine{\textcolor{keyword}{}\{}
 \end{DoxyCode}
 
@@ -448,15 +447,15 @@ Vector which stores all the iteration numbers
 \end{DoxyCode}
 
 
-Use some shortcuts. In Ginkgo, vectors are seen as a \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko\+::matrix\+::\+Dense}} with one column/one row. The advantage of this concept is that using multiple vectors is a now a natural extension of adding columns/rows are necessary.
+Use some shortcuts. In Ginkgo, vectors are seen as a \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko\+::matrix\+::\+Multi\+Vector}} with one column/one row. The advantage of this concept is that using multiple vectors is a now a natural extension of adding columns/rows are necessary.
 
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{\textcolor{keyword}{using} ValueType = double;}
 \DoxyCodeLine{\textcolor{keyword}{using} RealValueType = \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}};}
 \DoxyCodeLine{\textcolor{keyword}{using} IndexType = int;}
-\DoxyCodeLine{\textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}};}
-\DoxyCodeLine{\textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<RealValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
 \end{DoxyCode}
 
 
@@ -622,7 +621,7 @@ To measure if your solution has actually converged, you can measure the error of
 \DoxyCodeLine{    \textcolor{keyword}{auto} neg\_one = gko::initialize<vec>(\{-\/1.0\}, exec);}
 \DoxyCodeLine{    \textcolor{keyword}{auto} res = gko::initialize<real\_vec>(\{0.0\}, exec);}
 \DoxyCodeLine{    A-\/>apply(one, x, neg\_one, b);}
-\DoxyCodeLine{    b-\/>compute\_norm2(res);}
+\DoxyCodeLine{    b-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a20162b19939fdd6aff425a5744a57f9e}{compute\_norm2}}(res);}
 \DoxyCodeLine{}
 \DoxyCodeLine{    std::cout << \textcolor{stringliteral}{"Residual norm sqrt(r\string^T r):\(\backslash\)n"};}
 \DoxyCodeLine{    \mbox{\hyperlink{namespacegko_a577a2f0345ee607f64277b3364b6431b}{write}}(std::cout, res);}
@@ -700,6 +699,7 @@ The following is the expected result\+:
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{preprocessor}{\#include <ginkgo/ginkgo.hpp>}}
 \DoxyCodeLine{}
+\DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{preprocessor}{\#include <fstream>}}
 \DoxyCodeLine{\textcolor{preprocessor}{\#include <map>}}
 \DoxyCodeLine{\textcolor{preprocessor}{\#include <iomanip>}}
@@ -710,21 +710,20 @@ The following is the expected result\+:
 \DoxyCodeLine{}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
-\DoxyCodeLine{ValueType get\_first\_element(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* mtx)}
+\DoxyCodeLine{ValueType get\_first\_element(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* mtx)}
 \DoxyCodeLine{\{}
-\DoxyCodeLine{    \textcolor{keywordflow}{return} mtx-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_ab40586bff071b7f11c2cf6b5cbf598eb}{get\_executor}}()-\/>copy\_val\_to\_host(mtx-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1Dense_ab83c739c1b11abaecc3bfd89506f6c9c}{get\_const\_values}}());}
+\DoxyCodeLine{    \textcolor{keywordflow}{return} mtx-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_ab40586bff071b7f11c2cf6b5cbf598eb}{get\_executor}}()-\/>copy\_val\_to\_host(mtx-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector_a5aa6a4068831146f6eead66faedf62db}{get\_const\_values}}());}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
 \DoxyCodeLine{\mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}} compute\_norm(}
-\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* b)}
+\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* b)}
 \DoxyCodeLine{\{}
 \DoxyCodeLine{    \textcolor{keyword}{auto} exec = b-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_ab40586bff071b7f11c2cf6b5cbf598eb}{get\_executor}}();}
-\DoxyCodeLine{    \textcolor{keyword}{auto} b\_norm =}
-\DoxyCodeLine{        gko::initialize<gko::matrix::Dense<gko::remove\_complex<ValueType>>>(}
-\DoxyCodeLine{            \{0.0\}, exec);}
-\DoxyCodeLine{    b-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1Dense_aed62418c4ecb58c4855b0bea1b7a680d}{compute\_norm2}}(b\_norm);}
+\DoxyCodeLine{    \textcolor{keyword}{auto} b\_norm = \mbox{\hyperlink{group__LinOp_ga2f54bac1e95fb3ef03974fa9c9088491}{gko::initialize}}<}
+\DoxyCodeLine{        \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<gko::remove\_complex<ValueType>}}>>(\{0.0\}, exec);}
+\DoxyCodeLine{    b-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a20162b19939fdd6aff425a5744a57f9e}{compute\_norm2}}(b\_norm);}
 \DoxyCodeLine{    \textcolor{keywordflow}{return} get\_first\_element(b\_norm.get());}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
@@ -755,18 +754,18 @@ The following is the expected result\+:
 \DoxyCodeLine{                  << std::setw(26) << \textcolor{charliteral}{'|'} << std::setfill(\textcolor{charliteral}{' '}) << std::endl;}
 \DoxyCodeLine{    \}}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{using} gko\_dense = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} gko\_real\_dense = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<RealValueType>}};}
+\DoxyCodeLine{    \textcolor{keyword}{using} gko\_dense = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{    \textcolor{keyword}{using} gko\_real\_dense = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keywordtype}{void} on\_iteration\_complete(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* solver, \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* b,}
-\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* solution,}
-\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\& iteration,}
-\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* residual,}
-\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* residual\_norm,}
-\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* implicit\_sq\_residual\_norm,}
-\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1array}{gko::array<gko::stopping\_status>}}*,}
-\DoxyCodeLine{                               \textcolor{keywordtype}{bool})\textcolor{keyword}{ const override}}
+\DoxyCodeLine{    \textcolor{keywordtype}{void} on\_iteration\_complete(}
+\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* solver, \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* b,}
+\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* solution,}
+\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\& iteration,}
+\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* residual,}
+\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* residual\_norm,}
+\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* implicit\_sq\_residual\_norm,}
+\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1array}{gko::array<gko::stopping\_status>}}*, \textcolor{keywordtype}{bool})\textcolor{keyword}{ const override}}
 \DoxyCodeLine{\textcolor{keyword}{    }\{}
 \DoxyCodeLine{        \textcolor{keywordflow}{if} (residual\_norm) \{}
 \DoxyCodeLine{            \textcolor{keyword}{auto} dense\_norm = gko::as<gko\_real\_dense>(residual\_norm);}
@@ -819,8 +818,8 @@ The following is the expected result\+:
 \DoxyCodeLine{    \textcolor{keyword}{using} ValueType = double;}
 \DoxyCodeLine{    \textcolor{keyword}{using} RealValueType = \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} IndexType = int;}
-\DoxyCodeLine{    \textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<RealValueType>}};}
+\DoxyCodeLine{    \textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{    \textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} mtx = \mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{gko::matrix::Csr<ValueType, IndexType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} cg = \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<ValueType>}};}
 \DoxyCodeLine{}
@@ -883,7 +882,7 @@ The following is the expected result\+:
 \DoxyCodeLine{    \textcolor{keyword}{auto} neg\_one = gko::initialize<vec>(\{-\/1.0\}, exec);}
 \DoxyCodeLine{    \textcolor{keyword}{auto} res = gko::initialize<real\_vec>(\{0.0\}, exec);}
 \DoxyCodeLine{    A-\/>apply(one, x, neg\_one, b);}
-\DoxyCodeLine{    b-\/>compute\_norm2(res);}
+\DoxyCodeLine{    b-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a20162b19939fdd6aff425a5744a57f9e}{compute\_norm2}}(res);}
 \DoxyCodeLine{}
 \DoxyCodeLine{    std::cout << \textcolor{stringliteral}{"Residual norm sqrt(r\string^T r):\(\backslash\)n"};}
 \DoxyCodeLine{    \mbox{\hyperlink{namespacegko_a577a2f0345ee607f64277b3364b6431b}{write}}(std::cout, res);}

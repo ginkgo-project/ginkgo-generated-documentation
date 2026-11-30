@@ -84,6 +84,7 @@ This example can be used to inspect the convergence behavior of parallel incompl
 \DoxyCodeLine{\{}
 \DoxyCodeLine{    \textcolor{keyword}{using} ValueType = double;}
 \DoxyCodeLine{    \textcolor{keyword}{using} IndexType = int;}
+\DoxyCodeLine{    \textcolor{keyword}{using} Csr = \mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{gko::matrix::Csr<ValueType, IndexType>}};}
 \end{DoxyCode}
 
 
@@ -160,9 +161,10 @@ load matrix file into Csr format
 \DoxyCodeLine{        \}}
 \DoxyCodeLine{    \};}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}} = gko::initialize<gko::matrix::Dense<ValueType>>(\{1.0\}, exec);}
+\DoxyCodeLine{    \textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}} =}
+\DoxyCodeLine{        gko::initialize<gko::matrix::MultiVector<ValueType>>(\{1.0\}, exec);}
 \DoxyCodeLine{    \textcolor{keyword}{auto} minus\_one =}
-\DoxyCodeLine{        gko::initialize<gko::matrix::Dense<ValueType>>(\{-\/1.0\}, exec);}
+\DoxyCodeLine{        gko::initialize<gko::matrix::MultiVector<ValueType>>(\{-\/1.0\}, exec);}
 \DoxyCodeLine{    \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} it = 1; it <= max\_iterations; ++it) \{}
 \DoxyCodeLine{        \textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a9549dd6065d019211460c59a86dd6536}{factory}} = factory\_generator(it);}
 \DoxyCodeLine{        std::cout << it << \textcolor{charliteral}{';'};}
@@ -174,9 +176,11 @@ load matrix file into Csr format
 \DoxyCodeLine{                gko::as<gko::Composition<ValueType>>(\mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a9549dd6065d019211460c59a86dd6536}{factory}}-\/>generate(mtx));}
 \DoxyCodeLine{            exec-\/>synchronize();}
 \DoxyCodeLine{            \textcolor{keyword}{auto} toc = std::chrono::high\_resolution\_clock::now();}
-\DoxyCodeLine{            \textcolor{keyword}{auto} residual = \mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(exec, mtx);}
-\DoxyCodeLine{            result-\/>get\_operators()[0]-\/>apply(one, result-\/>get\_operators()[1],}
-\DoxyCodeLine{                                              minus\_one, residual);}
+\DoxyCodeLine{            \textcolor{keyword}{auto} residual =}
+\DoxyCodeLine{                gko::as<Csr>(result-\/>get\_operators()[0])}
+\DoxyCodeLine{                    -\/>multiply\_add(one,}
+\DoxyCodeLine{                                   gko::as<Csr>(result-\/>get\_operators()[1]),}
+\DoxyCodeLine{                                   minus\_one, mtx);}
 \DoxyCodeLine{            times.push\_back(}
 \DoxyCodeLine{                std::chrono::duration\_cast<std::chrono::nanoseconds>(toc -\/ tic)}
 \DoxyCodeLine{                    .count());}
@@ -301,6 +305,7 @@ When specifying an executor\+:
 \DoxyCodeLine{\{}
 \DoxyCodeLine{    \textcolor{keyword}{using} ValueType = double;}
 \DoxyCodeLine{    \textcolor{keyword}{using} IndexType = int;}
+\DoxyCodeLine{    \textcolor{keyword}{using} Csr = \mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{gko::matrix::Csr<ValueType, IndexType>}};}
 \DoxyCodeLine{}
 \DoxyCodeLine{    \textcolor{keywordflow}{if} (argc < 2 || executors.find(argv[1]) == executors.end()) \{}
 \DoxyCodeLine{        std::cerr << \textcolor{stringliteral}{"Usage: executable"}}
@@ -353,9 +358,10 @@ When specifying an executor\+:
 \DoxyCodeLine{        \}}
 \DoxyCodeLine{    \};}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}} = gko::initialize<gko::matrix::Dense<ValueType>>(\{1.0\}, exec);}
+\DoxyCodeLine{    \textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}} =}
+\DoxyCodeLine{        gko::initialize<gko::matrix::MultiVector<ValueType>>(\{1.0\}, exec);}
 \DoxyCodeLine{    \textcolor{keyword}{auto} minus\_one =}
-\DoxyCodeLine{        gko::initialize<gko::matrix::Dense<ValueType>>(\{-\/1.0\}, exec);}
+\DoxyCodeLine{        gko::initialize<gko::matrix::MultiVector<ValueType>>(\{-\/1.0\}, exec);}
 \DoxyCodeLine{    \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} it = 1; it <= max\_iterations; ++it) \{}
 \DoxyCodeLine{        \textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a9549dd6065d019211460c59a86dd6536}{factory}} = factory\_generator(it);}
 \DoxyCodeLine{        std::cout << it << \textcolor{charliteral}{';'};}
@@ -367,9 +373,11 @@ When specifying an executor\+:
 \DoxyCodeLine{                gko::as<gko::Composition<ValueType>>(\mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a9549dd6065d019211460c59a86dd6536}{factory}}-\/>generate(mtx));}
 \DoxyCodeLine{            exec-\/>synchronize();}
 \DoxyCodeLine{            \textcolor{keyword}{auto} toc = std::chrono::high\_resolution\_clock::now();}
-\DoxyCodeLine{            \textcolor{keyword}{auto} residual = \mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(exec, mtx);}
-\DoxyCodeLine{            result-\/>get\_operators()[0]-\/>apply(one, result-\/>get\_operators()[1],}
-\DoxyCodeLine{                                              minus\_one, residual);}
+\DoxyCodeLine{            \textcolor{keyword}{auto} residual =}
+\DoxyCodeLine{                gko::as<Csr>(result-\/>get\_operators()[0])}
+\DoxyCodeLine{                    -\/>multiply\_add(one,}
+\DoxyCodeLine{                                   gko::as<Csr>(result-\/>get\_operators()[1]),}
+\DoxyCodeLine{                                   minus\_one, mtx);}
 \DoxyCodeLine{            times.push\_back(}
 \DoxyCodeLine{                std::chrono::duration\_cast<std::chrono::nanoseconds>(toc -\/ tic)}
 \DoxyCodeLine{                    .count());}

@@ -33,11 +33,11 @@ This example runs a solver on a test problem and shows how to use loggers to deb
 \DoxyCodeLine{}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
-\DoxyCodeLine{\textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
-\DoxyCodeLine{\textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<gko::remove\_complex<ValueType>}}>;}
+\DoxyCodeLine{\textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<gko::remove\_complex<ValueType>}}>;}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{namespace }utils \{}
@@ -90,7 +90,7 @@ utilities for computing norms and residuals
 \DoxyCodeLine{    \textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}} = gko::initialize<vec<ValueType>>(\{1.0\}, exec);}
 \DoxyCodeLine{    \textcolor{keyword}{auto} neg\_one = gko::initialize<vec<ValueType>>(\{-\/1.0\}, exec);}
 \DoxyCodeLine{    \textcolor{keyword}{auto} res = \mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(b);}
-\DoxyCodeLine{    system\_matrix-\/>\mbox{\hyperlink{classgko_1_1LinOp_af9979dfd1401bd219b02caaaa445b893}{apply}}(one, x, neg\_one, res);}
+\DoxyCodeLine{    system\_matrix-\/>\mbox{\hyperlink{classgko_1_1LinOp_a4d1506d719a96b51568a2158ab45acc9}{apply}}(one, x, neg\_one, res);}
 \DoxyCodeLine{    \textcolor{keywordflow}{return} compute\_norm(res.get());}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
@@ -291,21 +291,22 @@ Depending on the available information, store the norm or compute it from the re
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    \textcolor{keywordtype}{void} on\_iteration\_complete(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}*, \textcolor{keyword}{const} \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\&,}
-\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* residual,}
-\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* solution,}
-\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* residual\_norm)\textcolor{keyword}{ const override}}
+\DoxyCodeLine{    \textcolor{keywordtype}{void} on\_iteration\_complete(}
+\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}*, \textcolor{keyword}{const} \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\&,}
+\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* residual,}
+\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* solution,}
+\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* residual\_norm)\textcolor{keyword}{ const override}}
 \DoxyCodeLine{\textcolor{keyword}{    }\{}
 \DoxyCodeLine{        \textcolor{keywordflow}{if} (residual\_norm) \{}
 \DoxyCodeLine{            rec\_res\_norms.push\_back(utils::get\_first\_element(}
-\DoxyCodeLine{                \mbox{\hyperlink{namespacegko_a618c9b64c35b0452240e9e57a9673b94}{gko::as}}<real\_vec<ValueType>>(residual\_norm)));}
+\DoxyCodeLine{                \mbox{\hyperlink{namespacegko_a6a26f4824af31bd2c15b5546d3bb3542}{gko::as}}<real\_vec<ValueType>>(residual\_norm)));}
 \DoxyCodeLine{        \} \textcolor{keywordflow}{else} \{}
 \DoxyCodeLine{            rec\_res\_norms.push\_back(}
-\DoxyCodeLine{                utils::compute\_norm(\mbox{\hyperlink{namespacegko_a618c9b64c35b0452240e9e57a9673b94}{gko::as}}<vec<ValueType>>(residual)));}
+\DoxyCodeLine{                utils::compute\_norm(\mbox{\hyperlink{namespacegko_a6a26f4824af31bd2c15b5546d3bb3542}{gko::as}}<vec<ValueType>>(residual)));}
 \DoxyCodeLine{        \}}
 \DoxyCodeLine{        \textcolor{keywordflow}{if} (solution) \{}
 \DoxyCodeLine{            true\_res\_norms.push\_back(utils::compute\_residual\_norm(}
-\DoxyCodeLine{                matrix, b, \mbox{\hyperlink{namespacegko_a618c9b64c35b0452240e9e57a9673b94}{gko::as}}<vec<ValueType>>(solution)));}
+\DoxyCodeLine{                matrix, b, \mbox{\hyperlink{namespacegko_a6a26f4824af31bd2c15b5546d3bb3542}{gko::as}}<vec<ValueType>>(solution)));}
 \DoxyCodeLine{        \} \textcolor{keywordflow}{else} \{}
 \DoxyCodeLine{            true\_res\_norms.push\_back(-\/1.0);}
 \DoxyCodeLine{        \}}
@@ -365,12 +366,12 @@ Print usage help
 \DoxyCodeLine{}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
-\DoxyCodeLine{\textcolor{keywordtype}{void} print\_vector(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* vec)}
+\DoxyCodeLine{\textcolor{keywordtype}{void} print\_vector(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* vec)}
 \DoxyCodeLine{\{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} elements\_to\_print = std::min(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}(10), vec-\/>\mbox{\hyperlink{classgko_1_1LinOp_a31b3c003388eb0b95393154f68c2b98d}{get\_size}}()[0]);}
+\DoxyCodeLine{    \textcolor{keyword}{auto} elements\_to\_print = std::min(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}(10), vec-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_ae666f37bdc1a176c632a7380c710abd6}{get\_size}}()[0]);}
 \DoxyCodeLine{    std::cout << \textcolor{stringliteral}{"["} << std::endl;}
 \DoxyCodeLine{    \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} i = 0; i < elements\_to\_print; ++i) \{}
-\DoxyCodeLine{        std::cout << \textcolor{stringliteral}{"\(\backslash\)t"} << vec-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1Dense_af0f1af68853537807ca271a296de3cd0}{at}}(i) << std::endl;}
+\DoxyCodeLine{        std::cout << \textcolor{stringliteral}{"\(\backslash\)t"} << vec-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector_af7663bd5fbeb040bc9d6e6b46eb4d04d}{at}}(i) << std::endl;}
 \DoxyCodeLine{    \}}
 \DoxyCodeLine{    std::cout << \textcolor{stringliteral}{"];"} << std::endl;}
 \DoxyCodeLine{\}}
@@ -830,8 +831,8 @@ Here is a sample output in the file log.\+txt\+:
 \DoxyCodeLine{    copy: 7751}
 \DoxyCodeLine{    csr::advanced\_spmv\#5: 21819}
 \DoxyCodeLine{    csr::spmv\#3: 20429}
-\DoxyCodeLine{    dense::compute\_dot\#3: 18043}
-\DoxyCodeLine{    dense::compute\_norm2\#2: 16726}
+\DoxyCodeLine{    multivector::compute\_dot\#3: 18043}
+\DoxyCodeLine{    multivector::compute\_norm2\#2: 16726}
 \DoxyCodeLine{    free: 8857}
 \DoxyCodeLine{    residual\_norm::residual\_norm\#9: 3614}
 \DoxyCodeLine{Recurrent Residual Norms:}
@@ -911,11 +912,11 @@ Here is a sample output in the file log.\+txt\+:
 \DoxyCodeLine{}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
-\DoxyCodeLine{\textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
-\DoxyCodeLine{\textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<gko::remove\_complex<ValueType>}}>;}
+\DoxyCodeLine{\textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<gko::remove\_complex<ValueType>}}>;}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{namespace }utils \{}
@@ -958,7 +959,7 @@ Here is a sample output in the file log.\+txt\+:
 \DoxyCodeLine{    \textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}} = gko::initialize<vec<ValueType>>(\{1.0\}, exec);}
 \DoxyCodeLine{    \textcolor{keyword}{auto} neg\_one = gko::initialize<vec<ValueType>>(\{-\/1.0\}, exec);}
 \DoxyCodeLine{    \textcolor{keyword}{auto} res = \mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(b);}
-\DoxyCodeLine{    system\_matrix-\/>\mbox{\hyperlink{classgko_1_1LinOp_af9979dfd1401bd219b02caaaa445b893}{apply}}(one, x, neg\_one, res);}
+\DoxyCodeLine{    system\_matrix-\/>\mbox{\hyperlink{classgko_1_1LinOp_a4d1506d719a96b51568a2158ab45acc9}{apply}}(one, x, neg\_one, res);}
 \DoxyCodeLine{    \textcolor{keywordflow}{return} compute\_norm(res.get());}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
@@ -1091,21 +1092,22 @@ Here is a sample output in the file log.\+txt\+:
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
 \DoxyCodeLine{\textcolor{keyword}{struct }ResidualLogger : \mbox{\hyperlink{classgko_1_1log_1_1Logger}{gko::log::Logger}} \{}
-\DoxyCodeLine{    \textcolor{keywordtype}{void} on\_iteration\_complete(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}*, \textcolor{keyword}{const} \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\&,}
-\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* residual,}
-\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* solution,}
-\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* residual\_norm)\textcolor{keyword}{ const override}}
+\DoxyCodeLine{    \textcolor{keywordtype}{void} on\_iteration\_complete(}
+\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}*, \textcolor{keyword}{const} \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\&,}
+\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* residual,}
+\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* solution,}
+\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* residual\_norm)\textcolor{keyword}{ const override}}
 \DoxyCodeLine{\textcolor{keyword}{    }\{}
 \DoxyCodeLine{        \textcolor{keywordflow}{if} (residual\_norm) \{}
 \DoxyCodeLine{            rec\_res\_norms.push\_back(utils::get\_first\_element(}
-\DoxyCodeLine{                \mbox{\hyperlink{namespacegko_a618c9b64c35b0452240e9e57a9673b94}{gko::as}}<real\_vec<ValueType>>(residual\_norm)));}
+\DoxyCodeLine{                \mbox{\hyperlink{namespacegko_a6a26f4824af31bd2c15b5546d3bb3542}{gko::as}}<real\_vec<ValueType>>(residual\_norm)));}
 \DoxyCodeLine{        \} \textcolor{keywordflow}{else} \{}
 \DoxyCodeLine{            rec\_res\_norms.push\_back(}
-\DoxyCodeLine{                utils::compute\_norm(\mbox{\hyperlink{namespacegko_a618c9b64c35b0452240e9e57a9673b94}{gko::as}}<vec<ValueType>>(residual)));}
+\DoxyCodeLine{                utils::compute\_norm(\mbox{\hyperlink{namespacegko_a6a26f4824af31bd2c15b5546d3bb3542}{gko::as}}<vec<ValueType>>(residual)));}
 \DoxyCodeLine{        \}}
 \DoxyCodeLine{        \textcolor{keywordflow}{if} (solution) \{}
 \DoxyCodeLine{            true\_res\_norms.push\_back(utils::compute\_residual\_norm(}
-\DoxyCodeLine{                matrix, b, \mbox{\hyperlink{namespacegko_a618c9b64c35b0452240e9e57a9673b94}{gko::as}}<vec<ValueType>>(solution)));}
+\DoxyCodeLine{                matrix, b, \mbox{\hyperlink{namespacegko_a6a26f4824af31bd2c15b5546d3bb3542}{gko::as}}<vec<ValueType>>(solution)));}
 \DoxyCodeLine{        \} \textcolor{keywordflow}{else} \{}
 \DoxyCodeLine{            true\_res\_norms.push\_back(-\/1.0);}
 \DoxyCodeLine{        \}}
@@ -1160,12 +1162,12 @@ Here is a sample output in the file log.\+txt\+:
 \DoxyCodeLine{}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
-\DoxyCodeLine{\textcolor{keywordtype}{void} print\_vector(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* vec)}
+\DoxyCodeLine{\textcolor{keywordtype}{void} print\_vector(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* vec)}
 \DoxyCodeLine{\{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} elements\_to\_print = std::min(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}(10), vec-\/>\mbox{\hyperlink{classgko_1_1LinOp_a31b3c003388eb0b95393154f68c2b98d}{get\_size}}()[0]);}
+\DoxyCodeLine{    \textcolor{keyword}{auto} elements\_to\_print = std::min(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}(10), vec-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_ae666f37bdc1a176c632a7380c710abd6}{get\_size}}()[0]);}
 \DoxyCodeLine{    std::cout << \textcolor{stringliteral}{"["} << std::endl;}
 \DoxyCodeLine{    \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} i = 0; i < elements\_to\_print; ++i) \{}
-\DoxyCodeLine{        std::cout << \textcolor{stringliteral}{"\(\backslash\)t"} << vec-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1Dense_af0f1af68853537807ca271a296de3cd0}{at}}(i) << std::endl;}
+\DoxyCodeLine{        std::cout << \textcolor{stringliteral}{"\(\backslash\)t"} << vec-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector_af7663bd5fbeb040bc9d6e6b46eb4d04d}{at}}(i) << std::endl;}
 \DoxyCodeLine{    \}}
 \DoxyCodeLine{    std::cout << \textcolor{stringliteral}{"];"} << std::endl;}
 \DoxyCodeLine{\}}

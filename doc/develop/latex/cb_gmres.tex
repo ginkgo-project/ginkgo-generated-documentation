@@ -38,8 +38,8 @@ Helper function which measures the time of {\ttfamily solver-\/$>$apply(b, x)} i
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
 \DoxyCodeLine{\textcolor{keywordtype}{double} measure\_solve\_time\_in\_s(std::shared\_ptr<const gko::Executor> exec,}
 \DoxyCodeLine{                               \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* solver,}
-\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* b,}
-\DoxyCodeLine{                               \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* x)}
+\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* b,}
+\DoxyCodeLine{                               \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* x)}
 \DoxyCodeLine{\{}
 \DoxyCodeLine{    constexpr \textcolor{keywordtype}{int} repeats\{5\};}
 \DoxyCodeLine{    \textcolor{keywordtype}{double} duration\{0\};}
@@ -90,7 +90,7 @@ Copy the solution back to x, so the caller has the result
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    x-\/>copy\_from(x\_copy);}
+\DoxyCodeLine{    x-\/>\mbox{\hyperlink{classgko_1_1EnableMultiVector_ac86a6489b80b02bd3ecacfc5ca25a31c}{copy\_from}}(x\_copy);}
 \DoxyCodeLine{    \textcolor{keywordflow}{return} duration / static\_cast<double>(repeats);}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
@@ -100,15 +100,15 @@ Copy the solution back to x, so the caller has the result
 \end{DoxyCode}
 
 
-Use some shortcuts. In Ginkgo, vectors are seen as a \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko\+::matrix\+::\+Dense}} with one column/one row. The advantage of this concept is that using multiple vectors is a now a natural extension of adding columns/rows are necessary.
+Use some shortcuts. In Ginkgo, vectors are seen as a \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko\+::matrix\+::\+Multi\+Vector}} with one column/one row. The advantage of this concept is that using multiple vectors is a now a natural extension of adding columns/rows are necessary.
 
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{\textcolor{keyword}{using} ValueType = double;}
 \DoxyCodeLine{\textcolor{keyword}{using} RealValueType = \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}};}
 \DoxyCodeLine{\textcolor{keyword}{using} IndexType = int;}
-\DoxyCodeLine{\textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}};}
-\DoxyCodeLine{\textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<RealValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
 \end{DoxyCode}
 
 
@@ -350,8 +350,8 @@ The following is the expected result\+:
 \DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
 \DoxyCodeLine{\textcolor{keywordtype}{double} measure\_solve\_time\_in\_s(std::shared\_ptr<const gko::Executor> exec,}
 \DoxyCodeLine{                               \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* solver,}
-\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* b,}
-\DoxyCodeLine{                               \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}}* x)}
+\DoxyCodeLine{                               \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* b,}
+\DoxyCodeLine{                               \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* x)}
 \DoxyCodeLine{\{}
 \DoxyCodeLine{    constexpr \textcolor{keywordtype}{int} repeats\{5\};}
 \DoxyCodeLine{    \textcolor{keywordtype}{double} duration\{0\};}
@@ -367,7 +367,7 @@ The following is the expected result\+:
 \DoxyCodeLine{        \textcolor{keyword}{auto} tac = std::chrono::steady\_clock::now();}
 \DoxyCodeLine{        duration += std::chrono::duration<double>(tac -\/ tic).count();}
 \DoxyCodeLine{    \}}
-\DoxyCodeLine{    x-\/>copy\_from(x\_copy);}
+\DoxyCodeLine{    x-\/>\mbox{\hyperlink{classgko_1_1EnableMultiVector_ac86a6489b80b02bd3ecacfc5ca25a31c}{copy\_from}}(x\_copy);}
 \DoxyCodeLine{    \textcolor{keywordflow}{return} duration / static\_cast<double>(repeats);}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
@@ -377,8 +377,8 @@ The following is the expected result\+:
 \DoxyCodeLine{    \textcolor{keyword}{using} ValueType = double;}
 \DoxyCodeLine{    \textcolor{keyword}{using} RealValueType = \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} IndexType = int;}
-\DoxyCodeLine{    \textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<ValueType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1Dense}{gko::matrix::Dense<RealValueType>}};}
+\DoxyCodeLine{    \textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{    \textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} mtx = \mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{gko::matrix::Csr<ValueType, IndexType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} cb\_gmres = \mbox{\hyperlink{classgko_1_1solver_1_1CbGmres}{gko::solver::CbGmres<ValueType>}};}
 \DoxyCodeLine{}
