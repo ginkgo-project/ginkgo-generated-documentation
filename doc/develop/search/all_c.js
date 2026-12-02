@@ -56,7 +56,7 @@ var searchData=
   ['mul_1034',['mul',['../structgko_1_1accessor_1_1mul.html',1,'gko::accessor']]],
   ['multigrid_1035',['Multigrid',['../classgko_1_1solver_1_1Multigrid.html',1,'gko::solver::Multigrid'],['../group__Multigrid.html',1,'(Global Namespace)']]],
   ['multigridlevel_1036',['MultigridLevel',['../classgko_1_1multigrid_1_1MultigridLevel.html',1,'gko::multigrid::MultigridLevel'],['../group__MultigridLevel.html',1,'(Global Namespace)']]],
-  ['multiply_1037',['multiply',['../classgko_1_1experimental_1_1distributed_1_1Matrix.html#adba372282cddf3e109abe6e562c65034',1,'gko::experimental::distributed::Matrix::multiply()'],['../classgko_1_1matrix_1_1Csr.html#ab958cdcd1f53f12d979cf06edc84735c',1,'gko::matrix::Csr::multiply()']]],
+  ['multiply_1037',['multiply',['../classgko_1_1experimental_1_1distributed_1_1Matrix.html#adba372282cddf3e109abe6e562c65034',1,'gko::experimental::distributed::Matrix::multiply()'],['../classgko_1_1matrix_1_1Csr.html#ab958cdcd1f53f12d979cf06edc84735c',1,'gko::matrix::Csr::multiply()'],['../classgko_1_1matrix_1_1Dense.html#afca2b6ed925b7a8397a2ca07cf1fef26',1,'gko::matrix::Dense::multiply()']]],
   ['multiply_5fadd_1038',['multiply_add',['../classgko_1_1matrix_1_1Csr.html#afb95c45f5d551c1b322ae7c54af1dbed',1,'gko::matrix::Csr']]],
   ['multiply_5fadd_5freuse_1039',['multiply_add_reuse',['../classgko_1_1matrix_1_1Csr.html#a7d39e40227ccaa1917b7090586c5e7e6',1,'gko::matrix::Csr']]],
   ['multiply_5fadd_5freuse_5finfo_1040',['multiply_add_reuse_info',['../classgko_1_1matrix_1_1Csr_1_1multiply__add__reuse__info.html',1,'gko::matrix::Csr']]],
