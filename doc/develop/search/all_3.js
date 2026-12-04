@@ -36,7 +36,7 @@ var searchData=
   ['dim_3c_20dimensionality_2c_20dimension_5ftype_20_3e_340',['dim&lt; dimensionality, dimension_type &gt;',['../structgko_1_1dim.html',1,'gko']]],
   ['dimensionality_341',['dimensionality',['../classgko_1_1range.html#a6796721a162561502474e3150f179167',1,'gko::range::dimensionality()'],['../classgko_1_1accessor_1_1row__major.html#ae969fbac55f5ba6e6f95f25a0aac483d',1,'gko::accessor::row_major::dimensionality()']]],
   ['dimensionmismatch_342',['DimensionMismatch',['../classgko_1_1DimensionMismatch.html',1,'gko::DimensionMismatch'],['../classgko_1_1DimensionMismatch.html#ae9ece719cbd41a39835655ba3e70aa47',1,'gko::DimensionMismatch::DimensionMismatch()']]],
-  ['direct_343',['Direct',['../classgko_1_1experimental_1_1solver_1_1Direct.html',1,'gko::experimental::solver::Direct&lt; ValueType, IndexType &gt;'],['../classgko_1_1experimental_1_1solver_1_1Direct.html#a1a58ea893f217dbcd32b4a631255a903',1,'gko::experimental::solver::Direct::Direct(const Direct &amp;)'],['../classgko_1_1experimental_1_1solver_1_1Direct.html#aac5efb2d94b1f32a900a2fe2f67caa2e',1,'gko::experimental::solver::Direct::Direct(Direct &amp;&amp;)']]],
+  ['direct_343',['Direct',['../classgko_1_1experimental_1_1solver_1_1Direct.html',1,'gko::experimental::solver']]],
   ['distributed_344',['Distributed',['../group__distributed.html',1,'']]],
   ['distributedbase_345',['DistributedBase',['../classgko_1_1distributed_1_1DistributedBase.html',1,'gko::distributed']]],
   ['div_346',['div',['../structgko_1_1accessor_1_1div.html',1,'gko::accessor']]],
