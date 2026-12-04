@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['window_2080',['window',['../classgko_1_1experimental_1_1mpi_1_1window.html',1,'gko::experimental::mpi']]],
+  ['window_2080',['window',['../classgko_1_1mpi_1_1window.html',1,'gko::mpi']]],
   ['workspace_5ftraits_2081',['workspace_traits',['../structgko_1_1solver_1_1workspace__traits.html',1,'gko::solver']]],
   ['workspace_5ftraits_3c_20bicg_3c_20valuetype_20_3e_20_3e_2082',['workspace_traits&lt; Bicg&lt; ValueType &gt; &gt;',['../structgko_1_1solver_1_1workspace__traits_3_01Bicg_3_01ValueType_01_4_01_4.html',1,'gko::solver']]],
   ['workspace_5ftraits_3c_20bicgstab_3c_20valuetype_20_3e_20_3e_2083',['workspace_traits&lt; Bicgstab&lt; ValueType &gt; &gt;',['../structgko_1_1solver_1_1workspace__traits_3_01Bicgstab_3_01ValueType_01_4_01_4.html',1,'gko::solver']]],

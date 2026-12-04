@@ -30,7 +30,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_doc.png"/></td>
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">Ginkgo
-   &#160;<span id="projectnumber">Generated from pipelines/3142799372 branch based on develop. Ginkgo version 2.0.0</span>
+   &#160;<span id="projectnumber">Generated from pipelines/3152596662 branch based on develop. Ginkgo version 2.0.0</span>
    </div>
    <div id="projectbrief">A numerical linear algebra library targeting many-core architectures</div>
   </td>
@@ -274,7 +274,7 @@ class gko::solver::Nullspace&lt; ValueType &gt;</h3>
 
 <p><a class="el" href="classgko_1_1solver_1_1Nullspace.html" title="Nullspace represents the (right or left) nullspace of an operator and is the orthogonal projector  on...">Nullspace</a> represents the (right or left) nullspace of an operator and <em>is</em> the orthogonal projector \( P = I - V V^H \) onto its complement, where \( V \) is an orthonormal basis of the nullspace. </p>
 <ul>
-<li>The constant vector is handled implicitly by subtracting the mean, so a constant-only nullspace works with any vector layout (<code><a class="el" href="classgko_1_1matrix_1_1MultiVector.html" title="MultiVector is a multivector format which explicitly stores all values of the vector.">matrix::MultiVector</a></code> or <code><a class="el" href="classgko_1_1experimental_1_1distributed_1_1Vector.html" title="Vector is a format which explicitly stores (multiple) distributed column vectors in a dense storage f...">experimental::distributed::Vector</a></code> with any partition).</li>
+<li>The constant vector is handled implicitly by subtracting the mean, so a constant-only nullspace works with any vector layout (<code><a class="el" href="classgko_1_1matrix_1_1MultiVector.html" title="MultiVector is a multivector format which explicitly stores all values of the vector.">matrix::MultiVector</a></code> or <code><a class="el" href="classgko_1_1distributed_1_1Vector.html" title="Vector is a format which explicitly stores (multiple) distributed column vectors in a dense storage f...">distributed::Vector</a></code> with any partition).</li>
 <li>An explicit basis is copied and orthonormalized once at creation time (twice-iterated Gram-Schmidt, also against the constant if it is part of the nullspace). Columns that are numerically linearly dependent (relative norm below \( \sqrt{\epsilon} \) after orthogonalization) are dropped; <a class="el" href="classgko_1_1solver_1_1Nullspace.html#a0a40f0105e4915471bd304c839309a49">get_dimension()</a> reports the remaining dimension.</li>
 <li><a class="el" href="classgko_1_1solver_1_1Nullspace.html#a95503e629f1d71c55e3db7cc1ce16425" title="Applies the projector in place: , for each column of v independently.">project()</a> removes the nullspace components of all columns of its input \( X \) at once: the coefficients \( C = V^H X \) and the column means are computed in a single pass (and, for distributed vectors, a single all-reduce), followed by \( X \leftarrow X - V C \).</li>
 </ul>
@@ -361,7 +361,7 @@ template&lt;typename ValueType  = default_precision&gt; </div>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">exec</td><td>the executor the projector (and its basis) lives on </td></tr>
-    <tr><td class="paramname">basis</td><td>the nullspace basis vectors. Each entry is an <code>n x k_i</code> matrix::MultiVector&lt;ValueType&gt; or experimental::distributed::Vector&lt;ValueType&gt; (all entries of the same kind and, if distributed, the same partition); their columns together span the nullspace. They do not need to be orthonormal: they are copied and orthonormalized, dropping numerically dependent columns. </td></tr>
+    <tr><td class="paramname">basis</td><td>the nullspace basis vectors. Each entry is an <code>n x k_i</code> matrix::MultiVector&lt;ValueType&gt; or distributed::Vector&lt;ValueType&gt; (all entries of the same kind and, if distributed, the same partition); their columns together span the nullspace. They do not need to be orthonormal: they are copied and orthonormalized, dropping numerically dependent columns. </td></tr>
     <tr><td class="paramname">contains_constant</td><td>whether the constant vector is also part of the nullspace. </td></tr>
   </table>
   </dd>
@@ -495,7 +495,7 @@ template&lt;typename ValueType  = default_precision&gt; </div>
 <p>Applies the projector in place: \( v \leftarrow (I - V V^H) v \), for each column of <code>v</code> independently. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">v</td><td>a <a class="el" href="classgko_1_1matrix_1_1MultiVector.html" title="MultiVector is a multivector format which explicitly stores all values of the vector.">matrix::MultiVector</a> or <a class="el" href="classgko_1_1experimental_1_1distributed_1_1Vector.html" title="Vector is a format which explicitly stores (multiple) distributed column vectors in a dense storage f...">experimental::distributed::Vector</a> with as many rows as this operator (any number of rows for a constant-only nullspace created without a size). Other precisions are converted like in <a class="el" href="classgko_1_1LinOp.html#a4d1506d719a96b51568a2158ab45acc9" title="Applies a linear operator to a vector (or a sequence of vectors).">apply()</a>. If the <a class="el" href="classgko_1_1solver_1_1Nullspace.html" title="Nullspace represents the (right or left) nullspace of an operator and is the orthogonal projector  on...">Nullspace</a> has an explicit basis, <code>v</code> must be of the same kind (and distribution) as that basis. </td></tr>
+    <tr><td class="paramname">v</td><td>a <a class="el" href="classgko_1_1matrix_1_1MultiVector.html" title="MultiVector is a multivector format which explicitly stores all values of the vector.">matrix::MultiVector</a> or <a class="el" href="classgko_1_1distributed_1_1Vector.html" title="Vector is a format which explicitly stores (multiple) distributed column vectors in a dense storage f...">distributed::Vector</a> with as many rows as this operator (any number of rows for a constant-only nullspace created without a size). Other precisions are converted like in <a class="el" href="classgko_1_1LinOp.html#a4d1506d719a96b51568a2158ab45acc9" title="Applies a linear operator to a vector (or a sequence of vectors).">apply()</a>. If the <a class="el" href="classgko_1_1solver_1_1Nullspace.html" title="Nullspace represents the (right or left) nullspace of an operator and is the orthogonal projector  on...">Nullspace</a> has an explicit basis, <code>v</code> must be of the same kind (and distribution) as that basis. </td></tr>
   </table>
   </dd>
 </dl>

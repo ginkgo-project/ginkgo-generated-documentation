@@ -57,7 +57,7 @@ Since this is an M\+PI program, we need to initialize and finalize M\+PI at the 
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1experimental_1_1mpi_1_1environment}{gko::experimental::mpi::environment}} env(argc, argv);}
+\DoxyCodeLine{\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1mpi_1_1environment}{gko::mpi::environment}} env(argc, argv);}
 \end{DoxyCode}
 
 
@@ -85,7 +85,7 @@ As vector type we use the following, which implements a subset of \mbox{\hyperli
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{using} dist\_vec = \mbox{\hyperlink{classgko_1_1experimental_1_1distributed_1_1Vector}{gko::experimental::distributed::Vector<ValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using} dist\_vec = \mbox{\hyperlink{classgko_1_1distributed_1_1Vector}{gko::distributed::Vector<ValueType>}};}
 \end{DoxyCode}
 
 
@@ -94,8 +94,7 @@ As matrix type we simply use the following type, which can read distributed data
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{\textcolor{keyword}{using} dist\_mtx =}
-\DoxyCodeLine{    \mbox{\hyperlink{classgko_1_1experimental_1_1distributed_1_1Matrix}{gko::experimental::distributed::Matrix}}<ValueType, LocalIndexType,}
-\DoxyCodeLine{                                           GlobalIndexType>;}
+\DoxyCodeLine{    \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{gko::distributed::Matrix<ValueType, LocalIndexType, GlobalIndexType>}};}
 \end{DoxyCode}
 
 
@@ -112,8 +111,7 @@ The partition type describes how the rows of the matrices are distributed.
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{\textcolor{keyword}{using} part\_type =}
-\DoxyCodeLine{    \mbox{\hyperlink{classgko_1_1experimental_1_1distributed_1_1Partition}{gko::experimental::distributed::Partition}}<LocalIndexType,}
-\DoxyCodeLine{                                              GlobalIndexType>;}
+\DoxyCodeLine{    \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{gko::distributed::Partition<LocalIndexType, GlobalIndexType>}};}
 \end{DoxyCode}
 
 
@@ -129,8 +127,9 @@ We use the Schwarz preconditioner to extend non-\/distributed preconditioners, l
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{using} schwarz = \mbox{\hyperlink{classgko_1_1experimental_1_1distributed_1_1preconditioner_1_1Schwarz}{gko::experimental::distributed::preconditioner::Schwarz}}<}
-\DoxyCodeLine{    ValueType, LocalIndexType, GlobalIndexType>;}
+\DoxyCodeLine{\textcolor{keyword}{using} schwarz =}
+\DoxyCodeLine{    \mbox{\hyperlink{classgko_1_1distributed_1_1preconditioner_1_1Schwarz}{gko::distributed::preconditioner::Schwarz}}<ValueType, LocalIndexType,}
+\DoxyCodeLine{                                              GlobalIndexType>;}
 \DoxyCodeLine{\textcolor{keyword}{using} bj = \mbox{\hyperlink{classgko_1_1preconditioner_1_1Jacobi}{gko::preconditioner::Jacobi<ValueType, LocalIndexType>}};}
 \end{DoxyCode}
 
@@ -149,7 +148,7 @@ Create an M\+PI communicator get the rank of the calling process.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keyword}{auto} comm = \mbox{\hyperlink{classgko_1_1experimental_1_1mpi_1_1communicator}{gko::experimental::mpi::communicator}}(MPI\_COMM\_WORLD);}
+\DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keyword}{auto} comm = \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{gko::mpi::communicator}}(MPI\_COMM\_WORLD);}
 \DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keyword}{auto} rank = comm.rank();}
 \end{DoxyCode}
 
@@ -176,7 +175,7 @@ User input settings\+:
 \DoxyCodeLine{    std::exit(-\/1);}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
-\DoxyCodeLine{ValueType t\_init = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a508f97387781bb32dd2c7616dee1a786}{gko::experimental::mpi::get\_walltime}}();}
+\DoxyCodeLine{ValueType t\_init = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keyword}{auto} executor\_string = argc >= 2 ? argv[1] : \textcolor{stringliteral}{"reference"};}
 \DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keyword}{auto} grid\_dim =}
@@ -194,14 +193,14 @@ User input settings\+:
 \DoxyCodeLine{        \{\textcolor{stringliteral}{"omp"}, [](MPI\_Comm) \{ \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1OmpExecutor_a8930142a1913bcbcac4fb6c917f930d9}{gko::OmpExecutor::create}}(); \}\},}
 \DoxyCodeLine{        \{\textcolor{stringliteral}{"cuda"},}
 \DoxyCodeLine{         [](MPI\_Comm comm) \{}
-\DoxyCodeLine{             \textcolor{keywordtype}{int} device\_id = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a0ec0c93a068b2c19da8cb5e874bf9f6c}{gko::experimental::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{             \textcolor{keywordtype}{int} device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
 \DoxyCodeLine{                 comm, \mbox{\hyperlink{classgko_1_1CudaExecutor_aef0258494d14de0e56149b920c5173e5}{gko::CudaExecutor::get\_num\_devices}}());}
 \DoxyCodeLine{             \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1CudaExecutor_a6c423656c7c0eb53810cb77bb4a66d15}{gko::CudaExecutor::create}}(}
 \DoxyCodeLine{                 device\_id, gko::ReferenceExecutor::create());}
 \DoxyCodeLine{         \}\},}
 \DoxyCodeLine{        \{\textcolor{stringliteral}{"hip"},}
 \DoxyCodeLine{         [](MPI\_Comm comm) \{}
-\DoxyCodeLine{             \textcolor{keywordtype}{int} device\_id = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a0ec0c93a068b2c19da8cb5e874bf9f6c}{gko::experimental::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{             \textcolor{keywordtype}{int} device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
 \DoxyCodeLine{                 comm, \mbox{\hyperlink{classgko_1_1HipExecutor_a7b34cbd84692dafa2290e6630754aa97}{gko::HipExecutor::get\_num\_devices}}());}
 \DoxyCodeLine{             \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1HipExecutor_aa0701fe1303e03a8331da7e95008100d}{gko::HipExecutor::create}}(}
 \DoxyCodeLine{                 device\_id, gko::ReferenceExecutor::create());}
@@ -209,10 +208,10 @@ User input settings\+:
 \DoxyCodeLine{        \{\textcolor{stringliteral}{"dpcpp"}, [](MPI\_Comm comm) \{}
 \DoxyCodeLine{             \textcolor{keywordtype}{int} device\_id = 0;}
 \DoxyCodeLine{             \textcolor{keywordflow}{if} (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"gpu"})) \{}
-\DoxyCodeLine{                 device\_id = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a0ec0c93a068b2c19da8cb5e874bf9f6c}{gko::experimental::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{                 device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
 \DoxyCodeLine{                     comm, \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"gpu"}));}
 \DoxyCodeLine{             \} \textcolor{keywordflow}{else} \textcolor{keywordflow}{if} (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"cpu"})) \{}
-\DoxyCodeLine{                 device\_id = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a0ec0c93a068b2c19da8cb5e874bf9f6c}{gko::experimental::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{                 device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
 \DoxyCodeLine{                     comm, \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"cpu"}));}
 \DoxyCodeLine{             \} \textcolor{keywordflow}{else} \{}
 \DoxyCodeLine{                 \textcolor{keywordflow}{throw} std::runtime\_error(\textcolor{stringliteral}{"No suitable DPC++ devices"});}
@@ -228,7 +227,7 @@ User input settings\+:
 \label{_distributed_multigrid_preconditioned_solver_CreatingtheDistributedMatrixandVectors}%
  \doxysubsubsection*{Creating the Distributed Matrix and Vectors}
 
-As a first step, we create a partition of the rows. The partition consists of ranges of consecutive rows which are assigned a part-\/id. These part-\/ids will be used for the distributed data structures to determine which rows will be stored locally. In this example each rank has (nearly) the same number of rows, so we can use the following specialized constructor. See gko\+::distributed\+::\+Partition for other modes of creating a partition.
+As a first step, we create a partition of the rows. The partition consists of ranges of consecutive rows which are assigned a part-\/id. These part-\/ids will be used for the distributed data structures to determine which rows will be stored locally. In this example each rank has (nearly) the same number of rows, so we can use the following specialized constructor. See \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{gko\+::distributed\+::\+Partition}} for other modes of creating a partition.
 
 
 \begin{DoxyCode}{0}
@@ -294,7 +293,7 @@ Take timings.
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{comm.synchronize();}
-\DoxyCodeLine{ValueType t\_init\_end = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a508f97387781bb32dd2c7616dee1a786}{gko::experimental::mpi::get\_walltime}}();}
+\DoxyCodeLine{ValueType t\_init\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \end{DoxyCode}
 
 
@@ -329,7 +328,7 @@ Take timings.
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{comm.synchronize();}
-\DoxyCodeLine{ValueType t\_read\_setup\_end = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a508f97387781bb32dd2c7616dee1a786}{gko::experimental::mpi::get\_walltime}}();}
+\DoxyCodeLine{ValueType t\_read\_setup\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \end{DoxyCode}
 
 
@@ -420,7 +419,7 @@ Take timings.
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{comm.synchronize();}
-\DoxyCodeLine{ValueType t\_solver\_generate\_end = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a508f97387781bb32dd2c7616dee1a786}{gko::experimental::mpi::get\_walltime}}();}
+\DoxyCodeLine{ValueType t\_solver\_generate\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \end{DoxyCode}
 
 
@@ -437,7 +436,7 @@ Take timings.
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{comm.synchronize();}
-\DoxyCodeLine{ValueType t\_end = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a508f97387781bb32dd2c7616dee1a786}{gko::experimental::mpi::get\_walltime}}();}
+\DoxyCodeLine{ValueType t\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \end{DoxyCode}
 
 
@@ -520,27 +519,26 @@ The timings may vary depending on the machine. \label{_distributed_multigrid_pre
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keywordtype}{int} main(\textcolor{keywordtype}{int} argc, \textcolor{keywordtype}{char}* argv[])}
 \DoxyCodeLine{\{}
-\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1experimental_1_1mpi_1_1environment}{gko::experimental::mpi::environment}} env(argc, argv);}
+\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1mpi_1_1environment}{gko::mpi::environment}} env(argc, argv);}
 \DoxyCodeLine{    \textcolor{keyword}{using} GlobalIndexType = \mbox{\hyperlink{namespacegko_a6c57dbf3168b1ecad3ea133aaf2efbc1}{gko::int64}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} LocalIndexType = \mbox{\hyperlink{namespacegko_a1ec26caa2379a21a8d0cde611559fff6}{gko::int32}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} ValueType = double;}
-\DoxyCodeLine{    \textcolor{keyword}{using} dist\_vec = \mbox{\hyperlink{classgko_1_1experimental_1_1distributed_1_1Vector}{gko::experimental::distributed::Vector<ValueType>}};}
+\DoxyCodeLine{    \textcolor{keyword}{using} dist\_vec = \mbox{\hyperlink{classgko_1_1distributed_1_1Vector}{gko::distributed::Vector<ValueType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} dist\_mtx =}
-\DoxyCodeLine{        \mbox{\hyperlink{classgko_1_1experimental_1_1distributed_1_1Matrix}{gko::experimental::distributed::Matrix}}<ValueType, LocalIndexType,}
-\DoxyCodeLine{                                               GlobalIndexType>;}
+\DoxyCodeLine{        \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{gko::distributed::Matrix<ValueType, LocalIndexType, GlobalIndexType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} part\_type =}
-\DoxyCodeLine{        \mbox{\hyperlink{classgko_1_1experimental_1_1distributed_1_1Partition}{gko::experimental::distributed::Partition}}<LocalIndexType,}
-\DoxyCodeLine{                                                  GlobalIndexType>;}
+\DoxyCodeLine{        \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{gko::distributed::Partition<LocalIndexType, GlobalIndexType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}} = \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<ValueType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} schwarz = \mbox{\hyperlink{classgko_1_1experimental_1_1distributed_1_1preconditioner_1_1Schwarz}{gko::experimental::distributed::preconditioner::Schwarz}}<}
-\DoxyCodeLine{        ValueType, LocalIndexType, GlobalIndexType>;}
+\DoxyCodeLine{    \textcolor{keyword}{using} schwarz =}
+\DoxyCodeLine{        \mbox{\hyperlink{classgko_1_1distributed_1_1preconditioner_1_1Schwarz}{gko::distributed::preconditioner::Schwarz}}<ValueType, LocalIndexType,}
+\DoxyCodeLine{                                                  GlobalIndexType>;}
 \DoxyCodeLine{    \textcolor{keyword}{using} bj = \mbox{\hyperlink{classgko_1_1preconditioner_1_1Jacobi}{gko::preconditioner::Jacobi<ValueType, LocalIndexType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} mg = \mbox{\hyperlink{classgko_1_1solver_1_1Multigrid}{gko::solver::Multigrid}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} pgm = \mbox{\hyperlink{classgko_1_1multigrid_1_1Pgm}{gko::multigrid::Pgm<ValueType, LocalIndexType>}};}
 \DoxyCodeLine{    \textcolor{keyword}{using} uc = \mbox{\hyperlink{classgko_1_1multigrid_1_1UniformCoarsening}{gko::multigrid::UniformCoarsening<ValueType, LocalIndexType>}};}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} comm = \mbox{\hyperlink{classgko_1_1experimental_1_1mpi_1_1communicator}{gko::experimental::mpi::communicator}}(MPI\_COMM\_WORLD);}
+\DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} comm = \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{gko::mpi::communicator}}(MPI\_COMM\_WORLD);}
 \DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} rank = comm.rank();}
 \DoxyCodeLine{}
 \DoxyCodeLine{    \textcolor{keywordflow}{if} (argc == 2 \&\& (std::string(argv[1]) == \textcolor{stringliteral}{"-\/-\/help"})) \{}
@@ -553,7 +551,7 @@ The timings may vary depending on the machine. \label{_distributed_multigrid_pre
 \DoxyCodeLine{        std::exit(-\/1);}
 \DoxyCodeLine{    \}}
 \DoxyCodeLine{}
-\DoxyCodeLine{    ValueType t\_init = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a508f97387781bb32dd2c7616dee1a786}{gko::experimental::mpi::get\_walltime}}();}
+\DoxyCodeLine{    ValueType t\_init = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \DoxyCodeLine{}
 \DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} executor\_string = argc >= 2 ? argv[1] : \textcolor{stringliteral}{"reference"};}
 \DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} grid\_dim =}
@@ -571,14 +569,14 @@ The timings may vary depending on the machine. \label{_distributed_multigrid_pre
 \DoxyCodeLine{            \{\textcolor{stringliteral}{"omp"}, [](MPI\_Comm) \{ \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1OmpExecutor_a8930142a1913bcbcac4fb6c917f930d9}{gko::OmpExecutor::create}}(); \}\},}
 \DoxyCodeLine{            \{\textcolor{stringliteral}{"cuda"},}
 \DoxyCodeLine{             [](MPI\_Comm comm) \{}
-\DoxyCodeLine{                 \textcolor{keywordtype}{int} device\_id = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a0ec0c93a068b2c19da8cb5e874bf9f6c}{gko::experimental::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{                 \textcolor{keywordtype}{int} device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
 \DoxyCodeLine{                     comm, \mbox{\hyperlink{classgko_1_1CudaExecutor_aef0258494d14de0e56149b920c5173e5}{gko::CudaExecutor::get\_num\_devices}}());}
 \DoxyCodeLine{                 \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1CudaExecutor_a6c423656c7c0eb53810cb77bb4a66d15}{gko::CudaExecutor::create}}(}
 \DoxyCodeLine{                     device\_id, gko::ReferenceExecutor::create());}
 \DoxyCodeLine{             \}\},}
 \DoxyCodeLine{            \{\textcolor{stringliteral}{"hip"},}
 \DoxyCodeLine{             [](MPI\_Comm comm) \{}
-\DoxyCodeLine{                 \textcolor{keywordtype}{int} device\_id = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a0ec0c93a068b2c19da8cb5e874bf9f6c}{gko::experimental::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{                 \textcolor{keywordtype}{int} device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
 \DoxyCodeLine{                     comm, \mbox{\hyperlink{classgko_1_1HipExecutor_a7b34cbd84692dafa2290e6630754aa97}{gko::HipExecutor::get\_num\_devices}}());}
 \DoxyCodeLine{                 \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1HipExecutor_aa0701fe1303e03a8331da7e95008100d}{gko::HipExecutor::create}}(}
 \DoxyCodeLine{                     device\_id, gko::ReferenceExecutor::create());}
@@ -586,10 +584,10 @@ The timings may vary depending on the machine. \label{_distributed_multigrid_pre
 \DoxyCodeLine{            \{\textcolor{stringliteral}{"dpcpp"}, [](MPI\_Comm comm) \{}
 \DoxyCodeLine{                 \textcolor{keywordtype}{int} device\_id = 0;}
 \DoxyCodeLine{                 \textcolor{keywordflow}{if} (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"gpu"})) \{}
-\DoxyCodeLine{                     device\_id = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a0ec0c93a068b2c19da8cb5e874bf9f6c}{gko::experimental::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{                     device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
 \DoxyCodeLine{                         comm, \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"gpu"}));}
 \DoxyCodeLine{                 \} \textcolor{keywordflow}{else} \textcolor{keywordflow}{if} (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"cpu"})) \{}
-\DoxyCodeLine{                     device\_id = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a0ec0c93a068b2c19da8cb5e874bf9f6c}{gko::experimental::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{                     device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
 \DoxyCodeLine{                         comm, \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"cpu"}));}
 \DoxyCodeLine{                 \} \textcolor{keywordflow}{else} \{}
 \DoxyCodeLine{                     \textcolor{keywordflow}{throw} std::runtime\_error(\textcolor{stringliteral}{"No suitable DPC++ devices"});}
@@ -650,7 +648,7 @@ The timings may vary depending on the machine. \label{_distributed_multigrid_pre
 \DoxyCodeLine{    \}}
 \DoxyCodeLine{}
 \DoxyCodeLine{    comm.synchronize();}
-\DoxyCodeLine{    ValueType t\_init\_end = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a508f97387781bb32dd2c7616dee1a786}{gko::experimental::mpi::get\_walltime}}();}
+\DoxyCodeLine{    ValueType t\_init\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \DoxyCodeLine{}
 \DoxyCodeLine{    \textcolor{keyword}{auto} A\_host = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko::share}}(dist\_mtx::create(exec-\/>get\_master(), comm));}
 \DoxyCodeLine{    \textcolor{keyword}{auto} x\_host = dist\_vec::create(exec-\/>get\_master(), comm);}
@@ -666,7 +664,7 @@ The timings may vary depending on the machine. \label{_distributed_multigrid_pre
 \DoxyCodeLine{    x-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a75137574f686bdcb5aacf0167062405b}{copy\_from}}(x\_host);}
 \DoxyCodeLine{}
 \DoxyCodeLine{    comm.synchronize();}
-\DoxyCodeLine{    ValueType t\_read\_setup\_end = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a508f97387781bb32dd2c7616dee1a786}{gko::experimental::mpi::get\_walltime}}();}
+\DoxyCodeLine{    ValueType t\_read\_setup\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
@@ -715,12 +713,12 @@ The timings may vary depending on the machine. \label{_distributed_multigrid_pre
 \DoxyCodeLine{    Ainv-\/>add\_logger(logger);}
 \DoxyCodeLine{}
 \DoxyCodeLine{    comm.synchronize();}
-\DoxyCodeLine{    ValueType t\_solver\_generate\_end = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a508f97387781bb32dd2c7616dee1a786}{gko::experimental::mpi::get\_walltime}}();}
+\DoxyCodeLine{    ValueType t\_solver\_generate\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \DoxyCodeLine{}
 \DoxyCodeLine{    Ainv-\/>apply(b, x);}
 \DoxyCodeLine{}
 \DoxyCodeLine{    comm.synchronize();}
-\DoxyCodeLine{    ValueType t\_end = \mbox{\hyperlink{namespacegko_1_1experimental_1_1mpi_a508f97387781bb32dd2c7616dee1a786}{gko::experimental::mpi::get\_walltime}}();}
+\DoxyCodeLine{    ValueType t\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \DoxyCodeLine{}
 \DoxyCodeLine{    \textcolor{keyword}{auto} res\_norm = \mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(exec-\/>get\_master(),}
 \DoxyCodeLine{                               gko::as<vec>(logger-\/>get\_residual\_norm()));}

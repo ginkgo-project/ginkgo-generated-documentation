@@ -84,7 +84,7 @@ class gko\+::solver\+::\+Nullspace$<$ Value\+Type $>$}
 
 
 \begin{DoxyItemize}
-\item The constant vector is handled implicitly by subtracting the mean, so a constant-\/only nullspace works with any vector layout ({\ttfamily \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{matrix\+::\+Multi\+Vector}}} or {\ttfamily \mbox{\hyperlink{classgko_1_1experimental_1_1distributed_1_1Vector}{experimental\+::distributed\+::\+Vector}}} with any partition).
+\item The constant vector is handled implicitly by subtracting the mean, so a constant-\/only nullspace works with any vector layout ({\ttfamily \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{matrix\+::\+Multi\+Vector}}} or {\ttfamily \mbox{\hyperlink{classgko_1_1distributed_1_1Vector}{distributed\+::\+Vector}}} with any partition).
 \item An explicit basis is copied and orthonormalized once at creation time (twice-\/iterated Gram-\/\+Schmidt, also against the constant if it is part of the nullspace). Columns that are numerically linearly dependent (relative norm below $ \sqrt{\epsilon} $ after orthogonalization) are dropped; \mbox{\hyperlink{classgko_1_1solver_1_1Nullspace_a0a40f0105e4915471bd304c839309a49}{get\+\_\+dimension()}} reports the remaining dimension.
 \item \mbox{\hyperlink{classgko_1_1solver_1_1Nullspace_a95503e629f1d71c55e3db7cc1ce16425}{project()}} removes the nullspace components of all columns of its input $ X $ at once\+: the coefficients $ C = V^H X $ and the column means are computed in a single pass (and, for distributed vectors, a single all-\/reduce), followed by $ X \leftarrow X - V C $.
 \end{DoxyItemize}
@@ -126,7 +126,7 @@ Creates a \mbox{\hyperlink{classgko_1_1solver_1_1Nullspace}{Nullspace}} from an 
 \begin{DoxyParams}{Parameters}
 {\em exec} & the executor the projector (and its basis) lives on \\
 \hline
-{\em basis} & the nullspace basis vectors. Each entry is an {\ttfamily n x k\+\_\+i} matrix\+::\+Multi\+Vector$<$\+Value\+Type$>$ or experimental\+::distributed\+::\+Vector$<$\+Value\+Type$>$ (all entries of the same kind and, if distributed, the same partition); their columns together span the nullspace. They do not need to be orthonormal\+: they are copied and orthonormalized, dropping numerically dependent columns. \\
+{\em basis} & the nullspace basis vectors. Each entry is an {\ttfamily n x k\+\_\+i} matrix\+::\+Multi\+Vector$<$\+Value\+Type$>$ or distributed\+::\+Vector$<$\+Value\+Type$>$ (all entries of the same kind and, if distributed, the same partition); their columns together span the nullspace. They do not need to be orthonormal\+: they are copied and orthonormalized, dropping numerically dependent columns. \\
 \hline
 {\em contains\+\_\+constant} & whether the constant vector is also part of the nullspace. \\
 \hline
@@ -186,7 +186,7 @@ Applies the projector in place\+: $ v \leftarrow (I - V V^H) v $, for each colum
 
 
 \begin{DoxyParams}{Parameters}
-{\em v} & a \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{matrix\+::\+Multi\+Vector}} or \mbox{\hyperlink{classgko_1_1experimental_1_1distributed_1_1Vector}{experimental\+::distributed\+::\+Vector}} with as many rows as this operator (any number of rows for a constant-\/only nullspace created without a size). Other precisions are converted like in \mbox{\hyperlink{classgko_1_1LinOp_a4d1506d719a96b51568a2158ab45acc9}{apply()}}. If the \mbox{\hyperlink{classgko_1_1solver_1_1Nullspace}{Nullspace}} has an explicit basis, {\ttfamily v} must be of the same kind (and distribution) as that basis. \\
+{\em v} & a \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{matrix\+::\+Multi\+Vector}} or \mbox{\hyperlink{classgko_1_1distributed_1_1Vector}{distributed\+::\+Vector}} with as many rows as this operator (any number of rows for a constant-\/only nullspace created without a size). Other precisions are converted like in \mbox{\hyperlink{classgko_1_1LinOp_a4d1506d719a96b51568a2158ab45acc9}{apply()}}. If the \mbox{\hyperlink{classgko_1_1solver_1_1Nullspace}{Nullspace}} has an explicit basis, {\ttfamily v} must be of the same kind (and distribution) as that basis. \\
 \hline
 \end{DoxyParams}
 

@@ -1,11 +1,11 @@
 var searchData=
 [
   ['children_2864',['children',['../structgko_1_1log_1_1ProfilerHook_1_1nested__summary__entry.html#a7ed0f8fba3b639f8aba1075866dabb7e',1,'gko::log::ProfilerHook::nested_summary_entry']]],
-  ['coarse_5flevel_2865',['coarse_level',['../structgko_1_1experimental_1_1distributed_1_1preconditioner_1_1Schwarz_1_1parameters__type.html#a019cc4ecb7badba295249fc74afb69cc',1,'gko::experimental::distributed::preconditioner::Schwarz::parameters_type']]],
+  ['coarse_5flevel_2865',['coarse_level',['../structgko_1_1distributed_1_1preconditioner_1_1Schwarz_1_1parameters__type.html#aca6ed99549c85c11ab69b6fc801eb9ca',1,'gko::distributed::preconditioner::Schwarz::parameters_type']]],
   ['coarse_5frows_2866',['coarse_rows',['../structgko_1_1multigrid_1_1FixedCoarsening_1_1parameters__type.html#a234d3b5e05d5368255c632eb924dcd89',1,'gko::multigrid::FixedCoarsening::parameters_type']]],
   ['coarse_5fskip_2867',['coarse_skip',['../structgko_1_1multigrid_1_1UniformCoarsening_1_1parameters__type.html#ab14b14fcf6b3730b49b745d6bfcdc7d7',1,'gko::multigrid::UniformCoarsening::parameters_type']]],
-  ['coarse_5fsolver_2868',['coarse_solver',['../structgko_1_1experimental_1_1distributed_1_1preconditioner_1_1Schwarz_1_1parameters__type.html#ac1aa0f01ead3137c337fd26889a18c85',1,'gko::experimental::distributed::preconditioner::Schwarz::parameters_type']]],
-  ['coarse_5fweight_2869',['coarse_weight',['../structgko_1_1experimental_1_1distributed_1_1preconditioner_1_1Schwarz_1_1parameters__type.html#af643f67ac7e05c6b1d129895ce8a135d',1,'gko::experimental::distributed::preconditioner::Schwarz::parameters_type']]],
+  ['coarse_5fsolver_2868',['coarse_solver',['../structgko_1_1distributed_1_1preconditioner_1_1Schwarz_1_1parameters__type.html#a9d87e1cdb1ccf0d069b24955ee43fd37',1,'gko::distributed::preconditioner::Schwarz::parameters_type']]],
+  ['coarse_5fweight_2869',['coarse_weight',['../structgko_1_1distributed_1_1preconditioner_1_1Schwarz_1_1parameters__type.html#af87018de23e748072ca5a6b12c9b20f0',1,'gko::distributed::preconditioner::Schwarz::parameters_type']]],
   ['coarsest_5fsolver_2870',['coarsest_solver',['../structgko_1_1solver_1_1Multigrid_1_1parameters__type.html#a0ba9248107e2b06f82f38c772f3ff121',1,'gko::solver::Multigrid::parameters_type']]],
   ['col_5fscaling_2871',['col_scaling',['../structgko_1_1experimental_1_1reorder_1_1ScaledReordered_1_1parameters__type.html#af1b5ad8a23fc3b5e41394429f4eefd5d',1,'gko::experimental::reorder::ScaledReordered::parameters_type']]],
   ['color_5fyellow_5fargb_2872',['color_yellow_argb',['../classgko_1_1log_1_1ProfilerHook.html#af59963f70bae52032b1bd8516595d09e',1,'gko::log::ProfilerHook']]],

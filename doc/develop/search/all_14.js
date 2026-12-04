@@ -7,7 +7,7 @@ var searchData=
   ['value_5ftype_1462',['value_type',['../classgko_1_1array.html#a9a8aebb3d68396889cf98ca877808549',1,'gko::array::value_type()'],['../classgko_1_1EnableMultiVector.html#afa73fd143c026076169860712a842ab3',1,'gko::EnableMultiVector::value_type()'],['../classgko_1_1accessor_1_1row__major.html#a687bda931be92c31abf02965fa72ceba',1,'gko::accessor::row_major::value_type()']]],
   ['valuemismatch_1463',['ValueMismatch',['../classgko_1_1ValueMismatch.html',1,'gko::ValueMismatch'],['../classgko_1_1ValueMismatch.html#a505714cad59257a24aa712a8d3449e4a',1,'gko::ValueMismatch::ValueMismatch()']]],
   ['variant_1464',['variant',['../structgko_1_1scaling__param.html#a37e70e39978d5067c2e0603c2f51bb28',1,'gko::scaling_param']]],
-  ['vector_1465',['Vector',['../classgko_1_1experimental_1_1distributed_1_1Vector.html',1,'gko::experimental::distributed']]],
+  ['vector_1465',['Vector',['../classgko_1_1distributed_1_1Vector.html',1,'gko::distributed']]],
   ['vector_5ftraits_1466',['vector_traits',['../structgko_1_1vector__traits.html',1,'gko']]],
   ['vector_5ftraits_3c_20concretetype_3c_20valuetype_2c_20args_2e_2e_2e_20_3e_20_3e_1467',['vector_traits&lt; ConcreteType&lt; ValueType, Args... &gt; &gt;',['../structgko_1_1vector__traits_3_01ConcreteType_3_01ValueType_00_01Args_8_8_8_01_4_01_4.html',1,'gko']]],
   ['version_1468',['version',['../structgko_1_1version.html',1,'gko']]],

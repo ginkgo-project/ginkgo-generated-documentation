@@ -13,7 +13,7 @@ var searchData=
   ['deferred_5ffactory_5fparameter_3c_20solver_5ftype_20_3e_1676',['deferred_factory_parameter&lt; solver_type &gt;',['../classgko_1_1deferred__factory__parameter.html',1,'gko']]],
   ['deferred_5ffactory_5fparameter_3c_20u_5fsolver_5ftype_20_3e_1677',['deferred_factory_parameter&lt; u_solver_type &gt;',['../classgko_1_1deferred__factory__parameter.html',1,'gko']]],
   ['dense_1678',['Dense',['../classgko_1_1batch_1_1matrix_1_1Dense.html',1,'gko::batch::matrix::Dense&lt; ValueType &gt;'],['../structgko_1_1matrix_1_1view_1_1dense.html',1,'gko::matrix::view::dense&lt; ValueType &gt;'],['../classgko_1_1matrix_1_1Dense.html',1,'gko::matrix::Dense&lt; ValueType &gt;']]],
-  ['densecommunicator_1679',['DenseCommunicator',['../classgko_1_1experimental_1_1mpi_1_1DenseCommunicator.html',1,'gko::experimental::mpi']]],
+  ['densecommunicator_1679',['DenseCommunicator',['../classgko_1_1mpi_1_1DenseCommunicator.html',1,'gko::mpi']]],
   ['device_5fmatrix_5fdata_1680',['device_matrix_data',['../classgko_1_1device__matrix__data.html',1,'gko']]],
   ['diagonal_1681',['Diagonal',['../classgko_1_1matrix_1_1Diagonal.html',1,'gko::matrix']]],
   ['diagonalextractable_1682',['DiagonalExtractable',['../classgko_1_1DiagonalExtractable.html',1,'gko']]],
@@ -25,7 +25,7 @@ var searchData=
   ['dim_3c_20dimensionality_2c_20dimension_5ftype_20_3e_1688',['dim&lt; dimensionality, dimension_type &gt;',['../structgko_1_1dim.html',1,'gko']]],
   ['dimensionmismatch_1689',['DimensionMismatch',['../classgko_1_1DimensionMismatch.html',1,'gko']]],
   ['direct_1690',['Direct',['../classgko_1_1experimental_1_1solver_1_1Direct.html',1,'gko::experimental::solver']]],
-  ['distributedbase_1691',['DistributedBase',['../classgko_1_1experimental_1_1distributed_1_1DistributedBase.html',1,'gko::experimental::distributed']]],
+  ['distributedbase_1691',['DistributedBase',['../classgko_1_1distributed_1_1DistributedBase.html',1,'gko::distributed']]],
   ['div_1692',['div',['../structgko_1_1accessor_1_1div.html',1,'gko::accessor']]],
   ['dpcppexecutor_1693',['DpcppExecutor',['../classgko_1_1DpcppExecutor.html',1,'gko']]],
   ['dpcpptimer_1694',['DpcppTimer',['../classgko_1_1DpcppTimer.html',1,'gko']]]

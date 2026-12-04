@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['matrix_1907',['Matrix',['../classgko_1_1experimental_1_1distributed_1_1Matrix.html',1,'gko::experimental::distributed']]],
+  ['matrix_1907',['Matrix',['../classgko_1_1distributed_1_1Matrix.html',1,'gko::distributed']]],
   ['matrix_5fassembly_5fdata_1908',['matrix_assembly_data',['../classgko_1_1matrix__assembly__data.html',1,'gko']]],
   ['matrix_5fdata_1909',['matrix_data',['../structgko_1_1matrix__data.html',1,'gko']]],
   ['matrix_5fdata_5fentry_1910',['matrix_data_entry',['../structgko_1_1matrix__data__entry.html',1,'gko']]],
@@ -19,6 +19,6 @@ var searchData=
   ['multigridlevel_1923',['MultigridLevel',['../classgko_1_1multigrid_1_1MultigridLevel.html',1,'gko::multigrid']]],
   ['multiply_5fadd_5freuse_5finfo_1924',['multiply_add_reuse_info',['../classgko_1_1matrix_1_1Csr_1_1multiply__add__reuse__info.html',1,'gko::matrix::Csr']]],
   ['multiply_5freuse_5finfo_1925',['multiply_reuse_info',['../classgko_1_1matrix_1_1Csr_1_1multiply__reuse__info.html',1,'gko::matrix::Csr']]],
-  ['multivector_1926',['MultiVector',['../classgko_1_1matrix_1_1MultiVector.html',1,'gko::matrix::MultiVector&lt; ValueType &gt;'],['../classgko_1_1batch_1_1MultiVector.html',1,'gko::batch::MultiVector&lt; ValueType &gt;']]],
+  ['multivector_1926',['MultiVector',['../classgko_1_1batch_1_1MultiVector.html',1,'gko::batch::MultiVector&lt; ValueType &gt;'],['../classgko_1_1matrix_1_1MultiVector.html',1,'gko::matrix::MultiVector&lt; ValueType &gt;']]],
   ['multivector_3c_20value_5ftype_20_3e_1927',['MultiVector&lt; value_type &gt;',['../classgko_1_1matrix_1_1MultiVector.html',1,'gko::matrix']]]
 ];

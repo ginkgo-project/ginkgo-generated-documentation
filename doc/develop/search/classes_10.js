@@ -1,7 +1,7 @@
 var searchData=
 [
   ['range_1977',['range',['../structgko_1_1syn_1_1range.html',1,'gko::syn::range&lt; Start, End, Step &gt;'],['../classgko_1_1range.html',1,'gko::range&lt; Accessor &gt;']]],
-  ['rcm_1978',['Rcm',['../classgko_1_1reorder_1_1Rcm.html',1,'gko::reorder::Rcm&lt; ValueType, IndexType &gt;'],['../classgko_1_1experimental_1_1reorder_1_1Rcm.html',1,'gko::experimental::reorder::Rcm&lt; IndexType &gt;']]],
+  ['rcm_1978',['Rcm',['../classgko_1_1experimental_1_1reorder_1_1Rcm.html',1,'gko::experimental::reorder::Rcm&lt; IndexType &gt;'],['../classgko_1_1reorder_1_1Rcm.html',1,'gko::reorder::Rcm&lt; ValueType, IndexType &gt;']]],
   ['readablefrommatrixdata_1979',['ReadableFromMatrixData',['../classgko_1_1ReadableFromMatrixData.html',1,'gko']]],
   ['readablefrommatrixdata_3c_20value_5ftype_2c_20int32_20_3e_1980',['ReadableFromMatrixData&lt; value_type, int32 &gt;',['../classgko_1_1ReadableFromMatrixData.html',1,'gko']]],
   ['readablefrommatrixdata_3c_20value_5ftype_2c_20int64_20_3e_1981',['ReadableFromMatrixData&lt; value_type, int64 &gt;',['../classgko_1_1ReadableFromMatrixData.html',1,'gko']]],
@@ -15,7 +15,7 @@ var searchData=
   ['relativeresidualnorm_1989',['RelativeResidualNorm',['../classgko_1_1stop_1_1RelativeResidualNorm.html',1,'gko::stop']]],
   ['reorderingbase_1990',['ReorderingBase',['../classgko_1_1reorder_1_1ReorderingBase.html',1,'gko::reorder']]],
   ['reorderingbaseargs_1991',['ReorderingBaseArgs',['../structgko_1_1reorder_1_1ReorderingBaseArgs.html',1,'gko::reorder']]],
-  ['request_1992',['request',['../classgko_1_1experimental_1_1mpi_1_1request.html',1,'gko::experimental::mpi']]],
+  ['request_1992',['request',['../classgko_1_1mpi_1_1request.html',1,'gko::mpi']]],
   ['residualnorm_1993',['ResidualNorm',['../classgko_1_1stop_1_1ResidualNorm.html',1,'gko::stop']]],
   ['residualnormbase_1994',['ResidualNormBase',['../classgko_1_1stop_1_1ResidualNormBase.html',1,'gko::stop']]],
   ['residualnormreduction_1995',['ResidualNormReduction',['../classgko_1_1stop_1_1ResidualNormReduction.html',1,'gko::stop']]],
@@ -23,7 +23,7 @@ var searchData=
   ['reusedata_1997',['ReuseData',['../classgko_1_1LinOpFactory_1_1ReuseData.html',1,'gko::LinOpFactory']]],
   ['right_5fshift_1998',['right_shift',['../structgko_1_1accessor_1_1right__shift.html',1,'gko::accessor']]],
   ['row_5fmajor_1999',['row_major',['../classgko_1_1accessor_1_1row__major.html',1,'gko::accessor']]],
-  ['rowgatherer_2000',['RowGatherer',['../classgko_1_1experimental_1_1distributed_1_1RowGatherer.html',1,'gko::experimental::distributed::RowGatherer&lt; LocalIndexType &gt;'],['../classgko_1_1matrix_1_1RowGatherer.html',1,'gko::matrix::RowGatherer&lt; IndexType &gt;']]],
-  ['rowscatterer_2001',['RowScatterer',['../classgko_1_1experimental_1_1distributed_1_1RowScatterer.html',1,'gko::experimental::distributed']]],
+  ['rowgatherer_2000',['RowGatherer',['../classgko_1_1distributed_1_1RowGatherer.html',1,'gko::distributed::RowGatherer&lt; LocalIndexType &gt;'],['../classgko_1_1matrix_1_1RowGatherer.html',1,'gko::matrix::RowGatherer&lt; IndexType &gt;']]],
+  ['rowscatterer_2001',['RowScatterer',['../classgko_1_1distributed_1_1RowScatterer.html',1,'gko::distributed']]],
   ['rs_2002',['Rs',['../classgko_1_1multigrid_1_1Rs.html',1,'gko::multigrid']]]
 ];

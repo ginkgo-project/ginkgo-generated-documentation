@@ -135,7 +135,7 @@ var searchData=
   ['enablesolverbase_3c_20multigrid_20_3e_1827',['EnableSolverBase&lt; Multigrid &gt;',['../classgko_1_1solver_1_1EnableSolverBase.html',1,'gko::solver']]],
   ['enablesolverbase_3c_20pipecg_3c_20valuetype_20_3e_20_3e_1828',['EnableSolverBase&lt; PipeCg&lt; ValueType &gt; &gt;',['../classgko_1_1solver_1_1EnableSolverBase.html',1,'gko::solver']]],
   ['enablesolverbase_3c_20uppertrs_3c_20valuetype_2c_20indextype_20_3e_2c_20matrix_3a_3acsr_3c_20valuetype_2c_20indextype_20_3e_20_3e_1829',['EnableSolverBase&lt; UpperTrs&lt; ValueType, IndexType &gt;, matrix::Csr&lt; ValueType, IndexType &gt; &gt;',['../classgko_1_1solver_1_1EnableSolverBase.html',1,'gko::solver']]],
-  ['environment_1830',['environment',['../classgko_1_1experimental_1_1mpi_1_1environment.html',1,'gko::experimental::mpi']]],
+  ['environment_1830',['environment',['../classgko_1_1mpi_1_1environment.html',1,'gko::mpi']]],
   ['equal_1831',['equal',['../structgko_1_1accessor_1_1equal.html',1,'gko::accessor']]],
   ['err_1832',['err',['../structgko_1_1err.html',1,'gko']]],
   ['error_1833',['Error',['../classgko_1_1Error.html',1,'gko']]],

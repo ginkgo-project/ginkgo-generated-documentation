@@ -1,8 +1,8 @@
 var searchData=
 [
-  ['has_5fconnected_5fparts_2553',['has_connected_parts',['../classgko_1_1experimental_1_1distributed_1_1Partition.html#a5ad93372e02e79504c4d35298ba8bf04',1,'gko::experimental::distributed::Partition']]],
+  ['has_5fconnected_5fparts_2553',['has_connected_parts',['../classgko_1_1distributed_1_1Partition.html#a187b8b9c777680511b25e01710f02be3',1,'gko::distributed::Partition']]],
   ['has_5fconverged_2554',['has_converged',['../classgko_1_1log_1_1Convergence.html#a137eb7b867e64fdf158ddf2c0a8add60',1,'gko::log::Convergence::has_converged()'],['../classgko_1_1stopping__status.html#a825e74142fdaf17e9570d06db0b378db',1,'gko::stopping_status::has_converged()']]],
-  ['has_5fordered_5fparts_2555',['has_ordered_parts',['../classgko_1_1experimental_1_1distributed_1_1Partition.html#ae19a3f932fa504c4ca122c65ac6ea1de',1,'gko::experimental::distributed::Partition']]],
+  ['has_5fordered_5fparts_2555',['has_ordered_parts',['../classgko_1_1distributed_1_1Partition.html#a1317294189e879fbc3ac686e1946b8d9',1,'gko::distributed::Partition']]],
   ['has_5fstopped_2556',['has_stopped',['../classgko_1_1stopping__status.html#af374c7164dcf3adb27a15a669714abcc',1,'gko::stopping_status']]],
   ['hip_5fstream_2557',['hip_stream',['../classgko_1_1hip__stream.html#adbbf3251c2e50ae1430ebd2dcb77c0d9',1,'gko::hip_stream::hip_stream()'],['../classgko_1_1hip__stream.html#af228293d0f52e833b095188a13944e8f',1,'gko::hip_stream::hip_stream(int device_id, bool non_blocking=false)'],['../classgko_1_1hip__stream.html#a55773a1ac390be38e0995a9f393effb2',1,'gko::hip_stream::hip_stream(hip_stream &amp;&amp;) noexcept']]],
   ['hipblaserror_2558',['HipblasError',['../classgko_1_1HipblasError.html#a36e990d2fbc18109ede0991eada7833b',1,'gko::HipblasError']]],

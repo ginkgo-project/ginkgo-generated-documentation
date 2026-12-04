@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['neighborhoodcommunicator_1928',['NeighborhoodCommunicator',['../classgko_1_1experimental_1_1mpi_1_1NeighborhoodCommunicator.html',1,'gko::experimental::mpi']]],
+  ['neighborhoodcommunicator_1928',['NeighborhoodCommunicator',['../classgko_1_1mpi_1_1NeighborhoodCommunicator.html',1,'gko::mpi']]],
   ['nested_5fsummary_5fentry_1929',['nested_summary_entry',['../structgko_1_1log_1_1ProfilerHook_1_1nested__summary__entry.html',1,'gko::log::ProfilerHook']]],
   ['nestedsummarywriter_1930',['NestedSummaryWriter',['../classgko_1_1log_1_1ProfilerHook_1_1NestedSummaryWriter.html',1,'gko::log::ProfilerHook']]],
   ['not_5fequal_1931',['not_equal',['../structgko_1_1accessor_1_1not__equal.html',1,'gko::accessor']]],
