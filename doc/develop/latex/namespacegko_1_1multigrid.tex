@@ -28,7 +28,33 @@ class \mbox{\hyperlink{classgko_1_1multigrid_1_1UniformCoarsening}{Uniform\+Coar
 \mbox{\Hypertarget{namespacegko_1_1multigrid_af4aa59a9ca7d11a68578ac8ff6a72b1e}\label{namespacegko_1_1multigrid_af4aa59a9ca7d11a68578ac8ff6a72b1e}} 
 {\footnotesize template$<$typename Value\+Type  = default\+\_\+precision, typename Index\+Type  = int32$>$ }\\using {\bfseries Amgx\+Pgm} = \mbox{\hyperlink{classgko_1_1multigrid_1_1Pgm}{Pgm}}$<$ Value\+Type, Index\+Type $>$
 \end{DoxyCompactItemize}
+\doxysubsection*{Enumerations}
+\begin{DoxyCompactItemize}
+\item 
+enum \mbox{\hyperlink{namespacegko_1_1multigrid_ac69e27225f926a344d5ad25b486d7969}{interpolation\+\_\+type}} \{ {\bfseries direct}, 
+{\bfseries classical}, 
+{\bfseries ext\+\_\+i}
+ \}
+\begin{DoxyCompactList}\small\item\em Selects how a Pmis level builds its prolongation from the C/F splitting. \end{DoxyCompactList}\end{DoxyCompactItemize}
 
 
 \doxysubsection{Detailed Description}
 The multigrid components namespace. 
+
+\doxysubsection{Enumeration Type Documentation}
+\mbox{\Hypertarget{namespacegko_1_1multigrid_ac69e27225f926a344d5ad25b486d7969}\label{namespacegko_1_1multigrid_ac69e27225f926a344d5ad25b486d7969}} 
+\index{gko::multigrid@{gko::multigrid}!interpolation\_type@{interpolation\_type}}
+\index{interpolation\_type@{interpolation\_type}!gko::multigrid@{gko::multigrid}}
+\doxysubsubsection{\texorpdfstring{interpolation\_type}{interpolation\_type}}
+{\footnotesize\ttfamily enum \mbox{\hyperlink{namespacegko_1_1multigrid_ac69e27225f926a344d5ad25b486d7969}{gko\+::multigrid\+::interpolation\+\_\+type}}\hspace{0.3cm}{\ttfamily [strong]}}
+
+
+
+Selects how a \mbox{\hyperlink{classgko_1_1multigrid_1_1Pmis}{Pmis}} level builds its prolongation from the C/F splitting. 
+
+
+\begin{DoxyItemize}
+\item {\ttfamily direct}\+: each F-\/point interpolates from its strong C-\/neighbours only.
+\item {\ttfamily classical}\+: Ruge-\/\+Stueben interpolation, which also distributes each strong F-\/neighbour\textquotesingle{}s coupling over the C-\/points the two rows share. A row whose denominator is numerically unsafe falls back to the direct formula. Not available for distributed matrices.
+\item {\ttfamily ext\+\_\+i}\+: extended+i interpolation, which interpolates from the strong C-\/neighbours of the row and of its strong F-\/neighbours, so it does not need common C-\/points. A row whose denominator is numerically unsafe falls back to the direct formula. On a distributed matrix, C-\/points two hops away on another rank are left out, so the result can depend on the partition. 
+\end{DoxyItemize}

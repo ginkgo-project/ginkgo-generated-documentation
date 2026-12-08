@@ -1,14 +1,14 @@
 var searchData=
 [
-  ['has_5fconnected_5fparts_2528',['has_connected_parts',['../classgko_1_1distributed_1_1Partition.html#a187b8b9c777680511b25e01710f02be3',1,'gko::distributed::Partition']]],
-  ['has_5fconverged_2529',['has_converged',['../classgko_1_1log_1_1Convergence.html#a137eb7b867e64fdf158ddf2c0a8add60',1,'gko::log::Convergence::has_converged()'],['../classgko_1_1stopping__status.html#a825e74142fdaf17e9570d06db0b378db',1,'gko::stopping_status::has_converged()']]],
-  ['has_5fordered_5fparts_2530',['has_ordered_parts',['../classgko_1_1distributed_1_1Partition.html#a1317294189e879fbc3ac686e1946b8d9',1,'gko::distributed::Partition']]],
-  ['has_5fstopped_2531',['has_stopped',['../classgko_1_1stopping__status.html#af374c7164dcf3adb27a15a669714abcc',1,'gko::stopping_status']]],
-  ['hip_5fstream_2532',['hip_stream',['../classgko_1_1hip__stream.html#adbbf3251c2e50ae1430ebd2dcb77c0d9',1,'gko::hip_stream::hip_stream()'],['../classgko_1_1hip__stream.html#af228293d0f52e833b095188a13944e8f',1,'gko::hip_stream::hip_stream(int device_id, bool non_blocking=false)'],['../classgko_1_1hip__stream.html#a55773a1ac390be38e0995a9f393effb2',1,'gko::hip_stream::hip_stream(hip_stream &amp;&amp;) noexcept']]],
-  ['hipblaserror_2533',['HipblasError',['../classgko_1_1HipblasError.html#a36e990d2fbc18109ede0991eada7833b',1,'gko::HipblasError']]],
-  ['hiperror_2534',['HipError',['../classgko_1_1HipError.html#a73cd6dad80b89baeabebd9f907a99927',1,'gko::HipError']]],
-  ['hipffterror_2535',['HipfftError',['../classgko_1_1HipfftError.html#af0f3f804962813a664b9ce668f060213',1,'gko::HipfftError']]],
-  ['hipranderror_2536',['HiprandError',['../classgko_1_1HiprandError.html#af7ee80114b42216f1c0a61a0bd5c9058',1,'gko::HiprandError']]],
-  ['hipsparseerror_2537',['HipsparseError',['../classgko_1_1HipsparseError.html#a703714b07299638208a85e5a6d3238e8',1,'gko::HipsparseError']]],
-  ['hybrid_2538',['hybrid',['../structgko_1_1matrix_1_1view_1_1hybrid.html#ad8a40e41c3285a4c514fc375553d4021',1,'gko::matrix::view::hybrid']]]
+  ['has_5fconnected_5fparts_2534',['has_connected_parts',['../classgko_1_1distributed_1_1Partition.html#a187b8b9c777680511b25e01710f02be3',1,'gko::distributed::Partition']]],
+  ['has_5fconverged_2535',['has_converged',['../classgko_1_1log_1_1Convergence.html#a137eb7b867e64fdf158ddf2c0a8add60',1,'gko::log::Convergence::has_converged()'],['../classgko_1_1stopping__status.html#a825e74142fdaf17e9570d06db0b378db',1,'gko::stopping_status::has_converged()']]],
+  ['has_5fordered_5fparts_2536',['has_ordered_parts',['../classgko_1_1distributed_1_1Partition.html#a1317294189e879fbc3ac686e1946b8d9',1,'gko::distributed::Partition']]],
+  ['has_5fstopped_2537',['has_stopped',['../classgko_1_1stopping__status.html#af374c7164dcf3adb27a15a669714abcc',1,'gko::stopping_status']]],
+  ['hip_5fstream_2538',['hip_stream',['../classgko_1_1hip__stream.html#adbbf3251c2e50ae1430ebd2dcb77c0d9',1,'gko::hip_stream::hip_stream()'],['../classgko_1_1hip__stream.html#af228293d0f52e833b095188a13944e8f',1,'gko::hip_stream::hip_stream(int device_id, bool non_blocking=false)'],['../classgko_1_1hip__stream.html#a55773a1ac390be38e0995a9f393effb2',1,'gko::hip_stream::hip_stream(hip_stream &amp;&amp;) noexcept']]],
+  ['hipblaserror_2539',['HipblasError',['../classgko_1_1HipblasError.html#a36e990d2fbc18109ede0991eada7833b',1,'gko::HipblasError']]],
+  ['hiperror_2540',['HipError',['../classgko_1_1HipError.html#a73cd6dad80b89baeabebd9f907a99927',1,'gko::HipError']]],
+  ['hipffterror_2541',['HipfftError',['../classgko_1_1HipfftError.html#af0f3f804962813a664b9ce668f060213',1,'gko::HipfftError']]],
+  ['hipranderror_2542',['HiprandError',['../classgko_1_1HiprandError.html#af7ee80114b42216f1c0a61a0bd5c9058',1,'gko::HiprandError']]],
+  ['hipsparseerror_2543',['HipsparseError',['../classgko_1_1HipsparseError.html#a703714b07299638208a85e5a6d3238e8',1,'gko::HipsparseError']]],
+  ['hybrid_2544',['hybrid',['../structgko_1_1matrix_1_1view_1_1hybrid.html#ad8a40e41c3285a4c514fc375553d4021',1,'gko::matrix::view::hybrid']]]
 ];

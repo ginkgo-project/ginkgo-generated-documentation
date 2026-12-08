@@ -1,12 +1,12 @@
 var searchData=
 [
-  ['reduction_5ffactor_2921',['reduction_factor',['../structgko_1_1stop_1_1ResidualNorm_1_1parameters__type.html#a4b21f43cb4c33dd4b41e0e687bab5089',1,'gko::stop::ResidualNorm::parameters_type::reduction_factor()'],['../structgko_1_1stop_1_1ImplicitResidualNorm_1_1parameters__type.html#a1350c90c9339b9ad86cde9247163a599',1,'gko::stop::ImplicitResidualNorm::parameters_type::reduction_factor()'],['../structgko_1_1stop_1_1ResidualNormReduction_1_1parameters__type.html#a488ffd39d7ea7fc9093a0e7604be2746',1,'gko::stop::ResidualNormReduction::parameters_type::reduction_factor()']]],
-  ['reference_5fversion_2922',['reference_version',['../classgko_1_1version__info.html#a772fcf25f93d719b733602b4bba7d7ec',1,'gko::version_info']]],
-  ['relaxation_5ffactor_2923',['relaxation_factor',['../structgko_1_1solver_1_1Ir_1_1parameters__type.html#adde5da5ddad690e275111ea316757707',1,'gko::solver::Ir::parameters_type']]],
-  ['reordering_2924',['reordering',['../structgko_1_1experimental_1_1reorder_1_1ScaledReordered_1_1parameters__type.html#a3d6bee65ddbd57b2ba3e47ae100828bf',1,'gko::experimental::reorder::ScaledReordered::parameters_type']]],
-  ['reordering_5falg_2925',['reordering_alg',['../structgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_1_1parameters__type.html#a299e3224a818355e70259cedbfbed16e',1,'gko::ext::cuda::solver::Cudss::parameters_type']]],
-  ['requires_5fhermitian_2926',['requires_hermitian',['../structgko_1_1solver_1_1nullspace__traits.html#a5c4229364412bbcf02ef9211fb209be0',1,'gko::solver::nullspace_traits']]],
-  ['resource_2927',['resource',['../structgko_1_1umpire__pool__config.html#af5df672642e353dd0007e7a1afff185f',1,'gko::umpire_pool_config']]],
-  ['restart_5fratio_2928',['restart_ratio',['../structgko_1_1solver_1_1Gmres_1_1parameters__type.html#a61cfe0cc3fb1457a41853d33b86ca1c8',1,'gko::solver::Gmres::parameters_type']]],
-  ['row_5fscaling_2929',['row_scaling',['../structgko_1_1experimental_1_1reorder_1_1ScaledReordered_1_1parameters__type.html#a750986fc3820b0d0ced1de4732277971',1,'gko::experimental::reorder::ScaledReordered::parameters_type']]]
+  ['reduction_5ffactor_2930',['reduction_factor',['../structgko_1_1stop_1_1ResidualNorm_1_1parameters__type.html#a4b21f43cb4c33dd4b41e0e687bab5089',1,'gko::stop::ResidualNorm::parameters_type::reduction_factor()'],['../structgko_1_1stop_1_1ImplicitResidualNorm_1_1parameters__type.html#a1350c90c9339b9ad86cde9247163a599',1,'gko::stop::ImplicitResidualNorm::parameters_type::reduction_factor()'],['../structgko_1_1stop_1_1ResidualNormReduction_1_1parameters__type.html#a488ffd39d7ea7fc9093a0e7604be2746',1,'gko::stop::ResidualNormReduction::parameters_type::reduction_factor()']]],
+  ['reference_5fversion_2931',['reference_version',['../classgko_1_1version__info.html#a772fcf25f93d719b733602b4bba7d7ec',1,'gko::version_info']]],
+  ['relaxation_5ffactor_2932',['relaxation_factor',['../structgko_1_1solver_1_1Ir_1_1parameters__type.html#adde5da5ddad690e275111ea316757707',1,'gko::solver::Ir::parameters_type']]],
+  ['reordering_2933',['reordering',['../structgko_1_1experimental_1_1reorder_1_1ScaledReordered_1_1parameters__type.html#a3d6bee65ddbd57b2ba3e47ae100828bf',1,'gko::experimental::reorder::ScaledReordered::parameters_type']]],
+  ['reordering_5falg_2934',['reordering_alg',['../structgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_1_1parameters__type.html#a299e3224a818355e70259cedbfbed16e',1,'gko::ext::cuda::solver::Cudss::parameters_type']]],
+  ['requires_5fhermitian_2935',['requires_hermitian',['../structgko_1_1solver_1_1nullspace__traits.html#a5c4229364412bbcf02ef9211fb209be0',1,'gko::solver::nullspace_traits']]],
+  ['resource_2936',['resource',['../structgko_1_1umpire__pool__config.html#af5df672642e353dd0007e7a1afff185f',1,'gko::umpire_pool_config']]],
+  ['restart_5fratio_2937',['restart_ratio',['../structgko_1_1solver_1_1Gmres_1_1parameters__type.html#a61cfe0cc3fb1457a41853d33b86ca1c8',1,'gko::solver::Gmres::parameters_type']]],
+  ['row_5fscaling_2938',['row_scaling',['../structgko_1_1experimental_1_1reorder_1_1ScaledReordered_1_1parameters__type.html#a750986fc3820b0d0ced1de4732277971',1,'gko::experimental::reorder::ScaledReordered::parameters_type']]]
 ];
