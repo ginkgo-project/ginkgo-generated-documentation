@@ -1,0 +1,104 @@
+\doxysection{collective\+\_\+communicator.\+hpp}
+\hypertarget{collective__communicator_8hpp_source}{}\label{collective__communicator_8hpp_source}\index{ginkgo/core/distributed/collective\_communicator.hpp@{ginkgo/core/distributed/collective\_communicator.hpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//\ SPDX-\/FileCopyrightText:\ 2017\ -\/\ 2026\ The\ Ginkgo\ authors}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ SPDX-\/License-\/Identifier:\ BSD-\/3-\/Clause}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ GKO\_PUBLIC\_CORE\_DISTRIBUTED\_COLLECTIVE\_COMMUNICATOR\_HPP\_}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ GKO\_PUBLIC\_CORE\_DISTRIBUTED\_COLLECTIVE\_COMMUNICATOR\_HPP\_}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <ginkgo/config.hpp>}}
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#if\ GINKGO\_BUILD\_MPI}}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <variant>}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/mpi.hpp>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <ginkgo/core/distributed/index\_map.hpp>}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko}{gko}}\ \{}
+\DoxyCodeLine{00021\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko_1_1mpi}{mpi}}\ \{}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00030\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1mpi_1_1CollectiveCommunicator}{CollectiveCommunicator}}\ \{}
+\DoxyCodeLine{00031\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00035\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1mpi_1_1CollectiveCommunicator_a31abf01028a845bcd6aa0e6eddece6c9}{index\_map\_ptr}}\ =}
+\DoxyCodeLine{00036\ \ \ \ \ \ \ \ \ std::variant<const\ distributed::index\_map<int32,\ int32>*,}
+\DoxyCodeLine{00037\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1index__map}{distributed::index\_map<int32,\ int64>}}*,}
+\DoxyCodeLine{00038\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1index__map}{distributed::index\_map<int64,\ int64>}}*>;}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgko_1_1mpi_1_1CollectiveCommunicator}{\string~CollectiveCommunicator}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1mpi_1_1CollectiveCommunicator}{CollectiveCommunicator}}(\mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{base}}\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_COMM\_NULL}});}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \ \ \ \ [[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{nodiscard}}]]\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\&\ get\_base\_communicator()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{00063\ \ \ \ \ [[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{nodiscard}}]]\ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1CollectiveCommunicator_a3dcec0daff5f12f4c6e33e06cac8c762}{i\_all\_to\_all\_v}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00064\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},}
+\DoxyCodeLine{00065\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}})\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00071\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1CollectiveCommunicator_ac08860ba1b79f87f607724bab7bb0d36}{i\_all\_to\_all\_v}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{void}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Datatype}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_type}},}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Datatype}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_type}})\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00083\ \ \ \ \ [[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{nodiscard}}]]\ \textcolor{keyword}{virtual}\ std::unique\_ptr<CollectiveCommunicator>}
+\DoxyCodeLine{00084\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1CollectiveCommunicator_a71093938c9f77aaec58498624afc9aa9}{create\_with\_same\_type}}(\mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{base}},\ \mbox{\hyperlink{classgko_1_1mpi_1_1CollectiveCommunicator_a31abf01028a845bcd6aa0e6eddece6c9}{index\_map\_ptr}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{imap}})\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00085\ }
+\DoxyCodeLine{00093\ \ \ \ \ [[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{nodiscard}}]]\ \textcolor{keyword}{virtual}\ std::unique\_ptr<CollectiveCommunicator>}
+\DoxyCodeLine{00094\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1CollectiveCommunicator_ad95de61b1d349b70a9fe6ea91474b177}{create\_inverse}}()\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00096\ }
+\DoxyCodeLine{00122\ \ \ \ \ [[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{nodiscard}}]]\ \textcolor{keyword}{virtual}\ std::pair<std::unique\_ptr<CollectiveCommunicator>,}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<comm\_index\_type>>}
+\DoxyCodeLine{00124\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1CollectiveCommunicator_ac6f6b4a19d5b23f8a0c0eefc5de4a9a0}{resize}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::vector<comm\_index\_type>\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_factors}})\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00126\ }
+\DoxyCodeLine{00133\ \ \ \ \ [[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{nodiscard}}]]\ \textcolor{keyword}{virtual}\ comm\_index\_type\ \mbox{\hyperlink{classgko_1_1mpi_1_1CollectiveCommunicator_a45b2e053044aaa44c7ea18a290b615e1}{get\_recv\_size}}()\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00134\ }
+\DoxyCodeLine{00141\ \ \ \ \ [[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{nodiscard}}]]\ \textcolor{keyword}{virtual}\ comm\_index\_type\ \mbox{\hyperlink{classgko_1_1mpi_1_1CollectiveCommunicator_a8a24b4d90b3632475b7d546d93a2f6d0}{get\_send\_size}}()\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00142\ }
+\DoxyCodeLine{00143\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00144\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ i\_all\_to\_all\_v\_impl(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{void}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},}
+\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Datatype}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_type}},}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Datatype}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_type}})\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00149\ }
+\DoxyCodeLine{00150\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00151\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\ base\_;}
+\DoxyCodeLine{00152\ \};}
+\DoxyCodeLine{00153\ }
+\DoxyCodeLine{00154\ }
+\DoxyCodeLine{00155\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{00156\ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1CollectiveCommunicator_a3dcec0daff5f12f4c6e33e06cac8c762}{CollectiveCommunicator::i\_all\_to\_all\_v}}(}
+\DoxyCodeLine{00157\ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},}
+\DoxyCodeLine{00158\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00159\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{00160\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1CollectiveCommunicator_a3dcec0daff5f12f4c6e33e06cac8c762}{i\_all\_to\_all\_v}}(std::move(exec),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},}
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}());}
+\DoxyCodeLine{00163\ \}}
+\DoxyCodeLine{00164\ }
+\DoxyCodeLine{00165\ }
+\DoxyCodeLine{00166\ \textcolor{keyword}{namespace\ }detail\ \{}
+\DoxyCodeLine{00167\ }
+\DoxyCodeLine{00168\ }
+\DoxyCodeLine{00177\ std::shared\_ptr<CollectiveCommunicator>\ create\_default\_collective\_communicator(}
+\DoxyCodeLine{00178\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{base}});}
+\DoxyCodeLine{00179\ }
+\DoxyCodeLine{00180\ }
+\DoxyCodeLine{00181\ \}\ \ \textcolor{comment}{//\ namespace\ detail}}
+\DoxyCodeLine{00182\ \}\ \ \textcolor{comment}{//\ namespace\ mpi}}
+\DoxyCodeLine{00183\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
+\DoxyCodeLine{00184\ }
+\DoxyCodeLine{00185\ }
+\DoxyCodeLine{00186\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00187\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_PUBLIC\_CORE\_DISTRIBUTED\_COLLECTIVE\_COMMUNICATOR\_HPP\_}}
+
+\end{DoxyCode}

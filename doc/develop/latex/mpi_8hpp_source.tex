@@ -1,0 +1,1053 @@
+\doxysection{mpi.\+hpp}
+\hypertarget{mpi_8hpp_source}{}\label{mpi_8hpp_source}\index{ginkgo/core/base/mpi.hpp@{ginkgo/core/base/mpi.hpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//\ SPDX-\/FileCopyrightText:\ 2017\ -\/\ 2026\ The\ Ginkgo\ authors}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ SPDX-\/License-\/Identifier:\ BSD-\/3-\/Clause}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ GKO\_PUBLIC\_CORE\_BASE\_MPI\_HPP\_}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ GKO\_PUBLIC\_CORE\_BASE\_MPI\_HPP\_}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <type\_traits>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <ginkgo/config.hpp>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/exception.hpp>}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/exception\_helpers.hpp>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/executor.hpp>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/half.hpp>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/types.hpp>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/utils\_helper.hpp>}}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#if\ GINKGO\_BUILD\_MPI}}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <mpi.h>}}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko}{gko}}\ \{}
+\DoxyCodeLine{00034\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko_1_1mpi}{mpi}}\ \{}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00040\ \textcolor{keyword}{inline}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{namespacegko_1_1mpi_aef72cc20f6dd168f34306bc4f111c2d5}{is\_gpu\_aware}}()}
+\DoxyCodeLine{00041\ \{}
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#if\ GINKGO\_HAVE\_GPU\_AWARE\_MPI}}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00046\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00047\ \}}
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00057\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{map\_rank\_to\_device\_id}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{num\_devices}});}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \textcolor{preprocessor}{\#define\ GKO\_REGISTER\_MPI\_TYPE(input\_type,\ mpi\_type)\ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00061\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00062\ \textcolor{preprocessor}{\ \ \ \ struct\ type\_impl<input\_type>\ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00063\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ static\ MPI\_Datatype\ get\_type()\ \{\ return\ mpi\_type;\ \}\ \(\backslash\)}}
+\DoxyCodeLine{00064\ \textcolor{preprocessor}{\ \ \ \ \}}}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00074\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00075\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl}}\ \{\};}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ }
+\DoxyCodeLine{00078\ GKO\_REGISTER\_MPI\_TYPE(\textcolor{keywordtype}{char},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_CHAR}});}
+\DoxyCodeLine{00079\ GKO\_REGISTER\_MPI\_TYPE(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_UNSIGNED\_CHAR}});}
+\DoxyCodeLine{00080\ GKO\_REGISTER\_MPI\_TYPE(\textcolor{keywordtype}{unsigned},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_UNSIGNED}});}
+\DoxyCodeLine{00081\ GKO\_REGISTER\_MPI\_TYPE(\textcolor{keywordtype}{int},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_INT}});}
+\DoxyCodeLine{00082\ GKO\_REGISTER\_MPI\_TYPE(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{short},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_UNSIGNED\_SHORT}});}
+\DoxyCodeLine{00083\ GKO\_REGISTER\_MPI\_TYPE(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_UNSIGNED\_LONG}});}
+\DoxyCodeLine{00084\ GKO\_REGISTER\_MPI\_TYPE(\textcolor{keywordtype}{long},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_LONG}});}
+\DoxyCodeLine{00085\ GKO\_REGISTER\_MPI\_TYPE(\textcolor{keywordtype}{long}\ \textcolor{keywordtype}{long},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_LONG\_LONG\_INT}});}
+\DoxyCodeLine{00086\ GKO\_REGISTER\_MPI\_TYPE(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{long},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_UNSIGNED\_LONG\_LONG}});}
+\DoxyCodeLine{00087\ GKO\_REGISTER\_MPI\_TYPE(\textcolor{keywordtype}{float},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_FLOAT}});}
+\DoxyCodeLine{00088\ GKO\_REGISTER\_MPI\_TYPE(\textcolor{keywordtype}{double},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_DOUBLE}});}
+\DoxyCodeLine{00089\ GKO\_REGISTER\_MPI\_TYPE(\textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_LONG\_DOUBLE}});}
+\DoxyCodeLine{00090\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_HALF}}
+\DoxyCodeLine{00091\ \textcolor{comment}{//\ OpenMPI\ 5.0\ have\ support\ from\ MPIX\_C\_FLOAT16\ and\ MPICHv3.4a1\ MPIX\_C\_FLOAT16}}
+\DoxyCodeLine{00092\ \textcolor{comment}{//\ Only\ OpenMPI\ support\ complex\ float16}}
+\DoxyCodeLine{00093\ \textcolor{comment}{//\ TODO:\ use\ native\ type\ when\ mpi\ is\ configured\ with\ half\ feature}}
+\DoxyCodeLine{00094\ GKO\_REGISTER\_MPI\_TYPE(\mbox{\hyperlink{classgko_1_1half}{half}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_UNSIGNED\_SHORT}});}
+\DoxyCodeLine{00095\ GKO\_REGISTER\_MPI\_TYPE(std::complex<half>,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_FLOAT}});}
+\DoxyCodeLine{00096\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_ENABLE\_HALF}}
+\DoxyCodeLine{00097\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_BFLOAT16}}
+\DoxyCodeLine{00098\ GKO\_REGISTER\_MPI\_TYPE(\mbox{\hyperlink{classgko_1_1bfloat16}{bfloat16}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_UNSIGNED\_SHORT}});}
+\DoxyCodeLine{00099\ GKO\_REGISTER\_MPI\_TYPE(std::complex<bfloat16>,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_FLOAT}});}
+\DoxyCodeLine{00100\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_ENABLE\_BFLOAT16}}
+\DoxyCodeLine{00101\ GKO\_REGISTER\_MPI\_TYPE(std::complex<float>,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_C\_FLOAT\_COMPLEX}});}
+\DoxyCodeLine{00102\ GKO\_REGISTER\_MPI\_TYPE(std::complex<double>,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_C\_DOUBLE\_COMPLEX}});}
+\DoxyCodeLine{00103\ }
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00111\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1mpi_1_1contiguous__type}{contiguous\_type}}\ \{}
+\DoxyCodeLine{00112\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00119\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1contiguous__type_aea1b18332f100dcf78c1c300a1e40a65}{contiguous\_type}}(\textcolor{keywordtype}{int}\ count,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Datatype}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{old\_type}})\ :\ type\_(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_DATATYPE\_NULL}})}
+\DoxyCodeLine{00120\ \ \ \ \ \{}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Type\_contiguous}}(count,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{old\_type}},\ \&type\_));}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Type\_commit}}(\&type\_));}
+\DoxyCodeLine{00123\ \ \ \ \ \}}
+\DoxyCodeLine{00124\ }
+\DoxyCodeLine{00128\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1contiguous__type_a299fd7d51a47fe84cf6b60aa596f821d}{contiguous\_type}}()\ :\ type\_(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_DATATYPE\_NULL}})\ \{\}}
+\DoxyCodeLine{00129\ }
+\DoxyCodeLine{00133\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1contiguous__type_abf881d24d176335a6d4d48b19d1d766b}{contiguous\_type}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1contiguous__type}{contiguous\_type}}\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00134\ }
+\DoxyCodeLine{00138\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1contiguous__type}{contiguous\_type}}\&\ \mbox{\hyperlink{classgko_1_1mpi_1_1contiguous__type_ae56e686217ae7754f682a831524ab769}{operator=}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1contiguous__type}{contiguous\_type}}\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00145\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1contiguous__type_aa4149870399a2c98b9d115d6f2f3a226}{contiguous\_type}}(\mbox{\hyperlink{classgko_1_1mpi_1_1contiguous__type}{contiguous\_type}}\&\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}\ :\ type\_(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_DATATYPE\_NULL}})}
+\DoxyCodeLine{00146\ \ \ \ \ \{}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ *\textcolor{keyword}{this}\ =\ std::move(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}});}
+\DoxyCodeLine{00148\ \ \ \ \ \}}
+\DoxyCodeLine{00149\ }
+\DoxyCodeLine{00157\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1contiguous__type}{contiguous\_type}}\&\ \mbox{\hyperlink{classgko_1_1mpi_1_1contiguous__type_affc25822c7832c3052245504f1d6cfab}{operator=}}(\mbox{\hyperlink{classgko_1_1mpi_1_1contiguous__type}{contiguous\_type}}\&\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})\ \textcolor{keyword}{noexcept}}
+\DoxyCodeLine{00158\ \ \ \ \ \{}
+\DoxyCodeLine{00159\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{this}\ !=\ \&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})\ \{}
+\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>type\_\ =\ std::exchange(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}}.type\_,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_DATATYPE\_NULL}});}
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00163\ \ \ \ \ \}}
+\DoxyCodeLine{00164\ }
+\DoxyCodeLine{00168\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1contiguous__type_acfe5fd80ce50ab98135c4610cb81fa78}{\string~contiguous\_type}}()}
+\DoxyCodeLine{00169\ \ \ \ \ \{}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (type\_\ !=\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_DATATYPE\_NULL}})\ \{}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Type\_free}}(\&type\_);}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00173\ \ \ \ \ \}}
+\DoxyCodeLine{00174\ }
+\DoxyCodeLine{00180\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Datatype}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1contiguous__type_a3d3b3328835bf598cd35b6c4cc2549d2}{get}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ type\_;\ \}}
+\DoxyCodeLine{00181\ }
+\DoxyCodeLine{00182\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00183\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Datatype}}\ type\_;}
+\DoxyCodeLine{00184\ \};}
+\DoxyCodeLine{00185\ }
+\DoxyCodeLine{00186\ }
+\DoxyCodeLine{00191\ \textcolor{keyword}{enum\ class}\ \mbox{\hyperlink{namespacegko_1_1mpi_ad7394098b9ca4d468b67ad89e3eeb65b}{thread\_type}}\ \{}
+\DoxyCodeLine{00192\ \ \ \ \ serialized\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_THREAD\_SERIALIZED}},}
+\DoxyCodeLine{00193\ \ \ \ \ funneled\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_THREAD\_FUNNELED}},}
+\DoxyCodeLine{00194\ \ \ \ \ single\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_THREAD\_SINGLE}},}
+\DoxyCodeLine{00195\ \ \ \ \ multiple\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_THREAD\_MULTIPLE}}}
+\DoxyCodeLine{00196\ \};}
+\DoxyCodeLine{00197\ }
+\DoxyCodeLine{00198\ }
+\DoxyCodeLine{00208\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1mpi_1_1environment}{environment}}\ \{}
+\DoxyCodeLine{00209\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00210\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{bool}\ is\_finalized()}
+\DoxyCodeLine{00211\ \ \ \ \ \{}
+\DoxyCodeLine{00212\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{flag}}\ =\ 0;}
+\DoxyCodeLine{00213\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Finalized}}(\&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{flag}}));}
+\DoxyCodeLine{00214\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{flag}};}
+\DoxyCodeLine{00215\ \ \ \ \ \}}
+\DoxyCodeLine{00216\ }
+\DoxyCodeLine{00217\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{bool}\ is\_initialized()}
+\DoxyCodeLine{00218\ \ \ \ \ \{}
+\DoxyCodeLine{00219\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{flag}}\ =\ 0;}
+\DoxyCodeLine{00220\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Initialized}}(\&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{flag}}));}
+\DoxyCodeLine{00221\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{flag}};}
+\DoxyCodeLine{00222\ \ \ \ \ \}}
+\DoxyCodeLine{00223\ }
+\DoxyCodeLine{00229\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1mpi_1_1environment_aef58e993c8d94b4c6bd5b8773314ffb6}{get\_provided\_thread\_support}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ provided\_thread\_support\_;\ \}}
+\DoxyCodeLine{00230\ }
+\DoxyCodeLine{00239\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1environment_a38b09df84901a5d56e3a58fd22265cb8}{environment}}(\textcolor{keywordtype}{int}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{argc}},\ \textcolor{keywordtype}{char}**\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{argv}},}
+\DoxyCodeLine{00240\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_1_1mpi_ad7394098b9ca4d468b67ad89e3eeb65b}{thread\_type}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{thread\_t}}\ =\ thread\_type::serialized)}
+\DoxyCodeLine{00241\ \ \ \ \ \{}
+\DoxyCodeLine{00242\ \ \ \ \ \ \ \ \ this-\/>required\_thread\_support\_\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{thread\_t}});}
+\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(}
+\DoxyCodeLine{00244\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Init\_thread}}(\&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{argc}},\ \&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{argv}},\ this-\/>required\_thread\_support\_,}
+\DoxyCodeLine{00245\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \&(this-\/>provided\_thread\_support\_)));}
+\DoxyCodeLine{00246\ \ \ \ \ \}}
+\DoxyCodeLine{00247\ }
+\DoxyCodeLine{00251\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1environment_a72e98349e9cf31233b8efdbb9f374bce}{\string~environment}}()\ \{\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Finalize}}();\ \}}
+\DoxyCodeLine{00252\ }
+\DoxyCodeLine{00253\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1environment}{environment}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1environment}{environment}}\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00254\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1environment}{environment}}(\mbox{\hyperlink{classgko_1_1mpi_1_1environment}{environment}}\&\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00255\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1environment}{environment}}\&\ operator=(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1environment}{environment}}\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00256\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1environment}{environment}}\&\ operator=(\mbox{\hyperlink{classgko_1_1mpi_1_1environment}{environment}}\&\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00257\ }
+\DoxyCodeLine{00258\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00259\ \ \ \ \ \textcolor{keywordtype}{int}\ required\_thread\_support\_;}
+\DoxyCodeLine{00260\ \ \ \ \ \textcolor{keywordtype}{int}\ provided\_thread\_support\_;}
+\DoxyCodeLine{00261\ \};}
+\DoxyCodeLine{00262\ }
+\DoxyCodeLine{00263\ }
+\DoxyCodeLine{00264\ \textcolor{keyword}{namespace\ }detail\ \{}
+\DoxyCodeLine{00265\ }
+\DoxyCodeLine{00266\ }
+\DoxyCodeLine{00271\ \textcolor{keyword}{class\ }comm\_deleter\ \{}
+\DoxyCodeLine{00272\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00273\ \ \ \ \ \textcolor{keyword}{using\ }pointer\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm}}*;}
+\DoxyCodeLine{00274\ \ \ \ \ \textcolor{keywordtype}{void}\ operator()(pointer\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00275\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00276\ \ \ \ \ \ \ \ \ GKO\_ASSERT(*\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}}\ !=\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_COMM\_NULL}});}
+\DoxyCodeLine{00277\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm\_free}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}}));}
+\DoxyCodeLine{00278\ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}};}
+\DoxyCodeLine{00279\ \ \ \ \ \}}
+\DoxyCodeLine{00280\ \};}
+\DoxyCodeLine{00281\ }
+\DoxyCodeLine{00282\ }
+\DoxyCodeLine{00283\ \}\ \ \textcolor{comment}{//\ namespace\ detail}}
+\DoxyCodeLine{00284\ }
+\DoxyCodeLine{00285\ }
+\DoxyCodeLine{00289\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structgko_1_1mpi_1_1status}{status}}\ \{}
+\DoxyCodeLine{00293\ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1status_a6cc1460c71b02ee1958f5cd28a220983}{status}}()\ :\ status\_(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Status}}\{\})\ \{\}}
+\DoxyCodeLine{00294\ }
+\DoxyCodeLine{00300\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Status}}*\ \mbox{\hyperlink{structgko_1_1mpi_1_1status_a755d4526cb4cc4fa522ee68c10a35e93}{get}}()\ \{\ \textcolor{keywordflow}{return}\ \&this-\/>status\_;\ \}}
+\DoxyCodeLine{00301\ }
+\DoxyCodeLine{00312\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00313\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{structgko_1_1mpi_1_1status_ade8642e6356d60ed7f65bbbbfac2d1ae}{get\_count}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{T}}*\ data)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00314\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00315\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ count;}
+\DoxyCodeLine{00316\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Get\_count}}(\&status\_,\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<T>::get\_type}}(),\ \&count);}
+\DoxyCodeLine{00317\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ count;}
+\DoxyCodeLine{00318\ \ \ \ \ \}}
+\DoxyCodeLine{00319\ }
+\DoxyCodeLine{00320\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00321\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Status}}\ status\_;}
+\DoxyCodeLine{00322\ \};}
+\DoxyCodeLine{00323\ }
+\DoxyCodeLine{00324\ }
+\DoxyCodeLine{00329\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \{}
+\DoxyCodeLine{00330\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00335\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request_a1847b3af339975863389c80e70fefc84}{request}}()\ :\ req\_(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_REQUEST\_NULL}})\ \{\}}
+\DoxyCodeLine{00336\ }
+\DoxyCodeLine{00337\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request_a1847b3af339975863389c80e70fefc84}{request}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00338\ }
+\DoxyCodeLine{00339\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\&\ operator=(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00340\ }
+\DoxyCodeLine{00341\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request_a1847b3af339975863389c80e70fefc84}{request}}(\mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\&\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{o}})\ \textcolor{keyword}{noexcept}\ \{\ *\textcolor{keyword}{this}\ =\ std::move(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{o}});\ \}}
+\DoxyCodeLine{00342\ }
+\DoxyCodeLine{00343\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request_a1847b3af339975863389c80e70fefc84}{request}}\&\ operator=(\mbox{\hyperlink{classgko_1_1mpi_1_1request_a1847b3af339975863389c80e70fefc84}{request}}\&\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{o}})\ \textcolor{keyword}{noexcept}}
+\DoxyCodeLine{00344\ \ \ \ \ \{}
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{this}\ !=\ \&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{o}})\ \{}
+\DoxyCodeLine{00346\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>req\_\ =\ std::exchange(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{o}}.req\_,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_REQUEST\_NULL}});}
+\DoxyCodeLine{00347\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00348\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00349\ \ \ \ \ \}}
+\DoxyCodeLine{00350\ }
+\DoxyCodeLine{00351\ \ \ \ \ \string~request()}
+\DoxyCodeLine{00352\ \ \ \ \ \{}
+\DoxyCodeLine{00353\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (req\_\ !=\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_REQUEST\_NULL}})\ \{}
+\DoxyCodeLine{00354\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Request\_free}}(\&req\_)\ !=\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_SUCCESS}})\ \{}
+\DoxyCodeLine{00355\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::terminate();\ \ \textcolor{comment}{//\ since\ we\ can't\ throw\ in\ destructors,\ we}}
+\DoxyCodeLine{00356\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ have\ to\ terminate\ the\ program}}
+\DoxyCodeLine{00357\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00358\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00359\ \ \ \ \ \}}
+\DoxyCodeLine{00360\ }
+\DoxyCodeLine{00366\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Request}}*\ \mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()\ \{\ \textcolor{keywordflow}{return}\ \&this-\/>req\_;\ \}}
+\DoxyCodeLine{00367\ }
+\DoxyCodeLine{00374\ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1status}{status}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1request_a3848d95c69ccc373b74b8632d33559a7}{wait}}()}
+\DoxyCodeLine{00375\ \ \ \ \ \{}
+\DoxyCodeLine{00376\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1status}{status}}\ \mbox{\hyperlink{structgko_1_1mpi_1_1status}{status}};}
+\DoxyCodeLine{00377\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Wait}}(\&req\_,\ \mbox{\hyperlink{structgko_1_1mpi_1_1status}{status}}.\mbox{\hyperlink{structgko_1_1mpi_1_1status_a755d4526cb4cc4fa522ee68c10a35e93}{get}}()));}
+\DoxyCodeLine{00378\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structgko_1_1mpi_1_1status}{status}};}
+\DoxyCodeLine{00379\ \ \ \ \ \}}
+\DoxyCodeLine{00380\ }
+\DoxyCodeLine{00381\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00382\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Request}}\ req\_;}
+\DoxyCodeLine{00383\ \};}
+\DoxyCodeLine{00384\ }
+\DoxyCodeLine{00385\ }
+\DoxyCodeLine{00393\ \textcolor{keyword}{inline}\ std::vector<status>\ \mbox{\hyperlink{namespacegko_1_1mpi_a7be3accbf1b4a8632001e5c1406eb680}{wait\_all}}(std::vector<request>\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}})}
+\DoxyCodeLine{00394\ \{}
+\DoxyCodeLine{00395\ \ \ \ \ std::vector<status>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stat}};}
+\DoxyCodeLine{00396\ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{i}}\ =\ 0;\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{i}}\ <\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}}.size();\ ++\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{i}})\ \{}
+\DoxyCodeLine{00397\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stat}}.emplace\_back(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}}[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{i}}].wait());}
+\DoxyCodeLine{00398\ \ \ \ \ \}}
+\DoxyCodeLine{00399\ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stat}};}
+\DoxyCodeLine{00400\ \}}
+\DoxyCodeLine{00401\ }
+\DoxyCodeLine{00402\ }
+\DoxyCodeLine{00417\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\ \{}
+\DoxyCodeLine{00418\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00429\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_ad49ae16c874e64082aa600007092110c}{communicator}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},\ \textcolor{keywordtype}{bool}\ force\_host\_buffer\ =\ \textcolor{keyword}{false})}
+\DoxyCodeLine{00430\ \ \ \ \ \ \ \ \ :\ comm\_(),\ force\_host\_buffer\_(force\_host\_buffer)}
+\DoxyCodeLine{00431\ \ \ \ \ \{}
+\DoxyCodeLine{00432\ \ \ \ \ \ \ \ \ this-\/>comm\_.reset(\textcolor{keyword}{new}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}}));}
+\DoxyCodeLine{00433\ \ \ \ \ \}}
+\DoxyCodeLine{00434\ }
+\DoxyCodeLine{00443\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a317172c438a10e8526561258ecab5f54}{communicator}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{color}},\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{key}})}
+\DoxyCodeLine{00444\ \ \ \ \ \ \ \ \ :\ force\_host\_buffer\_(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{false}})}
+\DoxyCodeLine{00445\ \ \ \ \ \{}
+\DoxyCodeLine{00446\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm\_out}};}
+\DoxyCodeLine{00447\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm\_split}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{color}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{key}},\ \&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm\_out}}));}
+\DoxyCodeLine{00448\ \ \ \ \ \ \ \ \ this-\/>comm\_.reset(\textcolor{keyword}{new}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm\_out}}),\ detail::comm\_deleter\{\});}
+\DoxyCodeLine{00449\ \ \ \ \ \}}
+\DoxyCodeLine{00450\ }
+\DoxyCodeLine{00459\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a96cbc3a900c7e896d5ccd4e27568b2b5}{communicator}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{color}},\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{key}})}
+\DoxyCodeLine{00460\ \ \ \ \ \ \ \ \ :\ force\_host\_buffer\_(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}}.force\_host\_buffer())}
+\DoxyCodeLine{00461\ \ \ \ \ \{}
+\DoxyCodeLine{00462\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm\_out}};}
+\DoxyCodeLine{00463\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(}
+\DoxyCodeLine{00464\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm\_split}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}}.get(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{color}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{key}},\ \&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm\_out}}));}
+\DoxyCodeLine{00465\ \ \ \ \ \ \ \ \ this-\/>comm\_.reset(\textcolor{keyword}{new}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm\_out}}),\ detail::comm\_deleter\{\});}
+\DoxyCodeLine{00466\ \ \ \ \ \}}
+\DoxyCodeLine{00467\ }
+\DoxyCodeLine{00477\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a41e62f23f2b06f41671e68f268e494e8}{create\_owning}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},}
+\DoxyCodeLine{00478\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ force\_host\_buffer\ =\ \textcolor{keyword}{false})}
+\DoxyCodeLine{00479\ \ \ \ \ \{}
+\DoxyCodeLine{00480\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm\_out}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_COMM\_NULL}},\ force\_host\_buffer);}
+\DoxyCodeLine{00481\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm\_out}}.comm\_.reset(\textcolor{keyword}{new}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}}),\ detail::comm\_deleter\{\});}
+\DoxyCodeLine{00482\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm\_out}};}
+\DoxyCodeLine{00483\ \ \ \ \ \}}
+\DoxyCodeLine{00484\ }
+\DoxyCodeLine{00490\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a058528efbd7a42619b73d46d735cd408}{communicator}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00491\ }
+\DoxyCodeLine{00498\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a477c04ce8e367e3d5fafb1b651d3a97d}{communicator}}(\mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\&\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})\ \{\ *\textcolor{keyword}{this}\ =\ std::move(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}});\ \}}
+\DoxyCodeLine{00499\ }
+\DoxyCodeLine{00503\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\&\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a34e81da3b4d756c28f0739b9a050d76d}{operator=}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00504\ }
+\DoxyCodeLine{00508\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\&\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aeaa8aa9fc343db8dffb8af6bf741b574}{operator=}}(\mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\&\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})}
+\DoxyCodeLine{00509\ \ \ \ \ \{}
+\DoxyCodeLine{00510\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{this}\ !=\ \&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})\ \{}
+\DoxyCodeLine{00511\ \ \ \ \ \ \ \ \ \ \ \ \ comm\_\ =\ std::exchange(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}}.comm\_,}
+\DoxyCodeLine{00512\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::make\_shared<MPI\_Comm>(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_COMM\_NULL}}));}
+\DoxyCodeLine{00513\ \ \ \ \ \ \ \ \ \ \ \ \ force\_host\_buffer\_\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}}.force\_host\_buffer\_;}
+\DoxyCodeLine{00514\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00515\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00516\ \ \ \ \ \}}
+\DoxyCodeLine{00517\ }
+\DoxyCodeLine{00523\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm}}\&\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ *(this-\/>comm\_.get());\ \}}
+\DoxyCodeLine{00524\ }
+\DoxyCodeLine{00525\ \ \ \ \ \textcolor{keywordtype}{bool}\ force\_host\_buffer()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ force\_host\_buffer\_;\ \}}
+\DoxyCodeLine{00526\ }
+\DoxyCodeLine{00532\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a0eaf9a31dc90bc103c6245f62e5f9723}{size}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ get\_num\_ranks();\ \}}
+\DoxyCodeLine{00533\ }
+\DoxyCodeLine{00539\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a7944d8234be91dc3237a25ef2f01f56f}{rank}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ get\_my\_rank();\ \};}
+\DoxyCodeLine{00540\ }
+\DoxyCodeLine{00546\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a96cb377812acdf950c8ed689ab2deae9}{node\_local\_rank}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ get\_node\_local\_rank();\ \};}
+\DoxyCodeLine{00547\ }
+\DoxyCodeLine{00553\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a3c50c2415d7120fc1a939307ebe11136}{operator==}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\&\ rhs)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a515d20dee490cf357c0f6089897b7b01}{is\_identical}}(rhs);\ \}}
+\DoxyCodeLine{00554\ }
+\DoxyCodeLine{00560\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a7e0e9aeae7973ac783a99c71cfac8418}{operator!=}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\&\ rhs)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ !(*\textcolor{keyword}{this}\ ==\ rhs);\ \}}
+\DoxyCodeLine{00561\ }
+\DoxyCodeLine{00571\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a515d20dee490cf357c0f6089897b7b01}{is\_identical}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\&\ rhs)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00572\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00573\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()\ ==\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_COMM\_NULL}}\ ||\ rhs.get()\ ==\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_COMM\_NULL}})\ \{}
+\DoxyCodeLine{00574\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()\ ==\ rhs.get();}
+\DoxyCodeLine{00575\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00576\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{flag}};}
+\DoxyCodeLine{00577\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm\_compare}}(\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ rhs.get(),\ \&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{flag}}));}
+\DoxyCodeLine{00578\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{flag}}\ ==\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_IDENT}};}
+\DoxyCodeLine{00579\ \ \ \ \ \}}
+\DoxyCodeLine{00580\ }
+\DoxyCodeLine{00593\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a6375e49b4a2d67ffbe44241f0e7d2479}{is\_congruent}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\&\ rhs)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00594\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00595\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()\ ==\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_COMM\_NULL}}\ ||\ rhs.get()\ ==\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_COMM\_NULL}})\ \{}
+\DoxyCodeLine{00596\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()\ ==\ rhs.get();}
+\DoxyCodeLine{00597\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00598\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{flag}};}
+\DoxyCodeLine{00599\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm\_compare}}(\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ rhs.get(),\ \&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{flag}}));}
+\DoxyCodeLine{00600\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{flag}}\ ==\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_CONGRUENT}};}
+\DoxyCodeLine{00601\ \ \ \ \ \}}
+\DoxyCodeLine{00602\ }
+\DoxyCodeLine{00607\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a141dbe0421a831d9455f2e7a320dba2c}{synchronize}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00608\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00609\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Barrier}}(this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()));}
+\DoxyCodeLine{00610\ \ \ \ \ \}}
+\DoxyCodeLine{00611\ }
+\DoxyCodeLine{00625\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType>}
+\DoxyCodeLine{00626\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_abd48064500de46287b8ec9c3cf27ad05}{send}}(std::shared\_ptr<const\ Executor>\ exec,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},}
+\DoxyCodeLine{00627\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{destination\_rank}},}
+\DoxyCodeLine{00628\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_tag}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00629\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00630\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{00631\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(}
+\DoxyCodeLine{00632\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Send}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),}
+\DoxyCodeLine{00633\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{destination\_rank}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_tag}},\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()));}
+\DoxyCodeLine{00634\ \ \ \ \ \}}
+\DoxyCodeLine{00635\ }
+\DoxyCodeLine{00652\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType>}
+\DoxyCodeLine{00653\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_ab1f2150b1f05c7930fa67f04ad0f5b63}{i\_send}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00654\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},}
+\DoxyCodeLine{00655\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{destination\_rank}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_tag}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00656\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00657\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{00658\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{00659\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(}
+\DoxyCodeLine{00660\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Isend}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),}
+\DoxyCodeLine{00661\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{destination\_rank}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_tag}},\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{00662\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{00663\ \ \ \ \ \}}
+\DoxyCodeLine{00664\ }
+\DoxyCodeLine{00680\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{00681\ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1status}{status}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_ac0f7b3989b78c62476e0133c098e9b0a}{recv}}(std::shared\_ptr<const\ Executor>\ exec,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{00682\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{source\_rank}},}
+\DoxyCodeLine{00683\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_tag}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00684\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00685\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{00686\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1status}{status}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{st}};}
+\DoxyCodeLine{00687\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(}
+\DoxyCodeLine{00688\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Recv}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),}
+\DoxyCodeLine{00689\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{source\_rank}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_tag}},\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ st.\mbox{\hyperlink{structgko_1_1mpi_1_1status_a755d4526cb4cc4fa522ee68c10a35e93}{get}}()));}
+\DoxyCodeLine{00690\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{st}};}
+\DoxyCodeLine{00691\ \ \ \ \ \}}
+\DoxyCodeLine{00692\ }
+\DoxyCodeLine{00708\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{00709\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aa5c72a1e2fbc045247ca6d99c7e1aaf0}{i\_recv}}(std::shared\_ptr<const\ Executor>\ exec,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{00710\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{source\_rank}},}
+\DoxyCodeLine{00711\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_tag}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00712\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00713\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{00714\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{00715\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(}
+\DoxyCodeLine{00716\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Irecv}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),}
+\DoxyCodeLine{00717\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{source\_rank}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_tag}},\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{00718\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{00719\ \ \ \ \ \}}
+\DoxyCodeLine{00720\ }
+\DoxyCodeLine{00733\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ BroadcastType>}
+\DoxyCodeLine{00734\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a7c5a9dff536fa7fd41064f4b68876aa2}{broadcast}}(std::shared\_ptr<const\ Executor>\ exec,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{BroadcastType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{buffer}},}
+\DoxyCodeLine{00735\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ count,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00736\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00737\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{00738\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Bcast}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{buffer}},\ count,}
+\DoxyCodeLine{00739\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<BroadcastType>::get\_type}}(),}
+\DoxyCodeLine{00740\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}},\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()));}
+\DoxyCodeLine{00741\ \ \ \ \ \}}
+\DoxyCodeLine{00742\ }
+\DoxyCodeLine{00758\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ BroadcastType>}
+\DoxyCodeLine{00759\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a8a1161d6966dc1b01d9007e93102a172}{i\_broadcast}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00760\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{BroadcastType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{buffer}},\ \textcolor{keywordtype}{int}\ count,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00761\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00762\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{00763\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{00764\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(}
+\DoxyCodeLine{00765\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Ibcast}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{buffer}},\ count,\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<BroadcastType>::get\_type}}(),}
+\DoxyCodeLine{00766\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}},\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{00767\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{00768\ \ \ \ \ \}}
+\DoxyCodeLine{00769\ }
+\DoxyCodeLine{00785\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ReduceType>}
+\DoxyCodeLine{00786\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a2cfba5f2d5db07801e176a9e641e6cf7}{reduce}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00787\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ReduceType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ReduceType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{00788\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ count,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Op}}\ operation,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00789\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00790\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{00791\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Reduce}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ count,}
+\DoxyCodeLine{00792\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<ReduceType>::get\_type}}(),}
+\DoxyCodeLine{00793\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ operation,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}},\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()));}
+\DoxyCodeLine{00794\ \ \ \ \ \}}
+\DoxyCodeLine{00795\ }
+\DoxyCodeLine{00813\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ReduceType>}
+\DoxyCodeLine{00814\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a734b37fe570b03024b085bd4a4a31734}{i\_reduce}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00815\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ReduceType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ReduceType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{00816\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ count,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Op}}\ operation,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00817\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00818\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{00819\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{00820\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Ireduce}}(}
+\DoxyCodeLine{00821\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ count,\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<ReduceType>::get\_type}}(),}
+\DoxyCodeLine{00822\ \ \ \ \ \ \ \ \ \ \ \ \ operation,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}},\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{00823\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{00824\ \ \ \ \ \}}
+\DoxyCodeLine{00825\ }
+\DoxyCodeLine{00839\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ReduceType>}
+\DoxyCodeLine{00840\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a108aea1d2b0a54f053a9ca4b43e70a8b}{all\_reduce}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00841\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ReduceType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keywordtype}{int}\ count,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Op}}\ operation)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00842\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00843\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{00844\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Allreduce}}(}
+\DoxyCodeLine{00845\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_IN\_PLACE}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ count,\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<ReduceType>::get\_type}}(),}
+\DoxyCodeLine{00846\ \ \ \ \ \ \ \ \ \ \ \ \ operation,\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()));}
+\DoxyCodeLine{00847\ \ \ \ \ \}}
+\DoxyCodeLine{00848\ }
+\DoxyCodeLine{00864\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ReduceType>}
+\DoxyCodeLine{00865\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a15cdf5e3d6e8ecd5e75df2cb8e725cf1}{i\_all\_reduce}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00866\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ReduceType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keywordtype}{int}\ count,}
+\DoxyCodeLine{00867\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Op}}\ operation)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00868\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00869\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{00870\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{00871\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Iallreduce}}(}
+\DoxyCodeLine{00872\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_IN\_PLACE}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ count,\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<ReduceType>::get\_type}}(),}
+\DoxyCodeLine{00873\ \ \ \ \ \ \ \ \ \ \ \ \ operation,\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{00874\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{00875\ \ \ \ \ \}}
+\DoxyCodeLine{00876\ }
+\DoxyCodeLine{00891\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ReduceType>}
+\DoxyCodeLine{00892\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a0d4c86066dcf6983215da68707bd2d9f}{all\_reduce}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00893\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ReduceType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ReduceType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{00894\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ count,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Op}}\ operation)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00895\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00896\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{00897\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Allreduce}}(}
+\DoxyCodeLine{00898\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ count,\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<ReduceType>::get\_type}}(),}
+\DoxyCodeLine{00899\ \ \ \ \ \ \ \ \ \ \ \ \ operation,\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()));}
+\DoxyCodeLine{00900\ \ \ \ \ \}}
+\DoxyCodeLine{00901\ }
+\DoxyCodeLine{00918\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ReduceType>}
+\DoxyCodeLine{00919\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_ad66ae46005c851de5d7f390d898ca01d}{i\_all\_reduce}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00920\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ReduceType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ReduceType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{00921\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ count,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Op}}\ operation)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00922\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00923\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{00924\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{00925\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Iallreduce}}(}
+\DoxyCodeLine{00926\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ count,\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<ReduceType>::get\_type}}(),}
+\DoxyCodeLine{00927\ \ \ \ \ \ \ \ \ \ \ \ \ operation,\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{00928\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{00929\ \ \ \ \ \}}
+\DoxyCodeLine{00930\ }
+\DoxyCodeLine{00947\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{00948\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a5ef6ca3886d2ba7ea08c8b1b4b29698a}{gather}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00949\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},}
+\DoxyCodeLine{00950\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},}
+\DoxyCodeLine{00951\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00952\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00953\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{00954\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(}
+\DoxyCodeLine{00955\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Gather}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),}
+\DoxyCodeLine{00956\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),}
+\DoxyCodeLine{00957\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}},\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()));}
+\DoxyCodeLine{00958\ \ \ \ \ \}}
+\DoxyCodeLine{00959\ }
+\DoxyCodeLine{00979\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{00980\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_ab22042f4b29466cd545e149e653be649}{i\_gather}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00981\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},}
+\DoxyCodeLine{00982\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},}
+\DoxyCodeLine{00983\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00984\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00985\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{00986\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{00987\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Igather}}(}
+\DoxyCodeLine{00988\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),}
+\DoxyCodeLine{00989\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}},}
+\DoxyCodeLine{00990\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{00991\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{00992\ \ \ \ \ \}}
+\DoxyCodeLine{00993\ }
+\DoxyCodeLine{01012\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{01013\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aca3d4864c4cbfc05e7aacfc56f3598be}{gather\_v}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01014\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},}
+\DoxyCodeLine{01015\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_counts}},}
+\DoxyCodeLine{01016\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{displacements}},\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01017\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01018\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01019\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Gatherv}}(}
+\DoxyCodeLine{01020\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),}
+\DoxyCodeLine{01021\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_counts}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{displacements}},}
+\DoxyCodeLine{01022\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}},\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()));}
+\DoxyCodeLine{01023\ \ \ \ \ \}}
+\DoxyCodeLine{01024\ }
+\DoxyCodeLine{01045\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{01046\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a427a5771e0359b55f7a784df3d369eee}{i\_gather\_v}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01047\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},}
+\DoxyCodeLine{01048\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_counts}},}
+\DoxyCodeLine{01049\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{displacements}},\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01050\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01051\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01052\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01053\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Igatherv}}(}
+\DoxyCodeLine{01054\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),}
+\DoxyCodeLine{01055\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_counts}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{displacements}},}
+\DoxyCodeLine{01056\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}},\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),}
+\DoxyCodeLine{01057\ \ \ \ \ \ \ \ \ \ \ \ \ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{01058\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01059\ \ \ \ \ \}}
+\DoxyCodeLine{01060\ }
+\DoxyCodeLine{01076\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{01077\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a737e174c95ebe2ee112bcb8caf68a66c}{all\_gather}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01078\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},}
+\DoxyCodeLine{01079\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01080\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01081\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01082\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Allgather}}(}
+\DoxyCodeLine{01083\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),}
+\DoxyCodeLine{01084\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),}
+\DoxyCodeLine{01085\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()));}
+\DoxyCodeLine{01086\ \ \ \ \ \}}
+\DoxyCodeLine{01087\ }
+\DoxyCodeLine{01106\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{01107\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_ae33053dd25a12d8827a6ca20cf44f2e0}{i\_all\_gather}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01108\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},}
+\DoxyCodeLine{01109\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01110\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01111\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01112\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01113\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Iallgather}}(}
+\DoxyCodeLine{01114\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),}
+\DoxyCodeLine{01115\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),}
+\DoxyCodeLine{01116\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{01117\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01118\ \ \ \ \ \}}
+\DoxyCodeLine{01119\ }
+\DoxyCodeLine{01136\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{01137\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_afb01bbd26fddaf777d66ebaef6ee2a3a}{scatter}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01138\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},}
+\DoxyCodeLine{01139\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},}
+\DoxyCodeLine{01140\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01141\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01142\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01143\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Scatter}}(}
+\DoxyCodeLine{01144\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),}
+\DoxyCodeLine{01145\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}},}
+\DoxyCodeLine{01146\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()));}
+\DoxyCodeLine{01147\ \ \ \ \ \}}
+\DoxyCodeLine{01148\ }
+\DoxyCodeLine{01168\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{01169\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a694cc8969efa64c2678c5c0a5b124092}{i\_scatter}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01170\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},}
+\DoxyCodeLine{01171\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},}
+\DoxyCodeLine{01172\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01173\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01174\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01175\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01176\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Iscatter}}(}
+\DoxyCodeLine{01177\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),}
+\DoxyCodeLine{01178\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}},}
+\DoxyCodeLine{01179\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{01180\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01181\ \ \ \ \ \}}
+\DoxyCodeLine{01182\ }
+\DoxyCodeLine{01201\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{01202\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a39629d766d243e8abcf232975e067c41}{scatter\_v}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01203\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_counts}},}
+\DoxyCodeLine{01204\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{displacements}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{01205\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01206\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01207\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01208\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Scatterv}}(}
+\DoxyCodeLine{01209\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_counts}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{displacements}},}
+\DoxyCodeLine{01210\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},}
+\DoxyCodeLine{01211\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}},\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()));}
+\DoxyCodeLine{01212\ \ \ \ \ \}}
+\DoxyCodeLine{01213\ }
+\DoxyCodeLine{01234\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{01235\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_ad97b2bafc2568860ae7b4de16728f9c2}{i\_scatter\_v}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01236\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_counts}},}
+\DoxyCodeLine{01237\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{displacements}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{01238\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01239\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01240\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01241\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01242\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(}
+\DoxyCodeLine{01243\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Iscatterv}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_counts}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{displacements}},}
+\DoxyCodeLine{01244\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{01245\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),}
+\DoxyCodeLine{01246\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{root\_rank}},\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{01247\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01248\ \ \ \ \ \}}
+\DoxyCodeLine{01249\ }
+\DoxyCodeLine{01266\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{01267\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_adc60a620471d6dc9d1cfded831c55671}{all\_to\_all}}(std::shared\_ptr<const\ Executor>\ exec,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{01268\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01269\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01270\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01271\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Alltoall}}(}
+\DoxyCodeLine{01272\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_IN\_PLACE}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),}
+\DoxyCodeLine{01273\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),}
+\DoxyCodeLine{01274\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()));}
+\DoxyCodeLine{01275\ \ \ \ \ \}}
+\DoxyCodeLine{01276\ }
+\DoxyCodeLine{01295\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{01296\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a8f59279df25a193b6f821a438cc798a1}{i\_all\_to\_all}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01297\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01298\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01299\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01300\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01301\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Ialltoall}}(}
+\DoxyCodeLine{01302\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_IN\_PLACE}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),}
+\DoxyCodeLine{01303\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),}
+\DoxyCodeLine{01304\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{01305\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01306\ \ \ \ \ \}}
+\DoxyCodeLine{01307\ }
+\DoxyCodeLine{01324\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{01325\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a13a0c0d4bf34fe03fca2e34866055c47}{all\_to\_all}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01326\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},}
+\DoxyCodeLine{01327\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01328\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01329\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01330\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Alltoall}}(}
+\DoxyCodeLine{01331\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),}
+\DoxyCodeLine{01332\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),}
+\DoxyCodeLine{01333\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()));}
+\DoxyCodeLine{01334\ \ \ \ \ \}}
+\DoxyCodeLine{01335\ }
+\DoxyCodeLine{01354\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{01355\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aaa5e8a2f77ae7b9531ef470ab2f4404a}{i\_all\_to\_all}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01356\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},}
+\DoxyCodeLine{01357\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01358\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01359\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01360\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01361\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Ialltoall}}(}
+\DoxyCodeLine{01362\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),}
+\DoxyCodeLine{01363\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}(),}
+\DoxyCodeLine{01364\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{01365\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01366\ \ \ \ \ \}}
+\DoxyCodeLine{01367\ }
+\DoxyCodeLine{01387\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{01388\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a639f25749cd3772742e49498a87f136d}{all\_to\_all\_v}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01389\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_counts}},}
+\DoxyCodeLine{01390\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_offsets}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{01391\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_counts}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_offsets}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01392\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01393\ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a639f25749cd3772742e49498a87f136d}{all\_to\_all\_v}}(std::move(exec),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_counts}},}
+\DoxyCodeLine{01394\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_offsets}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),}
+\DoxyCodeLine{01395\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_counts}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_offsets}},}
+\DoxyCodeLine{01396\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}());}
+\DoxyCodeLine{01397\ \ \ \ \ \}}
+\DoxyCodeLine{01398\ }
+\DoxyCodeLine{01414\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aa13700f7a859946bcb3bbc9fdbc7b642}{all\_to\_all\_v}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01415\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{void}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_counts}},}
+\DoxyCodeLine{01416\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_offsets}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Datatype}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_type}},}
+\DoxyCodeLine{01417\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_counts}},}
+\DoxyCodeLine{01418\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_offsets}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Datatype}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_type}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01419\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01420\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01421\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Alltoallv}}(}
+\DoxyCodeLine{01422\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_counts}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_offsets}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_type}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{01423\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_counts}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_offsets}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_type}},\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()));}
+\DoxyCodeLine{01424\ \ \ \ \ \}}
+\DoxyCodeLine{01425\ }
+\DoxyCodeLine{01445\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a8c1ceebe57a31c68f4784aa7b8e147cb}{i\_all\_to\_all\_v}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01446\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{void}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_counts}},}
+\DoxyCodeLine{01447\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_offsets}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Datatype}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_type}},}
+\DoxyCodeLine{01448\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_counts}},}
+\DoxyCodeLine{01449\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_offsets}},}
+\DoxyCodeLine{01450\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Datatype}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_type}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01451\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01452\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01453\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01454\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Ialltoallv}}(}
+\DoxyCodeLine{01455\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_counts}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_offsets}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_type}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{01456\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_counts}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_offsets}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_type}},\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{01457\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01458\ \ \ \ \ \}}
+\DoxyCodeLine{01459\ }
+\DoxyCodeLine{01480\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ SendType,\ \textcolor{keyword}{typename}\ RecvType>}
+\DoxyCodeLine{01481\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a1896c87718a4e16f15e6dead4233966a}{i\_all\_to\_all\_v}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01482\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SendType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_counts}},}
+\DoxyCodeLine{01483\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_offsets}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RecvType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{01484\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_counts}},}
+\DoxyCodeLine{01485\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_offsets}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01486\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01487\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a8c1ceebe57a31c68f4784aa7b8e147cb}{i\_all\_to\_all\_v}}(}
+\DoxyCodeLine{01488\ \ \ \ \ \ \ \ \ \ \ \ \ std::move(exec),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_counts}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_offsets}},}
+\DoxyCodeLine{01489\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<SendType>::get\_type}}(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_counts}},}
+\DoxyCodeLine{01490\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_offsets}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<RecvType>::get\_type}}());}
+\DoxyCodeLine{01491\ \ \ \ \ \}}
+\DoxyCodeLine{01492\ }
+\DoxyCodeLine{01507\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ScanType>}
+\DoxyCodeLine{01508\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_ae0ae6a35e4474c38abc1dc17e72376cd}{scan}}(std::shared\_ptr<const\ Executor>\ exec,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ScanType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},}
+\DoxyCodeLine{01509\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ScanType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ \textcolor{keywordtype}{int}\ count,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Op}}\ operation)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01510\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01511\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01512\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Scan}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ count,}
+\DoxyCodeLine{01513\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<ScanType>::get\_type}}(),}
+\DoxyCodeLine{01514\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ operation,\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}()));}
+\DoxyCodeLine{01515\ \ \ \ \ \}}
+\DoxyCodeLine{01516\ }
+\DoxyCodeLine{01533\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ScanType>}
+\DoxyCodeLine{01534\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a84ea36039977595e59eeac0edc03076b}{i\_scan}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01535\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ScanType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ScanType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},}
+\DoxyCodeLine{01536\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ count,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Op}}\ operation)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01537\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01538\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01539\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01540\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Iscan}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_buffer}},\ count,}
+\DoxyCodeLine{01541\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<ScanType>::get\_type}}(),}
+\DoxyCodeLine{01542\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ operation,\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{01543\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01544\ \ \ \ \ \}}
+\DoxyCodeLine{01545\ }
+\DoxyCodeLine{01546\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{01547\ \ \ \ \ std::shared\_ptr<MPI\_Comm>\ comm\_;}
+\DoxyCodeLine{01548\ \ \ \ \ \textcolor{keywordtype}{bool}\ force\_host\_buffer\_;}
+\DoxyCodeLine{01549\ }
+\DoxyCodeLine{01550\ \ \ \ \ \textcolor{keywordtype}{int}\ get\_my\_rank()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01551\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01552\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{my\_rank}}\ =\ 0;}
+\DoxyCodeLine{01553\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm\_rank}}(\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ \&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{my\_rank}}));}
+\DoxyCodeLine{01554\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{my\_rank}};}
+\DoxyCodeLine{01555\ \ \ \ \ \}}
+\DoxyCodeLine{01556\ }
+\DoxyCodeLine{01557\ \ \ \ \ \textcolor{keywordtype}{int}\ get\_node\_local\_rank()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01558\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01559\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{local\_comm}};}
+\DoxyCodeLine{01560\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a7944d8234be91dc3237a25ef2f01f56f}{rank}};}
+\DoxyCodeLine{01561\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm\_split\_type}}(}
+\DoxyCodeLine{01562\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_COMM\_TYPE\_SHARED}},\ 0,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_INFO\_NULL}},\ \&local\_comm));}
+\DoxyCodeLine{01563\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm\_rank}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{local\_comm}},\ \&\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a7944d8234be91dc3237a25ef2f01f56f}{rank}}));}
+\DoxyCodeLine{01564\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm\_free}}(\&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{local\_comm}});}
+\DoxyCodeLine{01565\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a7944d8234be91dc3237a25ef2f01f56f}{rank}};}
+\DoxyCodeLine{01566\ \ \ \ \ \}}
+\DoxyCodeLine{01567\ }
+\DoxyCodeLine{01568\ \ \ \ \ \textcolor{keywordtype}{int}\ get\_num\_ranks()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01569\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01570\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a0eaf9a31dc90bc103c6245f62e5f9723}{size}}\ =\ 1;}
+\DoxyCodeLine{01571\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Comm\_size}}(this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1communicator_aecf31a531f040755f33420d98658c502}{get}}(),\ \&size));}
+\DoxyCodeLine{01572\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator_a0eaf9a31dc90bc103c6245f62e5f9723}{size}};}
+\DoxyCodeLine{01573\ \ \ \ \ \}}
+\DoxyCodeLine{01574\ \};}
+\DoxyCodeLine{01575\ }
+\DoxyCodeLine{01576\ }
+\DoxyCodeLine{01581\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{namespacegko_1_1mpi_ad65dc05984ccdf994ead5fd91cd81163}{requires\_host\_buffer}}(\textcolor{keyword}{const}\ std::shared\_ptr<const\ Executor>\&\ exec,}
+\DoxyCodeLine{01582\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}});}
+\DoxyCodeLine{01583\ }
+\DoxyCodeLine{01584\ }
+\DoxyCodeLine{01590\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{get\_walltime}}()\ \{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Wtime}}();\ \}}
+\DoxyCodeLine{01591\ }
+\DoxyCodeLine{01592\ }
+\DoxyCodeLine{01601\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{01602\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1mpi_1_1window}{window}}\ \{}
+\DoxyCodeLine{01603\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{01607\ \ \ \ \ \textcolor{keyword}{enum\ class}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a96439db69b29a12b4b339aa57c58134e}{create\_type}}\ \{\ allocate\ =\ 1,\ create\ =\ 2,\ dynamic\_create\ =\ 3\ \};}
+\DoxyCodeLine{01608\ }
+\DoxyCodeLine{01612\ \ \ \ \ \textcolor{keyword}{enum\ class}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a59e740925c431eba866d05fb9394b00d}{lock\_type}}\ \{\ shared\ =\ 1,\ exclusive\ =\ 2\ \};}
+\DoxyCodeLine{01613\ }
+\DoxyCodeLine{01617\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a52759620d29b833e21702e282934d2d4}{window}}()\ :\ window\_(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_WIN\_NULL}})\ \{\}}
+\DoxyCodeLine{01618\ }
+\DoxyCodeLine{01619\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a52759620d29b833e21702e282934d2d4}{window}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window}{window}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{01620\ }
+\DoxyCodeLine{01621\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1window}{window}}\&\ operator=(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window}{window}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{01622\ }
+\DoxyCodeLine{01629\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a866505d358d568054eadc6a71a6b7dfb}{window}}(\mbox{\hyperlink{classgko_1_1mpi_1_1window}{window}}\&\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}}
+\DoxyCodeLine{01630\ \ \ \ \ \ \ \ \ :\ window\_\{std::exchange(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}}.window\_,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_WIN\_NULL}})\}}
+\DoxyCodeLine{01631\ \ \ \ \ \{\}}
+\DoxyCodeLine{01632\ }
+\DoxyCodeLine{01639\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1window}{window}}\&\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_aa08ecb7529b28d6fdebe6193dfa1a70b}{operator=}}(\mbox{\hyperlink{classgko_1_1mpi_1_1window}{window}}\&\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})\ \textcolor{keyword}{noexcept}}
+\DoxyCodeLine{01640\ \ \ \ \ \{}
+\DoxyCodeLine{01641\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{this}\ !=\ \&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})\ \{}
+\DoxyCodeLine{01642\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>window\_\ \&\&\ this-\/>window\_\ !=\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_WIN\_NULL}})\ \{}
+\DoxyCodeLine{01643\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_free}}(\&this-\/>window\_);}
+\DoxyCodeLine{01644\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01645\ \ \ \ \ \ \ \ \ \ \ \ \ window\_\ =\ std::exchange(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}}.window\_,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_WIN\_NULL}});}
+\DoxyCodeLine{01646\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01647\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{01648\ \ \ \ \ \}}
+\DoxyCodeLine{01649\ }
+\DoxyCodeLine{01662\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a59a76ddadcdf588490949d5aeaf6c4bc}{window}}(std::shared\_ptr<const\ Executor>\ exec,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{base}},\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{num\_elems}},}
+\DoxyCodeLine{01663\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{communicator}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{disp\_unit}}\ =\ \textcolor{keyword}{sizeof}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}}),}
+\DoxyCodeLine{01664\ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Info}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{input\_info}}\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_INFO\_NULL}},}
+\DoxyCodeLine{01665\ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a96439db69b29a12b4b339aa57c58134e}{create\_type}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{c\_type}}\ =\ create\_type::create)}
+\DoxyCodeLine{01666\ \ \ \ \ \{}
+\DoxyCodeLine{01667\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01668\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{unsigned}\ size\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{num\_elems}}\ *\ \textcolor{keyword}{sizeof}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}});}
+\DoxyCodeLine{01669\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{c\_type}}\ ==\ create\_type::create)\ \{}
+\DoxyCodeLine{01670\ \ \ \ \ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_create}}(}
+\DoxyCodeLine{01671\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{base}},\ size,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{disp\_unit}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{input\_info}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}}.get(),\ \&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{this}}-\/>window\_));}
+\DoxyCodeLine{01672\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{c\_type}}\ ==\ create\_type::dynamic\_create)\ \{}
+\DoxyCodeLine{01673\ \ \ \ \ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(}
+\DoxyCodeLine{01674\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_create\_dynamic}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{input\_info}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}}.get(),\ \&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{this}}-\/>window\_));}
+\DoxyCodeLine{01675\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{c\_type}}\ ==\ create\_type::allocate)\ \{}
+\DoxyCodeLine{01676\ \ \ \ \ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_allocate}}(}
+\DoxyCodeLine{01677\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ size,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{disp\_unit}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{input\_info}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}}.get(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{base}},\ \&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{this}}-\/>window\_));}
+\DoxyCodeLine{01678\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01679\ \ \ \ \ \ \ \ \ \ \ \ \ GKO\_NOT\_IMPLEMENTED;}
+\DoxyCodeLine{01680\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01681\ \ \ \ \ \}}
+\DoxyCodeLine{01682\ }
+\DoxyCodeLine{01688\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a4176f468dfb126c59099c79a4be524a1}{get\_window}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>window\_;\ \}}
+\DoxyCodeLine{01689\ }
+\DoxyCodeLine{01696\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a081996dd630b54bb07fea33958b9293a}{fence}}(\textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{assert}}\ =\ 0)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01697\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01698\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_fence}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{assert}},\ this-\/>window\_));}
+\DoxyCodeLine{01699\ \ \ \ \ \}}
+\DoxyCodeLine{01700\ }
+\DoxyCodeLine{01709\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a1504c4073f4b6cd949bbbe6bcf88dd3a}{lock}}(\textcolor{keywordtype}{int}\ rank,\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a59e740925c431eba866d05fb9394b00d}{lock\_type}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{lock\_t}}\ =\ lock\_type::shared,}
+\DoxyCodeLine{01710\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{assert}}\ =\ 0)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01711\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01712\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{lock\_t}}\ ==\ lock\_type::shared)\ \{}
+\DoxyCodeLine{01713\ \ \ \ \ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(}
+\DoxyCodeLine{01714\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_lock}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_LOCK\_SHARED}},\ rank,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{assert}},\ this-\/>window\_));}
+\DoxyCodeLine{01715\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{lock\_t}}\ ==\ lock\_type::exclusive)\ \{}
+\DoxyCodeLine{01716\ \ \ \ \ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(}
+\DoxyCodeLine{01717\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_lock}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_LOCK\_EXCLUSIVE}},\ rank,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{assert}},\ this-\/>window\_));}
+\DoxyCodeLine{01718\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01719\ \ \ \ \ \ \ \ \ \ \ \ \ GKO\_NOT\_IMPLEMENTED;}
+\DoxyCodeLine{01720\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01721\ \ \ \ \ \}}
+\DoxyCodeLine{01722\ }
+\DoxyCodeLine{01729\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a9272c07bac3dd9062404668a09fc4199}{unlock}}(\textcolor{keywordtype}{int}\ rank)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01730\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01731\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_unlock}}(rank,\ this-\/>window\_));}
+\DoxyCodeLine{01732\ \ \ \ \ \}}
+\DoxyCodeLine{01733\ }
+\DoxyCodeLine{01740\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a7308087f0712c37bdf8f92926988845d}{lock\_all}}(\textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{assert}}\ =\ 0)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01741\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01742\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_lock\_all}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{assert}},\ this-\/>window\_));}
+\DoxyCodeLine{01743\ \ \ \ \ \}}
+\DoxyCodeLine{01744\ }
+\DoxyCodeLine{01749\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_af5d24188dbbd0b11f9b7260c94dd2bc0}{unlock\_all}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01750\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01751\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_unlock\_all}}(this-\/>window\_));}
+\DoxyCodeLine{01752\ \ \ \ \ \}}
+\DoxyCodeLine{01753\ }
+\DoxyCodeLine{01760\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a11ae3356b8357e7cac37a8cc404f79fa}{flush}}(\textcolor{keywordtype}{int}\ rank)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01761\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01762\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_flush}}(rank,\ this-\/>window\_));}
+\DoxyCodeLine{01763\ \ \ \ \ \}}
+\DoxyCodeLine{01764\ }
+\DoxyCodeLine{01771\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a685039efb5b1aff975d25e0814bb144d}{flush\_local}}(\textcolor{keywordtype}{int}\ rank)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01772\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01773\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_flush\_local}}(rank,\ this-\/>window\_));}
+\DoxyCodeLine{01774\ \ \ \ \ \}}
+\DoxyCodeLine{01775\ }
+\DoxyCodeLine{01780\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a5aa237dc44e65135226dd0706fc4e471}{flush\_all}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01781\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01782\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_flush\_all}}(this-\/>window\_));}
+\DoxyCodeLine{01783\ \ \ \ \ \}}
+\DoxyCodeLine{01784\ }
+\DoxyCodeLine{01789\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a2c14da9f8bb51ae6f054dc95276961e7}{flush\_all\_local}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01790\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01791\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_flush\_local\_all}}(this-\/>window\_));}
+\DoxyCodeLine{01792\ \ \ \ \ \}}
+\DoxyCodeLine{01793\ }
+\DoxyCodeLine{01797\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a36e825b601f22fadea0b29187488a4e3}{sync}}()\textcolor{keyword}{\ const\ }\{\ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_sync}}(this-\/>window\_));\ \}}
+\DoxyCodeLine{01798\ }
+\DoxyCodeLine{01802\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a6cd076573f248063ee282fbbf9cb9806}{\string~window}}()}
+\DoxyCodeLine{01803\ \ \ \ \ \{}
+\DoxyCodeLine{01804\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>window\_\ \&\&\ this-\/>window\_\ !=\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_WIN\_NULL}})\ \{}
+\DoxyCodeLine{01805\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win\_free}}(\&this-\/>window\_);}
+\DoxyCodeLine{01806\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01807\ \ \ \ \ \}}
+\DoxyCodeLine{01808\ }
+\DoxyCodeLine{01819\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ PutType>}
+\DoxyCodeLine{01820\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a3231ea268988f856fd6e665d5d0d3edf}{put}}(std::shared\_ptr<const\ Executor>\ exec,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{PutType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},}
+\DoxyCodeLine{01821\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},}
+\DoxyCodeLine{01822\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01823\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01824\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01825\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(}
+\DoxyCodeLine{01826\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Put}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<PutType>::get\_type}}(),}
+\DoxyCodeLine{01827\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}},}
+\DoxyCodeLine{01828\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<PutType>::get\_type}}(),\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1window_a4176f468dfb126c59099c79a4be524a1}{get\_window}}()));}
+\DoxyCodeLine{01829\ \ \ \ \ \}}
+\DoxyCodeLine{01830\ }
+\DoxyCodeLine{01843\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ PutType>}
+\DoxyCodeLine{01844\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_ab0d0d475f36642c5870ac8c91dffb1fd}{r\_put}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01845\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{PutType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},}
+\DoxyCodeLine{01846\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},}
+\DoxyCodeLine{01847\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01848\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01849\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01850\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01851\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Rput}}(}
+\DoxyCodeLine{01852\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<PutType>::get\_type}}(),}
+\DoxyCodeLine{01853\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}},}
+\DoxyCodeLine{01854\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<PutType>::get\_type}}(),\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1window_a4176f468dfb126c59099c79a4be524a1}{get\_window}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{01855\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01856\ \ \ \ \ \}}
+\DoxyCodeLine{01857\ }
+\DoxyCodeLine{01869\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ PutType>}
+\DoxyCodeLine{01870\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_ad2315f36d421eaa9c0b39a20c5135dfa}{accumulate}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01871\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{PutType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},}
+\DoxyCodeLine{01872\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},}
+\DoxyCodeLine{01873\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Op}}\ operation)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01874\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01875\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01876\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Accumulate}}(}
+\DoxyCodeLine{01877\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<PutType>::get\_type}}(),}
+\DoxyCodeLine{01878\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}},}
+\DoxyCodeLine{01879\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<PutType>::get\_type}}(),\ operation,\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1window_a4176f468dfb126c59099c79a4be524a1}{get\_window}}()));}
+\DoxyCodeLine{01880\ \ \ \ \ \}}
+\DoxyCodeLine{01881\ }
+\DoxyCodeLine{01895\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ PutType>}
+\DoxyCodeLine{01896\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_aa42dc8ca7c8afaead572f3642dc6c945}{r\_accumulate}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01897\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{PutType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},}
+\DoxyCodeLine{01898\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},}
+\DoxyCodeLine{01899\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Op}}\ operation)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01900\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01901\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01902\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01903\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Raccumulate}}(}
+\DoxyCodeLine{01904\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<PutType>::get\_type}}(),}
+\DoxyCodeLine{01905\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}},}
+\DoxyCodeLine{01906\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<PutType>::get\_type}}(),\ operation,\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1window_a4176f468dfb126c59099c79a4be524a1}{get\_window}}(),}
+\DoxyCodeLine{01907\ \ \ \ \ \ \ \ \ \ \ \ \ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{01908\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01909\ \ \ \ \ \}}
+\DoxyCodeLine{01910\ }
+\DoxyCodeLine{01921\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ GetType>}
+\DoxyCodeLine{01922\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a1e1403ea0252e17cb636be95371afa31}{get}}(std::shared\_ptr<const\ Executor>\ exec,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GetType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},}
+\DoxyCodeLine{01923\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},}
+\DoxyCodeLine{01924\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01925\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01926\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01927\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(}
+\DoxyCodeLine{01928\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Get}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<GetType>::get\_type}}(),}
+\DoxyCodeLine{01929\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}},}
+\DoxyCodeLine{01930\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<GetType>::get\_type}}(),\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1window_a4176f468dfb126c59099c79a4be524a1}{get\_window}}()));}
+\DoxyCodeLine{01931\ \ \ \ \ \}}
+\DoxyCodeLine{01932\ }
+\DoxyCodeLine{01945\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ GetType>}
+\DoxyCodeLine{01946\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a6051f4c426bb24f2fdd623dc329bcf9d}{r\_get}}(std::shared\_ptr<const\ Executor>\ exec,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GetType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},}
+\DoxyCodeLine{01947\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},}
+\DoxyCodeLine{01948\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01949\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01950\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01951\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01952\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Rget}}(}
+\DoxyCodeLine{01953\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<GetType>::get\_type}}(),}
+\DoxyCodeLine{01954\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}},}
+\DoxyCodeLine{01955\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<GetType>::get\_type}}(),\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1window_a4176f468dfb126c59099c79a4be524a1}{get\_window}}(),\ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{01956\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{01957\ \ \ \ \ \}}
+\DoxyCodeLine{01958\ }
+\DoxyCodeLine{01972\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ GetType>}
+\DoxyCodeLine{01973\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_ad79563d280ffaf1a422202609d509d39}{get\_accumulate}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01974\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GetType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},}
+\DoxyCodeLine{01975\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GetType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result\_count}},}
+\DoxyCodeLine{01976\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},}
+\DoxyCodeLine{01977\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Op}}\ operation)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01978\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01979\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{01980\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Get\_accumulate}}(}
+\DoxyCodeLine{01981\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<GetType>::get\_type}}(),}
+\DoxyCodeLine{01982\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<GetType>::get\_type}}(),}
+\DoxyCodeLine{01983\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}},}
+\DoxyCodeLine{01984\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<GetType>::get\_type}}(),\ operation,\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1window_a4176f468dfb126c59099c79a4be524a1}{get\_window}}()));}
+\DoxyCodeLine{01985\ \ \ \ \ \}}
+\DoxyCodeLine{01986\ }
+\DoxyCodeLine{02002\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ GetType>}
+\DoxyCodeLine{02003\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a0781ec1066c69eb8941b83051537d2f7}{r\_get\_accumulate}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{02004\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GetType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},}
+\DoxyCodeLine{02005\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GetType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result\_buffer}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result\_count}},}
+\DoxyCodeLine{02006\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},}
+\DoxyCodeLine{02007\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},}
+\DoxyCodeLine{02008\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Op}}\ operation)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{02009\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{02010\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{02011\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{request}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{02012\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Rget\_accumulate}}(}
+\DoxyCodeLine{02013\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<GetType>::get\_type}}(),}
+\DoxyCodeLine{02014\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result\_count}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<GetType>::get\_type}}(),}
+\DoxyCodeLine{02015\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_count}},}
+\DoxyCodeLine{02016\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<GetType>::get\_type}}(),\ operation,\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1window_a4176f468dfb126c59099c79a4be524a1}{get\_window}}(),}
+\DoxyCodeLine{02017\ \ \ \ \ \ \ \ \ \ \ \ \ req.\mbox{\hyperlink{classgko_1_1mpi_1_1request_a11a2c4084b0def79df86ec6851a25c06}{get}}()));}
+\DoxyCodeLine{02018\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{req}};}
+\DoxyCodeLine{02019\ \ \ \ \ \}}
+\DoxyCodeLine{02020\ }
+\DoxyCodeLine{02032\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ GetType>}
+\DoxyCodeLine{02033\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1mpi_1_1window_a716e83c3cd801777633dae5cf6d8439a}{fetch\_and\_op}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{02034\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GetType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GetType}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result\_buffer}},}
+\DoxyCodeLine{02035\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},}
+\DoxyCodeLine{02036\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Op}}\ operation)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{02037\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{02038\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guard}}\ =\ exec-\/>get\_scoped\_device\_id\_guard();}
+\DoxyCodeLine{02039\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_NO\_MPI\_ERRORS(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Fetch\_and\_op}}(}
+\DoxyCodeLine{02040\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{origin\_buffer}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result\_buffer}},\ \mbox{\hyperlink{structgko_1_1mpi_1_1type__impl}{type\_impl<GetType>::get\_type}}(),}
+\DoxyCodeLine{02041\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_rank}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{target\_disp}},\ operation,\ this-\/>\mbox{\hyperlink{classgko_1_1mpi_1_1window_a4176f468dfb126c59099c79a4be524a1}{get\_window}}()));}
+\DoxyCodeLine{02042\ \ \ \ \ \}}
+\DoxyCodeLine{02043\ }
+\DoxyCodeLine{02044\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{02045\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MPI\_Win}}\ window\_;}
+\DoxyCodeLine{02046\ \};}
+\DoxyCodeLine{02047\ }
+\DoxyCodeLine{02048\ }
+\DoxyCodeLine{02049\ \}\ \ \textcolor{comment}{//\ namespace\ mpi}}
+\DoxyCodeLine{02050\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
+\DoxyCodeLine{02051\ }
+\DoxyCodeLine{02052\ }
+\DoxyCodeLine{02053\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_HAVE\_MPI}}
+\DoxyCodeLine{02054\ }
+\DoxyCodeLine{02055\ }
+\DoxyCodeLine{02056\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_PUBLIC\_CORE\_BASE\_MPI\_HPP\_}}
+
+\end{DoxyCode}

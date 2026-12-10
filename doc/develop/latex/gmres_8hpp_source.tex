@@ -1,0 +1,226 @@
+\doxysection{gmres.\+hpp}
+\hypertarget{gmres_8hpp_source}{}\label{gmres_8hpp_source}\index{ginkgo/core/solver/gmres.hpp@{ginkgo/core/solver/gmres.hpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//\ SPDX-\/FileCopyrightText:\ 2017\ -\/\ 2026\ The\ Ginkgo\ authors}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ SPDX-\/License-\/Identifier:\ BSD-\/3-\/Clause}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ GKO\_PUBLIC\_CORE\_SOLVER\_GMRES\_HPP\_}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ GKO\_PUBLIC\_CORE\_SOLVER\_GMRES\_HPP\_}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/array.hpp>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/exception\_helpers.hpp>}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/lin\_op.hpp>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/math.hpp>}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/types.hpp>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <ginkgo/core/config/config.hpp>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <ginkgo/core/config/registry.hpp>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <ginkgo/core/log/logger.hpp>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <ginkgo/core/matrix/identity.hpp>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <ginkgo/core/solver/solver\_base.hpp>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <ginkgo/core/stop/combined.hpp>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <ginkgo/core/stop/criterion.hpp>}}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko}{gko}}\ \{}
+\DoxyCodeLine{00026\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}\ \{}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ [[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{deprecated}}(\textcolor{stringliteral}{"{}please\ use\ gmres\_default\_krylov\_dim"{}})]]\ \textcolor{keyword}{constexpr}\ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}}
+\DoxyCodeLine{00030\ \ \ \ \ default\_krylov\_dim\ =\ 100u;}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{keyword}{constexpr}\ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ gmres\_default\_krylov\_dim\ =\ 100u;}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{keyword}{namespace\ }gmres\ \{}
+\DoxyCodeLine{00038\ \textcolor{keyword}{enum\ class}\ ortho\_method\ \{}
+\DoxyCodeLine{00042\ \ \ \ \ mgs,}
+\DoxyCodeLine{00046\ \ \ \ \ cgs,}
+\DoxyCodeLine{00050\ \ \ \ \ cgs2}
+\DoxyCodeLine{00051\ \};}
+\DoxyCodeLine{00052\ }
+\DoxyCodeLine{00054\ std::ostream\&\ operator<<(std::ostream\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stream}},\ ortho\_method\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ortho}});}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ \}\ \ \textcolor{comment}{//\ namespace\ gmres}}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00087\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType\ =\ default\_precision>}
+\DoxyCodeLine{00088\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Gmres}}}
+\DoxyCodeLine{00089\ \ \ \ \ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1LinOp}{LinOp}},}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1solver_1_1EnablePreconditionedIterativeSolver}{EnablePreconditionedIterativeSolver}}<ValueType,\ Gmres<ValueType>>,}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1solver_1_1EnableApplyWithInitialGuess}{EnableApplyWithInitialGuess}}<Gmres<ValueType>>,}
+\DoxyCodeLine{00092\ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1Transposable}{Transposable}}\ \{}
+\DoxyCodeLine{00093\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1solver_1_1EnableApplyWithInitialGuess}{EnableApplyWithInitialGuess}}<\mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Gmres}}>;}
+\DoxyCodeLine{00094\ \ \ \ \ GKO\_ASSERT\_SUPPORTED\_VALUE\_TYPE;}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00096\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00097\ \ \ \ \ \textcolor{keyword}{using\ }value\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}};}
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{transposed\_type}}\ =\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Gmres<ValueType>}};}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \ \ \ \ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres_a3809f2d4f4a9d9fda4d10f00537803ef}{transpose}}()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00102\ \ \ \ \ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres_a3544653256e70d60876c4dbfba0a8696}{conj\_transpose}}()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00103\ }
+\DoxyCodeLine{00110\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres_ab968c4bd9d71760b31842cb446b9f04e}{apply\_uses\_initial\_guess}}()\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{00111\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>get\_default\_initial\_guess()\ ==}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_1_1solver_a82d21321745fbd3dc65c276d5838bb8aa1f5f6080965ed6d0a90e6b9ec599e441}{initial\_guess\_mode::provided}};}
+\DoxyCodeLine{00114\ \ \ \ \ \}}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00121\ \ \ \ \ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres_a3a808fe82cdd1e988667a89d6982e740}{get\_krylov\_dim}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ parameters\_.\mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type_a5b88f3758ea7c21c535041289e1b09ce}{krylov\_dim}};\ \}}
+\DoxyCodeLine{00122\ }
+\DoxyCodeLine{00128\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres_adf13991ee95a65952105d2be6659c7d3}{set\_krylov\_dim}}(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})\ \{\ parameters\_.\mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type_a5b88f3758ea7c21c535041289e1b09ce}{krylov\_dim}}\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}};\ \}}
+\DoxyCodeLine{00129\ }
+\DoxyCodeLine{00135\ \ \ \ \ \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{remove\_complex<ValueType>}}\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres_a546b62bad4e41ca7ebc695e9a60f4b95}{get\_restart\_ratio}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00136\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ parameters\_.\mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type_a61cfe0cc3fb1457a41853d33b86ca1c8}{restart\_ratio}};}
+\DoxyCodeLine{00138\ \ \ \ \ \}}
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00145\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres_a9f9f166a33d616c72e82df920b9ac4da}{set\_restart\_ratio}}(\mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{remove\_complex<ValueType>}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})}
+\DoxyCodeLine{00146\ \ \ \ \ \{}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ parameters\_.\mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type_a61cfe0cc3fb1457a41853d33b86ca1c8}{restart\_ratio}}\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}};}
+\DoxyCodeLine{00148\ \ \ \ \ \}}
+\DoxyCodeLine{00149\ }
+\DoxyCodeLine{00150\ }
+\DoxyCodeLine{00151\ \ \ \ \ \textcolor{keyword}{class\ }Factory;}
+\DoxyCodeLine{00152\ }
+\DoxyCodeLine{00153\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type}{parameters\_type}}}
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{structgko_1_1solver_1_1enable__preconditioned__iterative__solver__factory__parameters}{enable\_preconditioned\_iterative\_solver\_factory\_parameters}}<}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ parameters\_type,\ Factory>\ \{}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ \mbox{\hyperlink{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450}{GKO\_FACTORY\_PARAMETER\_SCALAR}}(\mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type_a5b88f3758ea7c21c535041289e1b09ce}{krylov\_dim}},\ 0u);}
+\DoxyCodeLine{00164\ }
+\DoxyCodeLine{00191\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{remove\_complex<ValueType>}}\ \mbox{\hyperlink{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450}{GKO\_FACTORY\_PARAMETER\_SCALAR}}(\mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type_a61cfe0cc3fb1457a41853d33b86ca1c8}{restart\_ratio}},}
+\DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 0.0);}
+\DoxyCodeLine{00193\ }
+\DoxyCodeLine{00195\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450}{GKO\_FACTORY\_PARAMETER\_SCALAR}}(\mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type_af01b2386b094ff18cae1565511abea21}{flexible}},\ \textcolor{keyword}{false});}
+\DoxyCodeLine{00196\ }
+\DoxyCodeLine{00198\ \ \ \ \ \ \ \ \ gmres::ortho\_method\ \mbox{\hyperlink{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450}{GKO\_FACTORY\_PARAMETER\_SCALAR}}(}
+\DoxyCodeLine{00199\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type_ae7f17e22cc7295c4a5bdfa2ad323b53b}{ortho\_method}},\ gmres::ortho\_method::mgs);}
+\DoxyCodeLine{00200\ }
+\DoxyCodeLine{00205\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_1_1solver_a82d21321745fbd3dc65c276d5838bb8a}{initial\_guess\_mode}}\ \mbox{\hyperlink{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450}{GKO\_FACTORY\_PARAMETER\_SCALAR}}(}
+\DoxyCodeLine{00206\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type_a3fe53cf29a4de20706419c5725cc8514}{default\_initial\_guess}},\ \mbox{\hyperlink{namespacegko_1_1solver_a82d21321745fbd3dc65c276d5838bb8aa1f5f6080965ed6d0a90e6b9ec599e441}{initial\_guess\_mode::provided}});}
+\DoxyCodeLine{00207\ \ \ \ \ \};}
+\DoxyCodeLine{00208\ \ \ \ \ \mbox{\hyperlink{group__LinOp_ga8e0af90ec2414b768266f77cedffc309}{GKO\_ENABLE\_LIN\_OP\_FACTORY}}(\mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Gmres}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{parameters}},\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres_1_1Factory}{Factory}});}
+\DoxyCodeLine{00209\ \ \ \ \ \mbox{\hyperlink{group__LinOp_ga521f65604cc4cf427dcb2ecfa49b757c}{GKO\_ENABLE\_BUILD\_METHOD}}(\mbox{\hyperlink{classgko_1_1solver_1_1Gmres_1_1Factory}{Factory}});}
+\DoxyCodeLine{00210\ }
+\DoxyCodeLine{00224\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type}{parameters\_type}}\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres_aeef96dbce2227d2a99e5abeb925f57e7}{parse}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1config_1_1pnode}{config::pnode}}\&\ config,}
+\DoxyCodeLine{00225\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1config_1_1registry}{config::registry}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{context}},}
+\DoxyCodeLine{00226\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1config_1_1type__descriptor}{config::type\_descriptor}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{td\_for\_child}}\ =}
+\DoxyCodeLine{00227\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ config::make\_type\_descriptor<ValueType>());}
+\DoxyCodeLine{00228\ }
+\DoxyCodeLine{00229\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00230\ \ \ \ \ \textcolor{keywordtype}{void}\ apply\_impl(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ b,}
+\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ x)\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00232\ }
+\DoxyCodeLine{00233\ \ \ \ \ \textcolor{keywordtype}{void}\ apply\_impl(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ alpha,}
+\DoxyCodeLine{00234\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ b,}
+\DoxyCodeLine{00235\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ beta,}
+\DoxyCodeLine{00236\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ x)\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00237\ }
+\DoxyCodeLine{00238\ \ \ \ \ \textcolor{keywordtype}{void}\ apply\_with\_initial\_guess\_impl(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ b,}
+\DoxyCodeLine{00239\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ x,}
+\DoxyCodeLine{00240\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_1_1solver_a82d21321745fbd3dc65c276d5838bb8a}{initial\_guess\_mode}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guess}})\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00241\ }
+\DoxyCodeLine{00242\ \ \ \ \ \textcolor{keywordtype}{void}\ apply\_with\_initial\_guess\_impl(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ alpha,}
+\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ b,}
+\DoxyCodeLine{00244\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ beta,}
+\DoxyCodeLine{00245\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ x,}
+\DoxyCodeLine{00246\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_1_1solver_a82d21321745fbd3dc65c276d5838bb8a}{initial\_guess\_mode}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{guess}})\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00247\ }
+\DoxyCodeLine{00248\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Gmres}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres_1_1Factory}{Factory}}*\ factory,}
+\DoxyCodeLine{00249\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ LinOp>\ system\_matrix)}
+\DoxyCodeLine{00250\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{classgko_1_1LinOp}{LinOp}}(factory-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_a89f50e50860bb1ab04b1615b2447ad38}{get\_executor}}(),}
+\DoxyCodeLine{00251\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko}{gko}}::\mbox{\hyperlink{classgko_1_1solver_1_1Gmres_a3809f2d4f4a9d9fda4d10f00537803ef}{transpose}}(system\_matrix-\/>\mbox{\hyperlink{classgko_1_1LinOp_a9f910c8bdd256ffb4a4afd4e15ded3e9}{get\_size}}())),}
+\DoxyCodeLine{00252\ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1solver_1_1EnablePreconditionedIterativeSolver}{EnablePreconditionedIterativeSolver}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}},\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Gmres}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}}>>\{}
+\DoxyCodeLine{00253\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::move(system\_matrix),\ factory-\/>get\_parameters()\},}
+\DoxyCodeLine{00254\ \ \ \ \ \ \ \ \ \ \ parameters\_\{factory-\/>get\_parameters()\}}
+\DoxyCodeLine{00255\ \ \ \ \ \{}
+\DoxyCodeLine{00256\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!parameters\_.\mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type_a5b88f3758ea7c21c535041289e1b09ce}{krylov\_dim}})\ \{}
+\DoxyCodeLine{00257\ \ \ \ \ \ \ \ \ \ \ \ \ parameters\_.\mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type_a5b88f3758ea7c21c535041289e1b09ce}{krylov\_dim}}\ =\ gmres\_default\_krylov\_dim;}
+\DoxyCodeLine{00258\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00259\ \ \ \ \ \ \ \ \ GKO\_THROW\_IF\_INVALID(}
+\DoxyCodeLine{00260\ \ \ \ \ \ \ \ \ \ \ \ \ parameters\_.\mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type_a61cfe0cc3fb1457a41853d33b86ca1c8}{restart\_ratio}}\ >=\ \mbox{\hyperlink{namespacegko_1_1solver_a82d21321745fbd3dc65c276d5838bb8aad02c4c4cde7ae76252540d116a40f23a}{zero}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{remove\_complex<ValueType>}}>()\ \&\&}
+\DoxyCodeLine{00261\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ parameters\_.\mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type_a61cfe0cc3fb1457a41853d33b86ca1c8}{restart\_ratio}}\ <\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{remove\_complex<ValueType>}}>(),}
+\DoxyCodeLine{00262\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}restart\_ratio\ must\ lie\ in\ [0,\ 1);\ zero\ disables\ the\ criterion"{}});}
+\DoxyCodeLine{00263\ \ \ \ \ \ \ \ \ this-\/>set\_default\_initial\_guess(parameters\_.\mbox{\hyperlink{structgko_1_1solver_1_1Gmres_1_1parameters__type_a3fe53cf29a4de20706419c5725cc8514}{default\_initial\_guess}});}
+\DoxyCodeLine{00264\ \ \ \ \ \}}
+\DoxyCodeLine{00265\ \};}
+\DoxyCodeLine{00266\ }
+\DoxyCodeLine{00267\ }
+\DoxyCodeLine{00268\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{00269\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structgko_1_1solver_1_1nullspace__traits}{nullspace\_traits}}<\mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Gmres}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}}>>\ \{}
+\DoxyCodeLine{00270\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{structgko_1_1solver_1_1nullspace__traits_a8e40969421798a46ab6e87460ed164eb}{is\_supported}}\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00271\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{structgko_1_1solver_1_1nullspace__traits_a5c4229364412bbcf02ef9211fb209be0}{requires\_hermitian}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00272\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{structgko_1_1solver_1_1nullspace__traits_a7fba7267a333fa74cf2c984af1da7ec5}{two\_sided\_projection}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00273\ \};}
+\DoxyCodeLine{00274\ }
+\DoxyCodeLine{00275\ }
+\DoxyCodeLine{00276\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{00277\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structgko_1_1solver_1_1workspace__traits}{workspace\_traits}}<\mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Gmres}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}}>>\ \{}
+\DoxyCodeLine{00278\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Solver}}\ =\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Gmres<ValueType>}};}
+\DoxyCodeLine{00279\ \ \ \ \ \textcolor{comment}{//\ number\ of\ vectors\ used\ by\ this\ workspace}}
+\DoxyCodeLine{00280\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ num\_vectors(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Solver}}\&);}
+\DoxyCodeLine{00281\ \ \ \ \ \textcolor{comment}{//\ number\ of\ arrays\ used\ by\ this\ workspace}}
+\DoxyCodeLine{00282\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ num\_arrays(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Solver}}\&);}
+\DoxyCodeLine{00283\ \ \ \ \ \textcolor{comment}{//\ array\ containing\ the\ num\_vectors\ names\ for\ the\ workspace\ vectors}}
+\DoxyCodeLine{00284\ \ \ \ \ \textcolor{keyword}{static}\ std::vector<std::string>\ op\_names(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Solver}}\&);}
+\DoxyCodeLine{00285\ \ \ \ \ \textcolor{comment}{//\ array\ containing\ the\ num\_arrays\ names\ for\ the\ workspace\ vectors}}
+\DoxyCodeLine{00286\ \ \ \ \ \textcolor{keyword}{static}\ std::vector<std::string>\ array\_names(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Solver}}\&);}
+\DoxyCodeLine{00287\ \ \ \ \ \textcolor{comment}{//\ array\ containing\ all\ varying\ scalar\ vectors\ (independent\ of\ problem\ size)}}
+\DoxyCodeLine{00288\ \ \ \ \ \textcolor{keyword}{static}\ std::vector<int>\ scalars(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Solver}}\&);}
+\DoxyCodeLine{00289\ \ \ \ \ \textcolor{comment}{//\ array\ containing\ all\ varying\ vectors\ (dependent\ on\ problem\ size)}}
+\DoxyCodeLine{00290\ \ \ \ \ \textcolor{keyword}{static}\ std::vector<int>\ vectors(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1solver_1_1Gmres}{Solver}}\&);}
+\DoxyCodeLine{00291\ }
+\DoxyCodeLine{00292\ \ \ \ \ \textcolor{comment}{//\ residual\ vector}}
+\DoxyCodeLine{00293\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ residual\ =\ 0;}
+\DoxyCodeLine{00294\ \ \ \ \ \textcolor{comment}{//\ preconditioned\ vector}}
+\DoxyCodeLine{00295\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ preconditioned\_vector\ =\ 1;}
+\DoxyCodeLine{00296\ \ \ \ \ \textcolor{comment}{//\ krylov\ basis\ multivector}}
+\DoxyCodeLine{00297\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ krylov\_bases\ =\ 2;}
+\DoxyCodeLine{00298\ \ \ \ \ \textcolor{comment}{//\ hessenberg\ matrix}}
+\DoxyCodeLine{00299\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ hessenberg\ =\ 3;}
+\DoxyCodeLine{00300\ \ \ \ \ \textcolor{comment}{//\ auxiliary\ space\ for\ CGS2}}
+\DoxyCodeLine{00301\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ hessenberg\_aux\ =\ 4;}
+\DoxyCodeLine{00302\ \ \ \ \ \textcolor{comment}{//\ givens\ sin\ parameters}}
+\DoxyCodeLine{00303\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ givens\_sin\ =\ 5;}
+\DoxyCodeLine{00304\ \ \ \ \ \textcolor{comment}{//\ givens\ cos\ parameters}}
+\DoxyCodeLine{00305\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ givens\_cos\ =\ 6;}
+\DoxyCodeLine{00306\ \ \ \ \ \textcolor{comment}{//\ coefficients\ of\ the\ residual\ in\ Krylov\ space}}
+\DoxyCodeLine{00307\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ residual\_norm\_collection\ =\ 7;}
+\DoxyCodeLine{00308\ \ \ \ \ \textcolor{comment}{//\ residual\ norm\ scalar}}
+\DoxyCodeLine{00309\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ residual\_norm\ =\ 8;}
+\DoxyCodeLine{00310\ \ \ \ \ \textcolor{comment}{//\ solution\ of\ the\ least-\/squares\ problem\ in\ Krylov\ space}}
+\DoxyCodeLine{00311\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ y\ =\ 9;}
+\DoxyCodeLine{00312\ \ \ \ \ \textcolor{comment}{//\ solution\ of\ the\ least-\/squares\ problem\ mapped\ to\ the\ full\ space}}
+\DoxyCodeLine{00313\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ before\_preconditioner\ =\ 10;}
+\DoxyCodeLine{00314\ \ \ \ \ \textcolor{comment}{//\ preconditioned\ solution\ of\ the\ least-\/squares\ problem}}
+\DoxyCodeLine{00315\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ after\_preconditioner\ =\ 11;}
+\DoxyCodeLine{00316\ \ \ \ \ \textcolor{comment}{//\ constant\ 1.0\ scalar}}
+\DoxyCodeLine{00317\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}}\ =\ 12;}
+\DoxyCodeLine{00318\ \ \ \ \ \textcolor{comment}{//\ constant\ -\/1.0\ scalar}}
+\DoxyCodeLine{00319\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ minus\_one\ =\ 13;}
+\DoxyCodeLine{00320\ \ \ \ \ \textcolor{comment}{//\ temporary\ norm\ vector\ of\ next\_krylov\ to\ copy\ into\ hessenberg\ matrix}}
+\DoxyCodeLine{00321\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ next\_krylov\_norm\_tmp\ =\ 14;}
+\DoxyCodeLine{00322\ \ \ \ \ \textcolor{comment}{//\ preconditioned\ krylov\ basis\ multivector}}
+\DoxyCodeLine{00323\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ preconditioned\_krylov\_bases\ =\ 15;}
+\DoxyCodeLine{00324\ \ \ \ \ \textcolor{comment}{//\ right-\/hand\ side\ projected\ onto\ the\ range\ of\ the\ system\ matrix}}
+\DoxyCodeLine{00325\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ proj\_rhs\ =\ 16;}
+\DoxyCodeLine{00326\ }
+\DoxyCodeLine{00327\ \ \ \ \ \textcolor{comment}{//\ stopping\ status\ array}}
+\DoxyCodeLine{00328\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ stop\ =\ 0;}
+\DoxyCodeLine{00329\ \ \ \ \ \textcolor{comment}{//\ reduction\ tmp\ array}}
+\DoxyCodeLine{00330\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ tmp\ =\ 1;}
+\DoxyCodeLine{00331\ \ \ \ \ \textcolor{comment}{//\ final\ iteration\ number\ array}}
+\DoxyCodeLine{00332\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ final\_iter\_nums\ =\ 2;}
+\DoxyCodeLine{00333\ \};}
+\DoxyCodeLine{00334\ }
+\DoxyCodeLine{00335\ }
+\DoxyCodeLine{00336\ \}\ \ \textcolor{comment}{//\ namespace\ solver}}
+\DoxyCodeLine{00337\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
+\DoxyCodeLine{00338\ }
+\DoxyCodeLine{00339\ }
+\DoxyCodeLine{00340\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_PUBLIC\_CORE\_SOLVER\_GMRES\_HPP\_}}
+
+\end{DoxyCode}

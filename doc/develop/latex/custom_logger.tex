@@ -1,18 +1,23 @@
-The simple solver with a custom logger example..
+\chapter{The custom-\/logger program}
+\hypertarget{custom_logger}{}\label{custom_logger}\index{The custom-\/logger program@{The custom-\/logger program}}
+The simple solver with a custom logger example.
 
 This example depends on simple-\/solver, simple-\/solver-\/logging, minimal-\/cuda-\/solver.
 
- \label{_custom_logger_Intro}%
- \label{_custom_logger_Introduction}%
+ \label{custom_logger_custom_logger_Intro}%
+\Hypertarget{custom_logger_custom_logger_Intro}%
+ \label{custom_logger_custom_logger_Introduction}%
+\Hypertarget{custom_logger_custom_logger_Introduction}%
 \doxysection*{Introduction}
 
-The custom-\/logger example shows how Ginkgo\textquotesingle{}s A\+PI can be leveraged to implement application-\/specific callbacks for Ginkgo\textquotesingle{}s events. This is the most basic way of extending Ginkgo and a good first step for any application developer who wants to adapt Ginkgo to his specific needs.
+The custom-\/logger example shows how Ginkgo\textquotesingle{}s API can be leveraged to implement application-\/specific callbacks for Ginkgo\textquotesingle{}s events. This is the most basic way of extending Ginkgo and a good first step for any application developer who wants to adapt Ginkgo to his specific needs.
 
-Ginkgo\textquotesingle{}s \mbox{\hyperlink{classgko_1_1log_1_1Logger}{gko\+::log\+::\+Logger}} abstraction provides hooks to the events that happen during the library execution. These hooks concern any low-\/level event such as memory allocations, deallocations, copies and kernel launches up to high-\/level events such as linear operator applications and completion of solver iterations.
+Ginkgo\textquotesingle{}s \doxylink{classgko_1_1log_1_1Logger}{gko\+::log\+::\+Logger} abstraction provides hooks to the events that happen during the library execution. These hooks concern any low-\/level event such as memory allocations, deallocations, copies and kernel launches up to high-\/level events such as linear operator applications and completion of solver iterations.
 
 In this example, a simple logger is implemented to track the solver\textquotesingle{}s recurrent residual norm and compute the true residual norm. At the end of the solver execution, a comparison table is shown on-\/screen.
 
-\label{_custom_logger_Abouttheexample}%
+\label{custom_logger_custom_logger_Abouttheexample}%
+\Hypertarget{custom_logger_custom_logger_Abouttheexample}%
 \doxysubsubsection*{About the example }
 
 Each example has the following sections\+: 
@@ -21,17 +26,20 @@ Each example has the following sections\+:
 \item {\bfseries{The commented program\+:}} This section is intended for you to understand the details of the example so that you can play with it and understand Ginkgo and its features better. 
 \item {\bfseries{Results\+:}} This section shows the results of the code when run. Though the results may not be completely the same, you can expect the behaviour to be similar. 
 \item {\bfseries{The plain program\+:}} This is the complete code without any comments to have an complete overview of the code. 
-\end{DoxyEnumerate}\label{_custom_logger_CommProg}%
+\end{DoxyEnumerate}\label{custom_logger_custom_logger_CommProg}%
+\Hypertarget{custom_logger_custom_logger_CommProg}%
  \doxysection*{The commented program}
 
-\label{_custom_logger_Includefiles}%
+\label{custom_logger_custom_logger_Includefiles}%
+\Hypertarget{custom_logger_custom_logger_Includefiles}%
  \doxysubsubsection*{Include files}
 
 This is the main ginkgo header file.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <ginkgo/ginkgo.hpp>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <ginkgo/ginkgo.hpp>}}
+
 \end{DoxyCode}
 
 
@@ -39,7 +47,8 @@ Add the fstream header to read from data from files.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <fstream>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <fstream>}}
+
 \end{DoxyCode}
 
 
@@ -47,7 +56,8 @@ Add the map header for storing the executor map.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <map>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <map>}}
+
 \end{DoxyCode}
 
 
@@ -55,7 +65,8 @@ Add the C++ iomanip header to prettify the output.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <iomanip>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <iomanip>}}
+
 \end{DoxyCode}
 
 
@@ -63,7 +74,8 @@ Add formatting flag modification capabilities.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <ios>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <ios>}}
+
 \end{DoxyCode}
 
 
@@ -71,7 +83,8 @@ Add the C++ iostream header to output information to the console.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <iostream>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <iostream>}}
+
 \end{DoxyCode}
 
 
@@ -79,7 +92,8 @@ Add the string manipulation header to handle strings.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <string>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <string>}}
+
 \end{DoxyCode}
 
 
@@ -87,37 +101,41 @@ Add the vector header for storing the logger\textquotesingle{}s data
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <vector>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <vector>}}
+
 \end{DoxyCode}
 
 
-Utility function which returns the first element (position \mbox{[}0, 0\mbox{]}) from a given \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko\+::matrix\+::\+Multi\+Vector}}.
+Utility function which returns the first element (position \mbox{[}0, 0\mbox{]}) from a given \doxylink{classgko_1_1matrix_1_1MultiVector}{gko\+::matrix\+::\+Multi\+Vector}.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
-\DoxyCodeLine{ValueType get\_first\_element(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* mtx)}
+\DoxyCodeLine{\textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{ValueType\ get\_first\_element(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}*\ mtx)}
 \DoxyCodeLine{\{}
+
 \end{DoxyCode}
 
 
-Copy the matrix / vector to the host device before accessing the value in case it is stored in a G\+PU.
+Copy the matrix / vector to the host device before accessing the value in case it is stored in a GPU.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    \textcolor{keywordflow}{return} mtx-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_ab40586bff071b7f11c2cf6b5cbf598eb}{get\_executor}}()-\/>copy\_val\_to\_host(mtx-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector_a5aa6a4068831146f6eead66faedf62db}{get\_const\_values}}());}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{return}\ mtx-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_a89f50e50860bb1ab04b1615b2447ad38}{get\_executor}}()-\/>copy\_val\_to\_host(mtx-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector_aa9daec2ba2706dac3e462c519ea9e706}{get\_const\_values}}());}
 \DoxyCodeLine{\}}
+
 \end{DoxyCode}
 
 
-Utility function which computes the norm of a Ginkgo \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko\+::matrix\+::\+Multi\+Vector}} vector.
+Utility function which computes the norm of a Ginkgo \doxylink{classgko_1_1matrix_1_1MultiVector}{gko\+::matrix\+::\+Multi\+Vector} vector.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
-\DoxyCodeLine{\mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}} compute\_norm(}
-\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* b)}
+\DoxyCodeLine{\textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{\mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}}\ compute\_norm(}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}*\ b)}
 \DoxyCodeLine{\{}
+
 \end{DoxyCode}
 
 
@@ -125,7 +143,8 @@ Get the executor of the vector
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} exec = b-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_ab40586bff071b7f11c2cf6b5cbf598eb}{get\_executor}}();}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ exec\ =\ b-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_a89f50e50860bb1ab04b1615b2447ad38}{get\_executor}}();}
+
 \end{DoxyCode}
 
 
@@ -133,8 +152,9 @@ Initialize a result scalar containing the value 0.\+0.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} b\_norm = \mbox{\hyperlink{group__LinOp_ga2f54bac1e95fb3ef03974fa9c9088491}{gko::initialize}}<}
-\DoxyCodeLine{    \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<gko::remove\_complex<ValueType>}}>>(\{0.0\}, exec);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ b\_norm\ =\ \mbox{\hyperlink{group__LinOp_ga70851b4c3c9b01bb667b3a8e438fb6d2}{gko::initialize}}<}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<gko::remove\_complex<ValueType>}}>>(\{0.0\},\ exec);}
+
 \end{DoxyCode}
 
 
@@ -143,6 +163,7 @@ Use the dense {\ttfamily compute\+\_\+norm2} function to compute the norm.
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{b-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a20162b19939fdd6aff425a5744a57f9e}{compute\_norm2}}(b\_norm);}
+
 \end{DoxyCode}
 
 
@@ -150,8 +171,9 @@ Use the other utility function to return the norm contained in {\ttfamily b\+\_\
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    \textcolor{keywordflow}{return} get\_first\_element(b\_norm.get());}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{return}\ get\_first\_element(b\_norm.get());}
 \DoxyCodeLine{\}}
+
 \end{DoxyCode}
 
 
@@ -159,9 +181,10 @@ Custom logger class which intercepts the residual norm scalar and solution vecto
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
-\DoxyCodeLine{\textcolor{keyword}{struct }ResidualLogger : \mbox{\hyperlink{classgko_1_1log_1_1Logger}{gko::log::Logger}} \{}
-\DoxyCodeLine{    \textcolor{keyword}{using} RealValueType = \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{\textcolor{keyword}{struct\ }ResidualLogger\ :\ \mbox{\hyperlink{classgko_1_1log_1_1Logger}{gko::log::Logger}}\ \{}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }RealValueType\ =\ \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}};}
+
 \end{DoxyCode}
 
 
@@ -169,8 +192,9 @@ Output the logger\textquotesingle{}s data in a table format
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keywordtype}{void} \mbox{\hyperlink{namespacegko_a577a2f0345ee607f64277b3364b6431b}{write}}()\textcolor{keyword}{ const}}
+\DoxyCodeLine{\textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespacegko_af82d8f7795fefcf5f38a38895e316c02}{write}}()\textcolor{keyword}{\ const}}
 \DoxyCodeLine{\textcolor{keyword}{}\{}
+
 \end{DoxyCode}
 
 
@@ -178,12 +202,13 @@ Print a header for the table
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{std::cout << \textcolor{stringliteral}{"Recurrent vs true vs implicit residual norm:"}}
-\DoxyCodeLine{          << std::endl;}
-\DoxyCodeLine{std::cout << \textcolor{charliteral}{'|'} << std::setw(10) << \textcolor{stringliteral}{"Iteration"} << \textcolor{charliteral}{'|'} << std::setw(25)}
-\DoxyCodeLine{          << \textcolor{stringliteral}{"Recurrent Residual Norm"} << \textcolor{charliteral}{'|'} << std::setw(25)}
-\DoxyCodeLine{          << \textcolor{stringliteral}{"True Residual Norm"} << \textcolor{charliteral}{'|'} << std::setw(25)}
-\DoxyCodeLine{          << \textcolor{stringliteral}{"Implicit Residual Norm"} << \textcolor{charliteral}{'|'} << std::endl;}
+\DoxyCodeLine{std::cout\ <<\ \textcolor{stringliteral}{"{}Recurrent\ vs\ true\ vs\ implicit\ residual\ norm:"{}}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ std::endl;}
+\DoxyCodeLine{std::cout\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(10)\ <<\ \textcolor{stringliteral}{"{}Iteration"{}}\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(25)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}Recurrent\ Residual\ Norm"{}}\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(25)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}True\ Residual\ Norm"{}}\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(25)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}Implicit\ Residual\ Norm"{}}\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::endl;}
+
 \end{DoxyCode}
 
 
@@ -191,9 +216,10 @@ Print a separation line. Note that for creating {\ttfamily 10} characters {\ttfa
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{std::cout << \textcolor{charliteral}{'|'} << std::setfill(\textcolor{charliteral}{'-\/'}) << std::setw(11) << \textcolor{charliteral}{'|'}}
-\DoxyCodeLine{          << std::setw(26) << \textcolor{charliteral}{'|'} << std::setw(26) << \textcolor{charliteral}{'|'}}
-\DoxyCodeLine{          << std::setw(26) << \textcolor{charliteral}{'|'} << std::setfill(\textcolor{charliteral}{' '}) << std::endl;}
+\DoxyCodeLine{std::cout\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setfill(\textcolor{charliteral}{'-\/'})\ <<\ std::setw(11)\ <<\ \textcolor{charliteral}{'|'}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ std::setw(26)\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(26)\ <<\ \textcolor{charliteral}{'|'}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ std::setw(26)\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setfill(\textcolor{charliteral}{'\ '})\ <<\ std::endl;}
+
 \end{DoxyCode}
 
 
@@ -201,13 +227,14 @@ Print the data one by one in the form
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{std::cout << std::scientific;}
-\DoxyCodeLine{\textcolor{keywordflow}{for} (std::size\_t i = 0; i < iterations.size(); i++) \{}
-\DoxyCodeLine{    std::cout << \textcolor{charliteral}{'|'} << std::setw(10) << iterations[i] << \textcolor{charliteral}{'|'}}
-\DoxyCodeLine{              << std::setw(25) << recurrent\_norms[i] << \textcolor{charliteral}{'|'}}
-\DoxyCodeLine{              << std::setw(25) << real\_norms[i] << \textcolor{charliteral}{'|'} << std::setw(25)}
-\DoxyCodeLine{              << implicit\_norms[i] << \textcolor{charliteral}{'|'} << std::endl;}
+\DoxyCodeLine{std::cout\ <<\ std::scientific;}
+\DoxyCodeLine{\textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 0;\ i\ <\ iterations.size();\ i++)\ \{}
+\DoxyCodeLine{\ \ \ \ std::cout\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(10)\ <<\ iterations[i]\ <<\ \textcolor{charliteral}{'|'}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(25)\ <<\ recurrent\_norms[i]\ <<\ \textcolor{charliteral}{'|'}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(25)\ <<\ real\_norms[i]\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(25)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ implicit\_norms[i]\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::endl;}
 \DoxyCodeLine{\}}
+
 \end{DoxyCode}
 
 
@@ -216,6 +243,7 @@ std\+::defaultfloat could be used here but some compilers do not support it prop
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{std::cout.unsetf(std::ios\_base::floatfield);}
+
 \end{DoxyCode}
 
 
@@ -223,13 +251,14 @@ Print a separation line
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    std::cout << \textcolor{charliteral}{'|'} << std::setfill(\textcolor{charliteral}{'-\/'}) << std::setw(11) << \textcolor{charliteral}{'|'}}
-\DoxyCodeLine{              << std::setw(26) << \textcolor{charliteral}{'|'} << std::setw(26) << \textcolor{charliteral}{'|'}}
-\DoxyCodeLine{              << std::setw(26) << \textcolor{charliteral}{'|'} << std::setfill(\textcolor{charliteral}{' '}) << std::endl;}
+\DoxyCodeLine{\ \ \ \ std::cout\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setfill(\textcolor{charliteral}{'-\/'})\ <<\ std::setw(11)\ <<\ \textcolor{charliteral}{'|'}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(26)\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(26)\ <<\ \textcolor{charliteral}{'|'}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(26)\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setfill(\textcolor{charliteral}{'\ '})\ <<\ std::endl;}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keyword}{using} gko\_dense = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
-\DoxyCodeLine{\textcolor{keyword}{using} gko\_real\_dense = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }gko\_dense\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }gko\_real\_dense\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
+
 \end{DoxyCode}
 
 
@@ -237,15 +266,16 @@ Customize the logging hook which is called everytime an iteration is completed
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keywordtype}{void} on\_iteration\_complete(}
-\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* solver, \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* b,}
-\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* solution,}
-\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\& iteration,}
-\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* residual,}
-\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* residual\_norm,}
-\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* implicit\_sq\_residual\_norm,}
-\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1array}{gko::array<gko::stopping\_status>}}*, \textcolor{keywordtype}{bool})\textcolor{keyword}{ const override}}
+\DoxyCodeLine{\textcolor{keywordtype}{void}\ on\_iteration\_complete(}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}*\ solver,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}*\ b,}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}*\ solution,}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\&\ iteration,}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}*\ residual,}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}*\ residual\_norm,}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}*\ implicit\_sq\_residual\_norm,}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1array}{gko::array<gko::stopping\_status>}}*,\ \textcolor{keywordtype}{bool})\textcolor{keyword}{\ const\ override}}
 \DoxyCodeLine{\textcolor{keyword}{}\{}
+
 \end{DoxyCode}
 
 
@@ -253,8 +283,9 @@ If the solver shares a residual norm, log its value
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keywordflow}{if} (residual\_norm) \{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} dense\_norm = gko::as<gko\_real\_dense>(residual\_norm);}
+\DoxyCodeLine{\textcolor{keywordflow}{if}\ (residual\_norm)\ \{}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ dense\_norm\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::as<gko\_real\_dense>}}(residual\_norm);}
+
 \end{DoxyCode}
 
 
@@ -263,6 +294,7 @@ Add the norm to the {\ttfamily recurrent\+\_\+norms} vector
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{recurrent\_norms.push\_back(get\_first\_element(dense\_norm));}
+
 \end{DoxyCode}
 
 
@@ -270,8 +302,9 @@ Otherwise, use the recurrent residual vector
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\} \textcolor{keywordflow}{else} \{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} dense\_residual = gko::as<gko\_dense>(residual);}
+\DoxyCodeLine{\}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ dense\_residual\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::as<gko\_dense>}}(residual);}
+
 \end{DoxyCode}
 
 
@@ -279,7 +312,8 @@ Compute the residual vector\textquotesingle{}s norm
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} norm = compute\_norm(dense\_residual);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ norm\ =\ compute\_norm(dense\_residual);}
+
 \end{DoxyCode}
 
 
@@ -287,8 +321,9 @@ Add the computed norm to the {\ttfamily recurrent\+\_\+norms} vector
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    recurrent\_norms.push\_back(norm);}
+\DoxyCodeLine{\ \ \ \ recurrent\_norms.push\_back(norm);}
 \DoxyCodeLine{\}}
+
 \end{DoxyCode}
 
 
@@ -296,7 +331,8 @@ If the solver shares the current solution vector
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keywordflow}{if} (solution) \{}
+\DoxyCodeLine{\textcolor{keywordflow}{if}\ (solution)\ \{}
+
 \end{DoxyCode}
 
 
@@ -304,8 +340,9 @@ Extract the matrix from the solver
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} matrix = gko::as<gko::solver::detail::SolverBaseLinOp>(solver)}
-\DoxyCodeLine{                  -\/>get\_system\_matrix();}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ matrix\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::as<gko::solver::detail::SolverBaseLinOp>}}(solver)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ -\/>get\_system\_matrix();}
+
 \end{DoxyCode}
 
 
@@ -313,7 +350,8 @@ Store the matrix\textquotesingle{}s executor
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} exec = matrix-\/>get\_executor();}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ exec\ =\ matrix-\/>get\_executor();}
+
 \end{DoxyCode}
 
 
@@ -321,7 +359,8 @@ Create a scalar containing the value 1.\+0
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}} = gko::initialize<gko\_dense>(\{1.0\}, exec);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}}\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::initialize<gko\_dense>}}(\{1.0\},\ exec);}
+
 \end{DoxyCode}
 
 
@@ -329,7 +368,8 @@ Create a scalar containing the value -\/1.\+0
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} neg\_one = gko::initialize<gko\_dense>(\{-\/1.0\}, exec);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ neg\_one\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::initialize<gko\_dense>}}(\{-\/1.0\},\ exec);}
+
 \end{DoxyCode}
 
 
@@ -337,7 +377,8 @@ Instantiate a temporary result variable
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} res = gko::as<gko\_dense>(\mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(b));}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ res\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::as<gko\_dense>}}(\mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(b));}
+
 \end{DoxyCode}
 
 
@@ -345,7 +386,8 @@ Compute the real residual vector by calling apply on the system matrix
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{matrix-\/>apply(one, solution, neg\_one, res);}
+\DoxyCodeLine{matrix-\/>apply(one,\ solution,\ neg\_one,\ res);}
+
 \end{DoxyCode}
 
 
@@ -353,8 +395,9 @@ Compute the norm of the residual vector and add it to the {\ttfamily real\+\_\+n
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    real\_norms.push\_back(compute\_norm(res.get()));}
-\DoxyCodeLine{\} \textcolor{keywordflow}{else} \{}
+\DoxyCodeLine{\ \ \ \ real\_norms.push\_back(compute\_norm(res.get()));}
+\DoxyCodeLine{\}\ \textcolor{keywordflow}{else}\ \{}
+
 \end{DoxyCode}
 
 
@@ -362,12 +405,13 @@ Add to the {\ttfamily real\+\_\+norms} vector the value -\/1.\+0 if it could not
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    real\_norms.push\_back(-\/1.0);}
+\DoxyCodeLine{\ \ \ \ real\_norms.push\_back(-\/1.0);}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keywordflow}{if} (implicit\_sq\_residual\_norm) \{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} dense\_norm =}
-\DoxyCodeLine{        gko::as<gko\_real\_dense>(implicit\_sq\_residual\_norm);}
+\DoxyCodeLine{\textcolor{keywordflow}{if}\ (implicit\_sq\_residual\_norm)\ \{}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ dense\_norm\ =}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::as<gko\_real\_dense>}}(implicit\_sq\_residual\_norm);}
+
 \end{DoxyCode}
 
 
@@ -375,8 +419,9 @@ Add the norm to the {\ttfamily implicit\+\_\+norms} vector
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    implicit\_norms.push\_back(std::sqrt(get\_first\_element(dense\_norm)));}
-\DoxyCodeLine{\} \textcolor{keywordflow}{else} \{}
+\DoxyCodeLine{\ \ \ \ implicit\_norms.push\_back(std::sqrt(get\_first\_element(dense\_norm)));}
+\DoxyCodeLine{\}\ \textcolor{keywordflow}{else}\ \{}
+
 \end{DoxyCode}
 
 
@@ -384,8 +429,9 @@ Add to the {\ttfamily implicit\+\_\+norms} vector the value -\/1.\+0 if it could
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    implicit\_norms.push\_back(-\/1.0);}
+\DoxyCodeLine{\ \ \ \ implicit\_norms.push\_back(-\/1.0);}
 \DoxyCodeLine{\}}
+
 \end{DoxyCode}
 
 
@@ -393,8 +439,9 @@ Add the current iteration number to the {\ttfamily iterations} vector
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    iterations.push\_back(iteration);}
+\DoxyCodeLine{\ \ \ \ iterations.push\_back(iteration);}
 \DoxyCodeLine{\}}
+
 \end{DoxyCode}
 
 
@@ -402,11 +449,12 @@ Construct the logger
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    ResidualLogger()}
-\DoxyCodeLine{        : \mbox{\hyperlink{namespacegko}{gko}}::log::Logger(\mbox{\hyperlink{namespacegko}{gko}}::log::Logger::iteration\_complete\_mask)}
-\DoxyCodeLine{    \{\}}
+\DoxyCodeLine{\ \ \ \ ResidualLogger()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{namespacegko}{gko}}::log::Logger(\mbox{\hyperlink{namespacegko}{gko}}::log::Logger::iteration\_complete\_mask)}
+\DoxyCodeLine{\ \ \ \ \{\}}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{private}:}
+
 \end{DoxyCode}
 
 
@@ -414,7 +462,8 @@ Vector which stores all the recurrent residual norms
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{mutable} std::vector<RealValueType> recurrent\_norms\{\};}
+\DoxyCodeLine{\textcolor{keyword}{mutable}\ std::vector<RealValueType>\ recurrent\_norms\{\};}
+
 \end{DoxyCode}
 
 
@@ -422,7 +471,8 @@ Vector which stores all the real residual norms
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{mutable} std::vector<RealValueType> real\_norms\{\};}
+\DoxyCodeLine{\textcolor{keyword}{mutable}\ std::vector<RealValueType>\ real\_norms\{\};}
+
 \end{DoxyCode}
 
 
@@ -430,7 +480,8 @@ Vector which stores all the implicit residual norms
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{mutable} std::vector<RealValueType> implicit\_norms\{\};}
+\DoxyCodeLine{\textcolor{keyword}{mutable}\ std::vector<RealValueType>\ implicit\_norms\{\};}
+
 \end{DoxyCode}
 
 
@@ -438,40 +489,44 @@ Vector which stores all the iteration numbers
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    \textcolor{keyword}{mutable} std::vector<std::size\_t> iterations\{\};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{mutable}\ std::vector<std::size\_t>\ iterations\{\};}
 \DoxyCodeLine{\};}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keywordtype}{int} main(\textcolor{keywordtype}{int} argc, \textcolor{keywordtype}{char}* argv[])}
+\DoxyCodeLine{\textcolor{keywordtype}{int}\ main(\textcolor{keywordtype}{int}\ argc,\ \textcolor{keywordtype}{char}*\ argv[])}
 \DoxyCodeLine{\{}
+
 \end{DoxyCode}
 
 
-Use some shortcuts. In Ginkgo, vectors are seen as a \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko\+::matrix\+::\+Multi\+Vector}} with one column/one row. The advantage of this concept is that using multiple vectors is a now a natural extension of adding columns/rows are necessary.
+Use some shortcuts. In Ginkgo, vectors are seen as a \doxylink{classgko_1_1matrix_1_1MultiVector}{gko\+::matrix\+::\+Multi\+Vector} with one column/one row. The advantage of this concept is that using multiple vectors is a now a natural extension of adding columns/rows are necessary.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{using} ValueType = double;}
-\DoxyCodeLine{\textcolor{keyword}{using} RealValueType = \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}};}
-\DoxyCodeLine{\textcolor{keyword}{using} IndexType = int;}
-\DoxyCodeLine{\textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
-\DoxyCodeLine{\textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }ValueType\ =\ double;}
+\DoxyCodeLine{\textcolor{keyword}{using\ }RealValueType\ =\ \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }IndexType\ =\ int;}
+\DoxyCodeLine{\textcolor{keyword}{using\ }vec\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }real\_vec\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
+
 \end{DoxyCode}
 
 
-The \mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{gko\+::matrix\+::\+Csr}} class is used here, but any other matrix class such as \mbox{\hyperlink{classgko_1_1matrix_1_1Coo}{gko\+::matrix\+::\+Coo}}, \mbox{\hyperlink{classgko_1_1matrix_1_1Hybrid}{gko\+::matrix\+::\+Hybrid}}, \mbox{\hyperlink{classgko_1_1matrix_1_1Ell}{gko\+::matrix\+::\+Ell}} or \mbox{\hyperlink{classgko_1_1matrix_1_1Sellp}{gko\+::matrix\+::\+Sellp}} could also be used.
+The \doxylink{classgko_1_1matrix_1_1Csr}{gko\+::matrix\+::\+Csr} class is used here, but any other matrix class such as \doxylink{classgko_1_1matrix_1_1Coo}{gko\+::matrix\+::\+Coo}, \doxylink{classgko_1_1matrix_1_1Hybrid}{gko\+::matrix\+::\+Hybrid}, \doxylink{classgko_1_1matrix_1_1Ell}{gko\+::matrix\+::\+Ell} or \doxylink{classgko_1_1matrix_1_1Sellp}{gko\+::matrix\+::\+Sellp} could also be used.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{using} mtx = \mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{gko::matrix::Csr<ValueType, IndexType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }mtx\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{gko::matrix::Csr<ValueType,\ IndexType>}};}
+
 \end{DoxyCode}
 
 
-The \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko\+::solver\+::\+Cg}} is used here, but any other solver class can also be used.
+The \doxylink{classgko_1_1solver_1_1Cg}{gko\+::solver\+::\+Cg} is used here, but any other solver class can also be used.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{using} cg = \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<ValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }cg\ =\ \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<ValueType>}};}
+
 \end{DoxyCode}
 
 
@@ -479,24 +534,27 @@ Print the ginkgo version information.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{std::cout << \mbox{\hyperlink{classgko_1_1version__info_a6daeb8a087cfb57fa055526fc133d8eb}{gko::version\_info::get}}() << std::endl;}
+\DoxyCodeLine{std::cout\ <<\ \mbox{\hyperlink{classgko_1_1version__info_ab13efac1405dd90951d2d9485acc4f30}{gko::version\_info::get}}()\ <<\ std::endl;}
+
 \end{DoxyCode}
 
 
-\label{_custom_logger_Wheredoyouwanttorunyoursolver}%
+\label{custom_logger_custom_logger_Wheredoyouwanttorunyoursolver}%
+\Hypertarget{custom_logger_custom_logger_Wheredoyouwanttorunyoursolver}%
  \doxysubsubsection*{Where do you want to run your solver ?}
 
-The \mbox{\hyperlink{classgko_1_1Executor}{gko\+::\+Executor}} class is one of the cornerstones of Ginkgo. Currently, we have support for an \mbox{\hyperlink{classgko_1_1OmpExecutor}{gko\+::\+Omp\+Executor}}, which uses Open\+MP multi-\/threading in most of its kernels, a \mbox{\hyperlink{classgko_1_1ReferenceExecutor}{gko\+::\+Reference\+Executor}}, a single threaded specialization of the Open\+MP executor and a \mbox{\hyperlink{classgko_1_1CudaExecutor}{gko\+::\+Cuda\+Executor}} which runs the code on a N\+V\+I\+D\+IA G\+PU if available. \begin{DoxyNote}{Note}
+The \doxylink{classgko_1_1Executor}{gko\+::\+Executor} class is one of the cornerstones of Ginkgo. Currently, we have support for an \doxylink{classgko_1_1OmpExecutor}{gko\+::\+Omp\+Executor}, which uses Open\+MP multi-\/threading in most of its kernels, a \doxylink{classgko_1_1ReferenceExecutor}{gko\+::\+Reference\+Executor}, a single threaded specialization of the Open\+MP executor and a \doxylink{classgko_1_1CudaExecutor}{gko\+::\+Cuda\+Executor} which runs the code on a NVIDIA GPU if available. \begin{DoxyNote}{Note}
 With the help of C++, you see that you only ever need to change the executor and all the other functions/ routines within Ginkgo should automatically work and run on the executor with any other changes.
 \end{DoxyNote}
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keywordflow}{if} (argc == 2 \&\& (std::string(argv[1]) == \textcolor{stringliteral}{"-\/-\/help"})) \{}
-\DoxyCodeLine{    std::cerr << \textcolor{stringliteral}{"Usage: "} << argv[0] << \textcolor{stringliteral}{" [executor]"} << std::endl;}
-\DoxyCodeLine{    std::exit(-\/1);}
+\DoxyCodeLine{\textcolor{keywordflow}{if}\ (argc\ ==\ 2\ \&\&\ (std::string(argv[1])\ ==\ \textcolor{stringliteral}{"{}-\/-\/help"{}}))\ \{}
+\DoxyCodeLine{\ \ \ \ std::cerr\ <<\ \textcolor{stringliteral}{"{}Usage:\ "{}}\ <<\ argv[0]\ <<\ \textcolor{stringliteral}{"{}\ [executor]"{}}\ <<\ std::endl;}
+\DoxyCodeLine{\ \ \ \ std::exit(-\/1);}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keyword}{auto} executor\_string = argc >= 2 ? argv[1] : \textcolor{stringliteral}{"reference"};}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ executor\_string\ =\ argc\ >=\ 2\ ?\ argv[1]\ :\ \textcolor{stringliteral}{"{}reference"{}};}
+
 \end{DoxyCode}
 
 
@@ -504,24 +562,25 @@ Figure out where to run the code
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{std::map<std::string, std::function<std::shared\_ptr<gko::Executor>()>>}
-\DoxyCodeLine{    exec\_map\{}
-\DoxyCodeLine{        \{\textcolor{stringliteral}{"omp"}, [] \{ \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1OmpExecutor_a8930142a1913bcbcac4fb6c917f930d9}{gko::OmpExecutor::create}}(); \}\},}
-\DoxyCodeLine{        \{\textcolor{stringliteral}{"cuda"},}
-\DoxyCodeLine{         [] \{}
-\DoxyCodeLine{             \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1CudaExecutor_a6c423656c7c0eb53810cb77bb4a66d15}{gko::CudaExecutor::create}}(0,}
-\DoxyCodeLine{                                              \mbox{\hyperlink{classgko_1_1OmpExecutor_a8930142a1913bcbcac4fb6c917f930d9}{gko::OmpExecutor::create}}());}
-\DoxyCodeLine{         \}\},}
-\DoxyCodeLine{        \{\textcolor{stringliteral}{"hip"},}
-\DoxyCodeLine{         [] \{}
-\DoxyCodeLine{             \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1HipExecutor_aa0701fe1303e03a8331da7e95008100d}{gko::HipExecutor::create}}(0, \mbox{\hyperlink{classgko_1_1OmpExecutor_a8930142a1913bcbcac4fb6c917f930d9}{gko::OmpExecutor::create}}());}
-\DoxyCodeLine{         \}\},}
-\DoxyCodeLine{        \{\textcolor{stringliteral}{"dpcpp"},}
-\DoxyCodeLine{         [] \{}
-\DoxyCodeLine{             \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1DpcppExecutor_ae9b875dfe3af7f3f3f24071bfb2f895e}{gko::DpcppExecutor::create}}(0,}
-\DoxyCodeLine{                                               \mbox{\hyperlink{classgko_1_1OmpExecutor_a8930142a1913bcbcac4fb6c917f930d9}{gko::OmpExecutor::create}}());}
-\DoxyCodeLine{         \}\},}
-\DoxyCodeLine{        \{\textcolor{stringliteral}{"reference"}, [] \{ \textcolor{keywordflow}{return} gko::ReferenceExecutor::create(); \}\}\};}
+\DoxyCodeLine{std::map<std::string,\ std::function<std::shared\_ptr<gko::Executor>()>>}
+\DoxyCodeLine{\ \ \ \ exec\_map\{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}omp"{}},\ []\ \{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1OmpExecutor_af977cb680e0427ca4eb71eb7b1266211}{gko::OmpExecutor::create}}();\ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}cuda"{}},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ []\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1CudaExecutor_a075a1957241de65c0cad59f9534430a2}{gko::CudaExecutor::create}}(0,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1OmpExecutor_af977cb680e0427ca4eb71eb7b1266211}{gko::OmpExecutor::create}}());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}hip"{}},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ []\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1HipExecutor_a8afc5210bf8dd8aedfceab4b73f0047b}{gko::HipExecutor::create}}(0,\ \mbox{\hyperlink{classgko_1_1OmpExecutor_af977cb680e0427ca4eb71eb7b1266211}{gko::OmpExecutor::create}}());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}dpcpp"{}},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ []\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_af69a356ee07f641010df5d2e9e518bb0}{gko::DpcppExecutor::create}}(0,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1OmpExecutor_af977cb680e0427ca4eb71eb7b1266211}{gko::OmpExecutor::create}}());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}reference"{}},\ []\ \{\ \textcolor{keywordflow}{return}\ gko::ReferenceExecutor::create();\ \}\}\};}
+
 \end{DoxyCode}
 
 
@@ -529,38 +588,43 @@ executor where Ginkgo will perform the computation
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keyword}{auto} exec = exec\_map.at(executor\_string)();  \textcolor{comment}{// throws if not valid}}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ exec\ =\ exec\_map.at(executor\_string)();\ \ \textcolor{comment}{//\ throws\ if\ not\ valid}}
+
 \end{DoxyCode}
 
 
-\label{_custom_logger_Readingyourdataandtransfertotheproperdevice}%
+\label{custom_logger_custom_logger_Readingyourdataandtransfertotheproperdevice}%
+\Hypertarget{custom_logger_custom_logger_Readingyourdataandtransfertotheproperdevice}%
  \doxysubsubsection*{Reading your data and transfer to the proper device.}
 
 Read the matrix, right hand side and the initial solution using the read function. \begin{DoxyNote}{Note}
-Ginkgo uses C++ smart pointers to automatically manage memory. To this end, we use our own object ownership transfer functions that under the hood call the required smart pointer functions to manage object ownership. \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko\+::share}} and \mbox{\hyperlink{namespacegko_acbd3fd6d07e498892881e8e2ab0b4167}{gko\+::give}} are the functions that you would need to use.
+Ginkgo uses C++ smart pointers to automatically manage memory. To this end, we use our own object ownership transfer functions that under the hood call the required smart pointer functions to manage object ownership. \doxylink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{gko\+::share} and \doxylink{namespacegko_abc3b2c363d6eb3d9837a6d9efa589844}{gko\+::give} are the functions that you would need to use.
 \end{DoxyNote}
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} A = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{share}}(gko::read<mtx>(std::ifstream(\textcolor{stringliteral}{"data/A.mtx"}), exec));}
-\DoxyCodeLine{\textcolor{keyword}{auto} b = gko::read<vec>(std::ifstream(\textcolor{stringliteral}{"data/b.mtx"}), exec);}
-\DoxyCodeLine{\textcolor{keyword}{auto} x = gko::read<vec>(std::ifstream(\textcolor{stringliteral}{"data/x0.mtx"}), exec);}
-\DoxyCodeLine{\textcolor{keyword}{const} RealValueType reduction\_factor = 1e-\/7;}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ A\ =\ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{share}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::read<mtx>}}(std::ifstream(\textcolor{stringliteral}{"{}data/A.mtx"{}}),\ exec));}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ b\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::read<vec>}}(std::ifstream(\textcolor{stringliteral}{"{}data/b.mtx"{}}),\ exec);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ x\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::read<vec>}}(std::ifstream(\textcolor{stringliteral}{"{}data/x0.mtx"{}}),\ exec);}
+\DoxyCodeLine{\textcolor{keyword}{const}\ RealValueType\ reduction\_factor\ =\ 1e-\/7;}
+
 \end{DoxyCode}
 
 
-\label{_custom_logger_Creatingthesolver}%
+\label{custom_logger_custom_logger_Creatingthesolver}%
+\Hypertarget{custom_logger_custom_logger_Creatingthesolver}%
  \doxysubsubsection*{Creating the solver}
 
-Generate the \mbox{\hyperlink{namespacegko_1_1solver}{gko\+::solver}} factory. Ginkgo uses the concept of Factories to build solvers with certain properties. Observe the Fluent interface used here. Here a cg solver is generated with a stopping criteria of maximum iterations of 20 and a residual norm reduction of 1e-\/15. You also observe that the stopping criteria(gko\+::stop) are also generated from factories using their build methods. You need to specify the executors which each of the object needs to be built on.
+Generate the \doxylink{namespacegko_1_1solver}{gko\+::solver} factory. Ginkgo uses the concept of Factories to build solvers with certain properties. Observe the Fluent interface used here. Here a cg solver is generated with a stopping criteria of maximum iterations of 20 and a residual norm reduction of 1e-\/15. You also observe that the stopping criteria(gko\+::stop) are also generated from factories using their build methods. You need to specify the executors which each of the object needs to be built on.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} solver\_gen =}
-\DoxyCodeLine{    cg::build()}
-\DoxyCodeLine{        .with\_criteria(gko::stop::Iteration::build().with\_max\_iters(20u),}
-\DoxyCodeLine{                       \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{gko::stop::ResidualNorm<ValueType>::build}}()}
-\DoxyCodeLine{                           .with\_reduction\_factor(reduction\_factor))}
-\DoxyCodeLine{        .on(exec);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ solver\_gen\ =}
+\DoxyCodeLine{\ \ \ \ cg::build()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ .with\_criteria(gko::stop::Iteration::build().with\_max\_iters(20u),}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{gko::stop::ResidualNorm<ValueType>::build}}()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_reduction\_factor(reduction\_factor))}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ .on(exec);}
+
 \end{DoxyCode}
 
 
@@ -568,7 +632,8 @@ Instantiate a Residual\+Logger logger.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} logger = std::make\_shared<ResidualLogger<ValueType>>();}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ logger\ =\ std::make\_shared<ResidualLogger<ValueType>>();}
+
 \end{DoxyCode}
 
 
@@ -577,22 +642,25 @@ Add the previously created logger to the solver factory. The logger will be auto
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{solver\_gen-\/>add\_logger(logger);}
+
 \end{DoxyCode}
 
 
-Generate the solver from the matrix. The solver factory built in the previous step takes a \char`\"{}matrix\char`\"{}(a \mbox{\hyperlink{classgko_1_1LinOp}{gko\+::\+Lin\+Op}} to be more general) as an input. In this case we provide it with a full matrix that we previously read, but as the solver only effectively uses the apply() method within the provided \char`\"{}matrix\char`\"{} object, you can effectively create a \mbox{\hyperlink{classgko_1_1LinOp}{gko\+::\+Lin\+Op}} class with your own apply implementation to accomplish more tasks. We will see an example of how this can be done in the custom-\/matrix-\/format example
+Generate the solver from the matrix. The solver factory built in the previous step takes a "{}matrix"{}(a \doxylink{classgko_1_1LinOp}{gko\+::\+Lin\+Op} to be more general) as an input. In this case we provide it with a full matrix that we previously read, but as the solver only effectively uses the apply() method within the provided "{}matrix"{} object, you can effectively create a \doxylink{classgko_1_1LinOp}{gko\+::\+Lin\+Op} class with your own apply implementation to accomplish more tasks. We will see an example of how this can be done in the custom-\/matrix-\/format example
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}} = solver\_gen-\/>generate(A);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}\ =\ solver\_gen-\/>generate(A);}
+
 \end{DoxyCode}
 
 
-Finally, solve the system. The solver, being a \mbox{\hyperlink{classgko_1_1LinOp}{gko\+::\+Lin\+Op}}, can be applied to a right hand side, b to obtain the solution, x.
+Finally, solve the system. The solver, being a \doxylink{classgko_1_1LinOp}{gko\+::\+Lin\+Op}, can be applied to a right hand side, b to obtain the solution, x.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}-\/>apply(b, x);}
+\DoxyCodeLine{\mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}-\/>apply(b,\ x);}
+
 \end{DoxyCode}
 
 
@@ -600,8 +668,9 @@ Print the solution to the command line.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{std::cout << \textcolor{stringliteral}{"Solution (x):\(\backslash\)n"};}
-\DoxyCodeLine{\mbox{\hyperlink{namespacegko_a577a2f0345ee607f64277b3364b6431b}{write}}(std::cout, x);}
+\DoxyCodeLine{std::cout\ <<\ \textcolor{stringliteral}{"{}Solution\ (x):\(\backslash\)n"{}};}
+\DoxyCodeLine{\mbox{\hyperlink{namespacegko_af82d8f7795fefcf5f38a38895e316c02}{write}}(std::cout,\ x);}
+
 \end{DoxyCode}
 
 
@@ -610,33 +679,36 @@ Print the table of the residuals obtained from the logger
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{logger-\/>write();}
+
 \end{DoxyCode}
 
 
-To measure if your solution has actually converged, you can measure the error of the solution. one, neg\+\_\+one are objects that represent the numbers which allow for a uniform interface when computing on any device. To compute the residual, all you need to do is call the apply method, which in this case is an spmv and equivalent to the L\+A\+P\+A\+CK z\+\_\+spmv routine. Finally, you compute the euclidean 2-\/norm with the compute\+\_\+norm2 function.
+To measure if your solution has actually converged, you can measure the error of the solution. one, neg\+\_\+one are objects that represent the numbers which allow for a uniform interface when computing on any device. To compute the residual, all you need to do is call the apply method, which in this case is an spmv and equivalent to the LAPACK z\+\_\+spmv routine. Finally, you compute the euclidean 2-\/norm with the compute\+\_\+norm2 function.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    \textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}} = gko::initialize<vec>(\{1.0\}, exec);}
-\DoxyCodeLine{    \textcolor{keyword}{auto} neg\_one = gko::initialize<vec>(\{-\/1.0\}, exec);}
-\DoxyCodeLine{    \textcolor{keyword}{auto} res = gko::initialize<real\_vec>(\{0.0\}, exec);}
-\DoxyCodeLine{    A-\/>apply(one, x, neg\_one, b);}
-\DoxyCodeLine{    b-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a20162b19939fdd6aff425a5744a57f9e}{compute\_norm2}}(res);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}}\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::initialize<vec>}}(\{1.0\},\ exec);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ neg\_one\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::initialize<vec>}}(\{-\/1.0\},\ exec);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ res\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::initialize<real\_vec>}}(\{0.0\},\ exec);}
+\DoxyCodeLine{\ \ \ \ A-\/>apply(one,\ x,\ neg\_one,\ b);}
+\DoxyCodeLine{\ \ \ \ b-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a20162b19939fdd6aff425a5744a57f9e}{compute\_norm2}}(res);}
 \DoxyCodeLine{}
-\DoxyCodeLine{    std::cout << \textcolor{stringliteral}{"Residual norm sqrt(r\string^T r):\(\backslash\)n"};}
-\DoxyCodeLine{    \mbox{\hyperlink{namespacegko_a577a2f0345ee607f64277b3364b6431b}{write}}(std::cout, res);}
+\DoxyCodeLine{\ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}Residual\ norm\ sqrt(r\string^T\ r):\(\backslash\)n"{}};}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{namespacegko_af82d8f7795fefcf5f38a38895e316c02}{write}}(std::cout,\ res);}
 \DoxyCodeLine{\}}
+
 \end{DoxyCode}
- \label{_custom_logger_Results}%
+ \label{custom_logger_custom_logger_Results}%
+\Hypertarget{custom_logger_custom_logger_Results}%
 \doxysection*{Results}
 
 The following is the expected result\+:
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{Solution (x):}
-\DoxyCodeLine{\%\%MatrixMarket matrix \mbox{\hyperlink{namespacegko_ae749a5ea11a93c1bcc9158d9a6e9fb68af1f713c9e000f5d3f280adbd124df4f5}{array}} \mbox{\hyperlink{namespacegko_af21648097306adbabc6234b4609ce297}{real}} general}
-\DoxyCodeLine{19 1}
+\DoxyCodeLine{Solution\ (x):}
+\DoxyCodeLine{\%\%MatrixMarket\ matrix\ \mbox{\hyperlink{namespacegko_ae749a5ea11a93c1bcc9158d9a6e9fb68af1f713c9e000f5d3f280adbd124df4f5}{array}}\ \mbox{\hyperlink{namespacegko_af21648097306adbabc6234b4609ce297}{real}}\ general}
+\DoxyCodeLine{19\ 1}
 \DoxyCodeLine{0.252218}
 \DoxyCodeLine{0.108645}
 \DoxyCodeLine{0.0662811}
@@ -656,236 +728,240 @@ The following is the expected result\+:
 \DoxyCodeLine{0.0107016}
 \DoxyCodeLine{0.0121141}
 \DoxyCodeLine{0.0123025}
-\DoxyCodeLine{Recurrent vs true vs implicit residual norm:}
-\DoxyCodeLine{| Iteration|  Recurrent Residual Norm|       True Residual Norm|   Implicit Residual Norm|}
+\DoxyCodeLine{Recurrent\ vs\ true\ vs\ implicit\ residual\ norm:}
+\DoxyCodeLine{|\ Iteration|\ \ Recurrent\ Residual\ Norm|\ \ \ \ \ \ \ True\ Residual\ Norm|\ \ \ Implicit\ Residual\ Norm|}
 \DoxyCodeLine{|-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/|-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/|-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/|-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/|}
-\DoxyCodeLine{|         0|             4.358899e+00|             4.358899e+00|             4.358899e+00|}
-\DoxyCodeLine{|         1|             2.304548e+00|             2.304548e+00|             2.304548e+00|}
-\DoxyCodeLine{|         2|             1.467706e+00|             1.467706e+00|             1.467706e+00|}
-\DoxyCodeLine{|         3|             9.848751e-\/01|             9.848751e-\/01|             9.848751e-\/01|}
-\DoxyCodeLine{|         4|             7.418330e-\/01|             7.418330e-\/01|             7.418330e-\/01|}
-\DoxyCodeLine{|         5|             5.136231e-\/01|             5.136231e-\/01|             5.136231e-\/01|}
-\DoxyCodeLine{|         6|             3.841650e-\/01|             3.841650e-\/01|             3.841650e-\/01|}
-\DoxyCodeLine{|         7|             3.164394e-\/01|             3.164394e-\/01|             3.164394e-\/01|}
-\DoxyCodeLine{|         8|             2.277088e-\/01|             2.277088e-\/01|             2.277088e-\/01|}
-\DoxyCodeLine{|         9|             1.703121e-\/01|             1.703121e-\/01|             1.703121e-\/01|}
-\DoxyCodeLine{|        10|             9.737220e-\/02|             9.737220e-\/02|             9.737220e-\/02|}
-\DoxyCodeLine{|        11|             6.168306e-\/02|             6.168306e-\/02|             6.168306e-\/02|}
-\DoxyCodeLine{|        12|             4.541231e-\/02|             4.541231e-\/02|             4.541231e-\/02|}
-\DoxyCodeLine{|        13|             3.195304e-\/02|             3.195304e-\/02|             3.195304e-\/02|}
-\DoxyCodeLine{|        14|             1.616058e-\/02|             1.616058e-\/02|             1.616058e-\/02|}
-\DoxyCodeLine{|        15|             6.570152e-\/03|             6.570152e-\/03|             6.570152e-\/03|}
-\DoxyCodeLine{|        16|             2.643669e-\/03|             2.643669e-\/03|             2.643669e-\/03|}
-\DoxyCodeLine{|        17|             8.588089e-\/04|             8.588089e-\/04|             8.588089e-\/04|}
-\DoxyCodeLine{|        18|             2.864613e-\/04|             2.864613e-\/04|             2.864613e-\/04|}
-\DoxyCodeLine{|        19|             1.641952e-\/15|             2.107881e-\/15|             1.641952e-\/15|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ \ 0|\ \ \ \ \ \ \ \ \ \ \ \ \ 4.358899e+00|\ \ \ \ \ \ \ \ \ \ \ \ \ 4.358899e+00|\ \ \ \ \ \ \ \ \ \ \ \ \ 4.358899e+00|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ \ 1|\ \ \ \ \ \ \ \ \ \ \ \ \ 2.304548e+00|\ \ \ \ \ \ \ \ \ \ \ \ \ 2.304548e+00|\ \ \ \ \ \ \ \ \ \ \ \ \ 2.304548e+00|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ \ 2|\ \ \ \ \ \ \ \ \ \ \ \ \ 1.467706e+00|\ \ \ \ \ \ \ \ \ \ \ \ \ 1.467706e+00|\ \ \ \ \ \ \ \ \ \ \ \ \ 1.467706e+00|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ \ 3|\ \ \ \ \ \ \ \ \ \ \ \ \ 9.848751e-\/01|\ \ \ \ \ \ \ \ \ \ \ \ \ 9.848751e-\/01|\ \ \ \ \ \ \ \ \ \ \ \ \ 9.848751e-\/01|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ \ 4|\ \ \ \ \ \ \ \ \ \ \ \ \ 7.418330e-\/01|\ \ \ \ \ \ \ \ \ \ \ \ \ 7.418330e-\/01|\ \ \ \ \ \ \ \ \ \ \ \ \ 7.418330e-\/01|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ \ 5|\ \ \ \ \ \ \ \ \ \ \ \ \ 5.136231e-\/01|\ \ \ \ \ \ \ \ \ \ \ \ \ 5.136231e-\/01|\ \ \ \ \ \ \ \ \ \ \ \ \ 5.136231e-\/01|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ \ 6|\ \ \ \ \ \ \ \ \ \ \ \ \ 3.841650e-\/01|\ \ \ \ \ \ \ \ \ \ \ \ \ 3.841650e-\/01|\ \ \ \ \ \ \ \ \ \ \ \ \ 3.841650e-\/01|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ \ 7|\ \ \ \ \ \ \ \ \ \ \ \ \ 3.164394e-\/01|\ \ \ \ \ \ \ \ \ \ \ \ \ 3.164394e-\/01|\ \ \ \ \ \ \ \ \ \ \ \ \ 3.164394e-\/01|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ \ 8|\ \ \ \ \ \ \ \ \ \ \ \ \ 2.277088e-\/01|\ \ \ \ \ \ \ \ \ \ \ \ \ 2.277088e-\/01|\ \ \ \ \ \ \ \ \ \ \ \ \ 2.277088e-\/01|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ \ 9|\ \ \ \ \ \ \ \ \ \ \ \ \ 1.703121e-\/01|\ \ \ \ \ \ \ \ \ \ \ \ \ 1.703121e-\/01|\ \ \ \ \ \ \ \ \ \ \ \ \ 1.703121e-\/01|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ 10|\ \ \ \ \ \ \ \ \ \ \ \ \ 9.737220e-\/02|\ \ \ \ \ \ \ \ \ \ \ \ \ 9.737220e-\/02|\ \ \ \ \ \ \ \ \ \ \ \ \ 9.737220e-\/02|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ 11|\ \ \ \ \ \ \ \ \ \ \ \ \ 6.168306e-\/02|\ \ \ \ \ \ \ \ \ \ \ \ \ 6.168306e-\/02|\ \ \ \ \ \ \ \ \ \ \ \ \ 6.168306e-\/02|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ 12|\ \ \ \ \ \ \ \ \ \ \ \ \ 4.541231e-\/02|\ \ \ \ \ \ \ \ \ \ \ \ \ 4.541231e-\/02|\ \ \ \ \ \ \ \ \ \ \ \ \ 4.541231e-\/02|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ 13|\ \ \ \ \ \ \ \ \ \ \ \ \ 3.195304e-\/02|\ \ \ \ \ \ \ \ \ \ \ \ \ 3.195304e-\/02|\ \ \ \ \ \ \ \ \ \ \ \ \ 3.195304e-\/02|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ 14|\ \ \ \ \ \ \ \ \ \ \ \ \ 1.616058e-\/02|\ \ \ \ \ \ \ \ \ \ \ \ \ 1.616058e-\/02|\ \ \ \ \ \ \ \ \ \ \ \ \ 1.616058e-\/02|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ 15|\ \ \ \ \ \ \ \ \ \ \ \ \ 6.570152e-\/03|\ \ \ \ \ \ \ \ \ \ \ \ \ 6.570152e-\/03|\ \ \ \ \ \ \ \ \ \ \ \ \ 6.570152e-\/03|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ 16|\ \ \ \ \ \ \ \ \ \ \ \ \ 2.643669e-\/03|\ \ \ \ \ \ \ \ \ \ \ \ \ 2.643669e-\/03|\ \ \ \ \ \ \ \ \ \ \ \ \ 2.643669e-\/03|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ 17|\ \ \ \ \ \ \ \ \ \ \ \ \ 8.588089e-\/04|\ \ \ \ \ \ \ \ \ \ \ \ \ 8.588089e-\/04|\ \ \ \ \ \ \ \ \ \ \ \ \ 8.588089e-\/04|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ 18|\ \ \ \ \ \ \ \ \ \ \ \ \ 2.864613e-\/04|\ \ \ \ \ \ \ \ \ \ \ \ \ 2.864613e-\/04|\ \ \ \ \ \ \ \ \ \ \ \ \ 2.864613e-\/04|}
+\DoxyCodeLine{|\ \ \ \ \ \ \ \ 19|\ \ \ \ \ \ \ \ \ \ \ \ \ 1.641952e-\/15|\ \ \ \ \ \ \ \ \ \ \ \ \ 2.107881e-\/15|\ \ \ \ \ \ \ \ \ \ \ \ \ 1.641952e-\/15|}
 \DoxyCodeLine{|-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/|-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/|-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/|-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/|}
-\DoxyCodeLine{Residual norm sqrt(r\string^T r):}
-\DoxyCodeLine{\%\%MatrixMarket matrix \mbox{\hyperlink{namespacegko_ae749a5ea11a93c1bcc9158d9a6e9fb68af1f713c9e000f5d3f280adbd124df4f5}{array}} \mbox{\hyperlink{namespacegko_af21648097306adbabc6234b4609ce297}{real}} general}
-\DoxyCodeLine{1 1}
+\DoxyCodeLine{Residual\ norm\ sqrt(r\string^T\ r):}
+\DoxyCodeLine{\%\%MatrixMarket\ matrix\ \mbox{\hyperlink{namespacegko_ae749a5ea11a93c1bcc9158d9a6e9fb68af1f713c9e000f5d3f280adbd124df4f5}{array}}\ \mbox{\hyperlink{namespacegko_af21648097306adbabc6234b4609ce297}{real}}\ general}
+\DoxyCodeLine{1\ 1}
 \DoxyCodeLine{2.10788e-\/15}
+
 \end{DoxyCode}
 
 
-\label{_custom_logger_Commentsaboutprogramminganddebugging}%
+\label{custom_logger_custom_logger_Commentsaboutprogramminganddebugging}%
+\Hypertarget{custom_logger_custom_logger_Commentsaboutprogramminganddebugging}%
 \doxysubsubsection*{Comments about programming and debugging }
 
-\label{_custom_logger_PlainProg}%
+\label{custom_logger_custom_logger_PlainProg}%
+\Hypertarget{custom_logger_custom_logger_PlainProg}%
  \doxysection*{The plain program}
 
 
 \begin{DoxyCodeInclude}{0}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <ginkgo/ginkgo.hpp>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <ginkgo/ginkgo.hpp>}}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <fstream>}}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <map>}}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <iomanip>}}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <ios>}}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <iostream>}}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <string>}}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <vector>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <fstream>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <map>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <iomanip>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <ios>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <vector>}}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
-\DoxyCodeLine{ValueType get\_first\_element(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* mtx)}
+\DoxyCodeLine{\textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{ValueType\ get\_first\_element(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}*\ mtx)}
 \DoxyCodeLine{\{}
-\DoxyCodeLine{    \textcolor{keywordflow}{return} mtx-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_ab40586bff071b7f11c2cf6b5cbf598eb}{get\_executor}}()-\/>copy\_val\_to\_host(mtx-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector_a5aa6a4068831146f6eead66faedf62db}{get\_const\_values}}());}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{return}\ mtx-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_a89f50e50860bb1ab04b1615b2447ad38}{get\_executor}}()-\/>copy\_val\_to\_host(mtx-\/>\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector_aa9daec2ba2706dac3e462c519ea9e706}{get\_const\_values}}());}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
-\DoxyCodeLine{\mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}} compute\_norm(}
-\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}* b)}
+\DoxyCodeLine{\textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{\mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}}\ compute\_norm(}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}}*\ b)}
 \DoxyCodeLine{\{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} exec = b-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_ab40586bff071b7f11c2cf6b5cbf598eb}{get\_executor}}();}
-\DoxyCodeLine{    \textcolor{keyword}{auto} b\_norm = \mbox{\hyperlink{group__LinOp_ga2f54bac1e95fb3ef03974fa9c9088491}{gko::initialize}}<}
-\DoxyCodeLine{        \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<gko::remove\_complex<ValueType>}}>>(\{0.0\}, exec);}
-\DoxyCodeLine{    b-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a20162b19939fdd6aff425a5744a57f9e}{compute\_norm2}}(b\_norm);}
-\DoxyCodeLine{    \textcolor{keywordflow}{return} get\_first\_element(b\_norm.get());}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ exec\ =\ b-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_a89f50e50860bb1ab04b1615b2447ad38}{get\_executor}}();}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ b\_norm\ =\ \mbox{\hyperlink{group__LinOp_ga70851b4c3c9b01bb667b3a8e438fb6d2}{gko::initialize}}<}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<gko::remove\_complex<ValueType>}}>>(\{0.0\},\ exec);}
+\DoxyCodeLine{\ \ \ \ b-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a20162b19939fdd6aff425a5744a57f9e}{compute\_norm2}}(b\_norm);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{return}\ get\_first\_element(b\_norm.get());}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} ValueType>}
-\DoxyCodeLine{\textcolor{keyword}{struct }ResidualLogger : \mbox{\hyperlink{classgko_1_1log_1_1Logger}{gko::log::Logger}} \{}
-\DoxyCodeLine{    \textcolor{keyword}{using} RealValueType = \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}};}
-\DoxyCodeLine{    \textcolor{keywordtype}{void} \mbox{\hyperlink{namespacegko_a577a2f0345ee607f64277b3364b6431b}{write}}()\textcolor{keyword}{ const}}
-\DoxyCodeLine{\textcolor{keyword}{    }\{}
-\DoxyCodeLine{        std::cout << \textcolor{stringliteral}{"Recurrent vs true vs implicit residual norm:"}}
-\DoxyCodeLine{                  << std::endl;}
-\DoxyCodeLine{        std::cout << \textcolor{charliteral}{'|'} << std::setw(10) << \textcolor{stringliteral}{"Iteration"} << \textcolor{charliteral}{'|'} << std::setw(25)}
-\DoxyCodeLine{                  << \textcolor{stringliteral}{"Recurrent Residual Norm"} << \textcolor{charliteral}{'|'} << std::setw(25)}
-\DoxyCodeLine{                  << \textcolor{stringliteral}{"True Residual Norm"} << \textcolor{charliteral}{'|'} << std::setw(25)}
-\DoxyCodeLine{                  << \textcolor{stringliteral}{"Implicit Residual Norm"} << \textcolor{charliteral}{'|'} << std::endl;}
-\DoxyCodeLine{        std::cout << \textcolor{charliteral}{'|'} << std::setfill(\textcolor{charliteral}{'-\/'}) << std::setw(11) << \textcolor{charliteral}{'|'}}
-\DoxyCodeLine{                  << std::setw(26) << \textcolor{charliteral}{'|'} << std::setw(26) << \textcolor{charliteral}{'|'}}
-\DoxyCodeLine{                  << std::setw(26) << \textcolor{charliteral}{'|'} << std::setfill(\textcolor{charliteral}{' '}) << std::endl;}
-\DoxyCodeLine{        std::cout << std::scientific;}
-\DoxyCodeLine{        \textcolor{keywordflow}{for} (std::size\_t i = 0; i < iterations.size(); i++) \{}
-\DoxyCodeLine{            std::cout << \textcolor{charliteral}{'|'} << std::setw(10) << iterations[i] << \textcolor{charliteral}{'|'}}
-\DoxyCodeLine{                      << std::setw(25) << recurrent\_norms[i] << \textcolor{charliteral}{'|'}}
-\DoxyCodeLine{                      << std::setw(25) << real\_norms[i] << \textcolor{charliteral}{'|'} << std::setw(25)}
-\DoxyCodeLine{                      << implicit\_norms[i] << \textcolor{charliteral}{'|'} << std::endl;}
-\DoxyCodeLine{        \}}
-\DoxyCodeLine{        std::cout.unsetf(std::ios\_base::floatfield);}
-\DoxyCodeLine{        std::cout << \textcolor{charliteral}{'|'} << std::setfill(\textcolor{charliteral}{'-\/'}) << std::setw(11) << \textcolor{charliteral}{'|'}}
-\DoxyCodeLine{                  << std::setw(26) << \textcolor{charliteral}{'|'} << std::setw(26) << \textcolor{charliteral}{'|'}}
-\DoxyCodeLine{                  << std::setw(26) << \textcolor{charliteral}{'|'} << std::setfill(\textcolor{charliteral}{' '}) << std::endl;}
-\DoxyCodeLine{    \}}
+\DoxyCodeLine{\textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{\textcolor{keyword}{struct\ }ResidualLogger\ :\ \mbox{\hyperlink{classgko_1_1log_1_1Logger}{gko::log::Logger}}\ \{}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }RealValueType\ =\ \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespacegko_af82d8f7795fefcf5f38a38895e316c02}{write}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}Recurrent\ vs\ true\ vs\ implicit\ residual\ norm:"{}}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::endl;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(10)\ <<\ \textcolor{stringliteral}{"{}Iteration"{}}\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(25)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}Recurrent\ Residual\ Norm"{}}\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(25)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}True\ Residual\ Norm"{}}\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(25)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}Implicit\ Residual\ Norm"{}}\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::endl;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setfill(\textcolor{charliteral}{'-\/'})\ <<\ std::setw(11)\ <<\ \textcolor{charliteral}{'|'}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(26)\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(26)\ <<\ \textcolor{charliteral}{'|'}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(26)\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setfill(\textcolor{charliteral}{'\ '})\ <<\ std::endl;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ std::cout\ <<\ std::scientific;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 0;\ i\ <\ iterations.size();\ i++)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(10)\ <<\ iterations[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{i}}]\ <<\ \textcolor{charliteral}{'|'}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(25)\ <<\ recurrent\_norms[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{i}}]\ <<\ \textcolor{charliteral}{'|'}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(25)\ <<\ real\_norms[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{i}}]\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(25)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ implicit\_norms[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{i}}]\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::endl;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ std::cout.unsetf(std::ios\_base::floatfield);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setfill(\textcolor{charliteral}{'-\/'})\ <<\ std::setw(11)\ <<\ \textcolor{charliteral}{'|'}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(26)\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setw(26)\ <<\ \textcolor{charliteral}{'|'}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(26)\ <<\ \textcolor{charliteral}{'|'}\ <<\ std::setfill(\textcolor{charliteral}{'\ '})\ <<\ std::endl;}
+\DoxyCodeLine{\ \ \ \ \}}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{using} gko\_dense = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} gko\_real\_dense = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }gko\_dense\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }gko\_real\_dense\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keywordtype}{void} on\_iteration\_complete(}
-\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}* solver, \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* b,}
-\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* solution,}
-\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\& iteration,}
-\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* residual,}
-\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* residual\_norm,}
-\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}* implicit\_sq\_residual\_norm,}
-\DoxyCodeLine{        \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1array}{gko::array<gko::stopping\_status>}}*, \textcolor{keywordtype}{bool})\textcolor{keyword}{ const override}}
-\DoxyCodeLine{\textcolor{keyword}{    }\{}
-\DoxyCodeLine{        \textcolor{keywordflow}{if} (residual\_norm) \{}
-\DoxyCodeLine{            \textcolor{keyword}{auto} dense\_norm = gko::as<gko\_real\_dense>(residual\_norm);}
-\DoxyCodeLine{            recurrent\_norms.push\_back(get\_first\_element(dense\_norm));}
-\DoxyCodeLine{        \} \textcolor{keywordflow}{else} \{}
-\DoxyCodeLine{            \textcolor{keyword}{auto} dense\_residual = gko::as<gko\_dense>(residual);}
-\DoxyCodeLine{            \textcolor{keyword}{auto} norm = compute\_norm(dense\_residual);}
-\DoxyCodeLine{            recurrent\_norms.push\_back(norm);}
-\DoxyCodeLine{        \}}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordtype}{void}\ on\_iteration\_complete(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1LinOp}{gko::LinOp}}*\ solver,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}*\ b,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}*\ solution,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\&\ iteration,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}*\ residual,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}*\ residual\_norm,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{gko::AbstractMultiVector}}*\ implicit\_sq\_residual\_norm,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1array}{gko::array<gko::stopping\_status>}}*,\ \textcolor{keywordtype}{bool})\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{\textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (residual\_norm)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ dense\_norm\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::as<gko\_real\_dense>}}(residual\_norm);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ recurrent\_norms.push\_back(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{get\_first\_element}}(dense\_norm));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ dense\_residual\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::as<gko\_dense>}}(residual);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ norm\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{compute\_norm}}(dense\_residual);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ recurrent\_norms.push\_back(norm);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{}
-\DoxyCodeLine{        \textcolor{keywordflow}{if} (solution) \{}
-\DoxyCodeLine{            \textcolor{keyword}{auto} matrix = gko::as<gko::solver::detail::SolverBaseLinOp>(solver)}
-\DoxyCodeLine{                              -\/>get\_system\_matrix();}
-\DoxyCodeLine{            \textcolor{keyword}{auto} exec = matrix-\/>get\_executor();}
-\DoxyCodeLine{            \textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}} = gko::initialize<gko\_dense>(\{1.0\}, exec);}
-\DoxyCodeLine{            \textcolor{keyword}{auto} neg\_one = gko::initialize<gko\_dense>(\{-\/1.0\}, exec);}
-\DoxyCodeLine{            \textcolor{keyword}{auto} res = gko::as<gko\_dense>(\mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(b));}
-\DoxyCodeLine{            matrix-\/>apply(one, solution, neg\_one, res);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (solution)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ matrix\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::as<gko::solver::detail::SolverBaseLinOp>}}(solver)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ -\/>get\_system\_matrix();}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ exec\ =\ matrix-\/>get\_executor();}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}}\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::initialize<gko\_dense>}}(\{1.0\},\ exec);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ neg\_one\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::initialize<gko\_dense>}}(\{-\/1.0\},\ exec);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ res\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::as<gko\_dense>}}(\mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(b));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ matrix-\/>apply(one,\ solution,\ neg\_one,\ res);}
 \DoxyCodeLine{}
-\DoxyCodeLine{            real\_norms.push\_back(compute\_norm(res.get()));}
-\DoxyCodeLine{        \} \textcolor{keywordflow}{else} \{}
-\DoxyCodeLine{            real\_norms.push\_back(-\/1.0);}
-\DoxyCodeLine{        \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ real\_norms.push\_back(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{compute\_norm}}(res.get()));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ real\_norms.push\_back(-\/1.0);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{}
-\DoxyCodeLine{        \textcolor{keywordflow}{if} (implicit\_sq\_residual\_norm) \{}
-\DoxyCodeLine{            \textcolor{keyword}{auto} dense\_norm =}
-\DoxyCodeLine{                gko::as<gko\_real\_dense>(implicit\_sq\_residual\_norm);}
-\DoxyCodeLine{            implicit\_norms.push\_back(std::sqrt(get\_first\_element(dense\_norm)));}
-\DoxyCodeLine{        \} \textcolor{keywordflow}{else} \{}
-\DoxyCodeLine{            implicit\_norms.push\_back(-\/1.0);}
-\DoxyCodeLine{        \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (implicit\_sq\_residual\_norm)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ dense\_norm\ =}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::as<gko\_real\_dense>}}(implicit\_sq\_residual\_norm);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ implicit\_norms.push\_back(std::sqrt(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{get\_first\_element}}(dense\_norm)));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ implicit\_norms.push\_back(-\/1.0);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{}
-\DoxyCodeLine{        iterations.push\_back(iteration);}
-\DoxyCodeLine{    \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ iterations.push\_back(iteration);}
+\DoxyCodeLine{\ \ \ \ \}}
 \DoxyCodeLine{}
-\DoxyCodeLine{    ResidualLogger()}
-\DoxyCodeLine{        : \mbox{\hyperlink{namespacegko}{gko}}::log::Logger(\mbox{\hyperlink{namespacegko}{gko}}::log::Logger::iteration\_complete\_mask)}
-\DoxyCodeLine{    \{\}}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ResidualLogger}}()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{namespacegko}{gko}}::log::Logger(\mbox{\hyperlink{namespacegko}{gko}}::log::Logger::iteration\_complete\_mask)}
+\DoxyCodeLine{\ \ \ \ \{\}}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{keyword}{private}:}
-\DoxyCodeLine{    \textcolor{keyword}{mutable} std::vector<RealValueType> recurrent\_norms\{\};}
-\DoxyCodeLine{    \textcolor{keyword}{mutable} std::vector<RealValueType> real\_norms\{\};}
-\DoxyCodeLine{    \textcolor{keyword}{mutable} std::vector<RealValueType> implicit\_norms\{\};}
-\DoxyCodeLine{    \textcolor{keyword}{mutable} std::vector<std::size\_t> iterations\{\};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{mutable}\ std::vector<RealValueType>\ recurrent\_norms\{\};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{mutable}\ std::vector<RealValueType>\ real\_norms\{\};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{mutable}\ std::vector<RealValueType>\ implicit\_norms\{\};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{mutable}\ std::vector<std::size\_t>\ iterations\{\};}
 \DoxyCodeLine{\};}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keywordtype}{int} main(\textcolor{keywordtype}{int} argc, \textcolor{keywordtype}{char}* argv[])}
+\DoxyCodeLine{\textcolor{keywordtype}{int}\ main(\textcolor{keywordtype}{int}\ argc,\ \textcolor{keywordtype}{char}*\ argv[])}
 \DoxyCodeLine{\{}
-\DoxyCodeLine{    \textcolor{keyword}{using} ValueType = double;}
-\DoxyCodeLine{    \textcolor{keyword}{using} RealValueType = \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} IndexType = int;}
-\DoxyCodeLine{    \textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} real\_vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} mtx = \mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{gko::matrix::Csr<ValueType, IndexType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} cg = \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<ValueType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }ValueType\ =\ double;}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }RealValueType\ =\ \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }IndexType\ =\ int;}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }vec\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }real\_vec\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<RealValueType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }mtx\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{gko::matrix::Csr<ValueType,\ IndexType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }cg\ =\ \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<ValueType>}};}
 \DoxyCodeLine{}
-\DoxyCodeLine{    std::cout << \mbox{\hyperlink{classgko_1_1version__info_a6daeb8a087cfb57fa055526fc133d8eb}{gko::version\_info::get}}() << std::endl;}
+\DoxyCodeLine{\ \ \ \ std::cout\ <<\ \mbox{\hyperlink{classgko_1_1version__info_ab13efac1405dd90951d2d9485acc4f30}{gko::version\_info::get}}()\ <<\ std::endl;}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keywordflow}{if} (argc == 2 \&\& (std::string(argv[1]) == \textcolor{stringliteral}{"-\/-\/help"})) \{}
-\DoxyCodeLine{        std::cerr << \textcolor{stringliteral}{"Usage: "} << argv[0] << \textcolor{stringliteral}{" [executor]"} << std::endl;}
-\DoxyCodeLine{        std::exit(-\/1);}
-\DoxyCodeLine{    \}}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{if}\ (argc\ ==\ 2\ \&\&\ (std::string(argv[1])\ ==\ \textcolor{stringliteral}{"{}-\/-\/help"{}}))\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ std::cerr\ <<\ \textcolor{stringliteral}{"{}Usage:\ "{}}\ <<\ argv[0]\ <<\ \textcolor{stringliteral}{"{}\ [executor]"{}}\ <<\ std::endl;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ std::exit(-\/1);}
+\DoxyCodeLine{\ \ \ \ \}}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} executor\_string = argc >= 2 ? argv[1] : \textcolor{stringliteral}{"reference"};}
-\DoxyCodeLine{    std::map<std::string, std::function<std::shared\_ptr<gko::Executor>()>>}
-\DoxyCodeLine{        exec\_map\{}
-\DoxyCodeLine{            \{\textcolor{stringliteral}{"omp"}, [] \{ \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1OmpExecutor_a8930142a1913bcbcac4fb6c917f930d9}{gko::OmpExecutor::create}}(); \}\},}
-\DoxyCodeLine{            \{\textcolor{stringliteral}{"cuda"},}
-\DoxyCodeLine{             [] \{}
-\DoxyCodeLine{                 \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1CudaExecutor_a6c423656c7c0eb53810cb77bb4a66d15}{gko::CudaExecutor::create}}(0,}
-\DoxyCodeLine{                                                  \mbox{\hyperlink{classgko_1_1OmpExecutor_a8930142a1913bcbcac4fb6c917f930d9}{gko::OmpExecutor::create}}());}
-\DoxyCodeLine{             \}\},}
-\DoxyCodeLine{            \{\textcolor{stringliteral}{"hip"},}
-\DoxyCodeLine{             [] \{}
-\DoxyCodeLine{                 \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1HipExecutor_aa0701fe1303e03a8331da7e95008100d}{gko::HipExecutor::create}}(0, \mbox{\hyperlink{classgko_1_1OmpExecutor_a8930142a1913bcbcac4fb6c917f930d9}{gko::OmpExecutor::create}}());}
-\DoxyCodeLine{             \}\},}
-\DoxyCodeLine{            \{\textcolor{stringliteral}{"dpcpp"},}
-\DoxyCodeLine{             [] \{}
-\DoxyCodeLine{                 \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1DpcppExecutor_ae9b875dfe3af7f3f3f24071bfb2f895e}{gko::DpcppExecutor::create}}(0,}
-\DoxyCodeLine{                                                   \mbox{\hyperlink{classgko_1_1OmpExecutor_a8930142a1913bcbcac4fb6c917f930d9}{gko::OmpExecutor::create}}());}
-\DoxyCodeLine{             \}\},}
-\DoxyCodeLine{            \{\textcolor{stringliteral}{"reference"}, [] \{ \textcolor{keywordflow}{return} gko::ReferenceExecutor::create(); \}\}\};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ executor\_string\ =\ argc\ >=\ 2\ ?\ argv[1]\ :\ \textcolor{stringliteral}{"{}reference"{}};}
+\DoxyCodeLine{\ \ \ \ std::map<std::string,\ std::function<std::shared\_ptr<gko::Executor>()>>}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ exec\_map\{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}omp"{}},\ []\ \{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1OmpExecutor_af977cb680e0427ca4eb71eb7b1266211}{gko::OmpExecutor::create}}();\ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}cuda"{}},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ []\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1CudaExecutor_a075a1957241de65c0cad59f9534430a2}{gko::CudaExecutor::create}}(0,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1OmpExecutor_af977cb680e0427ca4eb71eb7b1266211}{gko::OmpExecutor::create}}());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}hip"{}},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ []\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1HipExecutor_a8afc5210bf8dd8aedfceab4b73f0047b}{gko::HipExecutor::create}}(0,\ \mbox{\hyperlink{classgko_1_1OmpExecutor_af977cb680e0427ca4eb71eb7b1266211}{gko::OmpExecutor::create}}());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}dpcpp"{}},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ []\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_af69a356ee07f641010df5d2e9e518bb0}{gko::DpcppExecutor::create}}(0,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1OmpExecutor_af977cb680e0427ca4eb71eb7b1266211}{gko::OmpExecutor::create}}());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}reference"{}},\ []\ \{\ \textcolor{keywordflow}{return}\ gko::ReferenceExecutor::create();\ \}\}\};}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} exec = exec\_map.at(executor\_string)();  \textcolor{comment}{// throws if not valid}}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ exec\ =\ exec\_map.at(executor\_string)();\ \ \textcolor{comment}{//\ throws\ if\ not\ valid}}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} A = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{share}}(gko::read<mtx>(std::ifstream(\textcolor{stringliteral}{"data/A.mtx"}), exec));}
-\DoxyCodeLine{    \textcolor{keyword}{auto} b = gko::read<vec>(std::ifstream(\textcolor{stringliteral}{"data/b.mtx"}), exec);}
-\DoxyCodeLine{    \textcolor{keyword}{auto} x = gko::read<vec>(std::ifstream(\textcolor{stringliteral}{"data/x0.mtx"}), exec);}
-\DoxyCodeLine{    \textcolor{keyword}{const} RealValueType reduction\_factor = 1e-\/7;}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ A\ =\ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{share}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::read<mtx>}}(std::ifstream(\textcolor{stringliteral}{"{}data/A.mtx"{}}),\ exec));}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ b\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::read<vec>}}(std::ifstream(\textcolor{stringliteral}{"{}data/b.mtx"{}}),\ exec);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ x\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::read<vec>}}(std::ifstream(\textcolor{stringliteral}{"{}data/x0.mtx"{}}),\ exec);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ RealValueType\ reduction\_factor\ =\ 1e-\/7;}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} solver\_gen =}
-\DoxyCodeLine{        cg::build()}
-\DoxyCodeLine{            .with\_criteria(gko::stop::Iteration::build().with\_max\_iters(20u),}
-\DoxyCodeLine{                           \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{gko::stop::ResidualNorm<ValueType>::build}}()}
-\DoxyCodeLine{                               .with\_reduction\_factor(reduction\_factor))}
-\DoxyCodeLine{            .on(exec);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ solver\_gen\ =}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ cg::build()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ .with\_criteria(gko::stop::Iteration::build().with\_max\_iters(20u),}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{gko::stop::ResidualNorm<ValueType>::build}}()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_reduction\_factor(reduction\_factor))}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ .on(exec);}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} logger = std::make\_shared<ResidualLogger<ValueType>>();}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ logger\ =\ std::make\_shared<ResidualLogger<ValueType>>();}
 \DoxyCodeLine{}
-\DoxyCodeLine{    solver\_gen-\/>add\_logger(logger);}
+\DoxyCodeLine{\ \ \ \ solver\_gen-\/>add\_logger(logger);}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}} = solver\_gen-\/>generate(A);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}\ =\ solver\_gen-\/>generate(A);}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}-\/>apply(b, x);}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}-\/>apply(b,\ x);}
 \DoxyCodeLine{}
-\DoxyCodeLine{    std::cout << \textcolor{stringliteral}{"Solution (x):\(\backslash\)n"};}
-\DoxyCodeLine{    \mbox{\hyperlink{namespacegko_a577a2f0345ee607f64277b3364b6431b}{write}}(std::cout, x);}
+\DoxyCodeLine{\ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}Solution\ (x):\(\backslash\)n"{}};}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{namespacegko_af82d8f7795fefcf5f38a38895e316c02}{write}}(std::cout,\ x);}
 \DoxyCodeLine{}
-\DoxyCodeLine{    logger-\/>write();}
+\DoxyCodeLine{\ \ \ \ logger-\/>write();}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}} = gko::initialize<vec>(\{1.0\}, exec);}
-\DoxyCodeLine{    \textcolor{keyword}{auto} neg\_one = gko::initialize<vec>(\{-\/1.0\}, exec);}
-\DoxyCodeLine{    \textcolor{keyword}{auto} res = gko::initialize<real\_vec>(\{0.0\}, exec);}
-\DoxyCodeLine{    A-\/>apply(one, x, neg\_one, b);}
-\DoxyCodeLine{    b-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a20162b19939fdd6aff425a5744a57f9e}{compute\_norm2}}(res);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{one}}\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::initialize<vec>}}(\{1.0\},\ exec);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ neg\_one\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::initialize<vec>}}(\{-\/1.0\},\ exec);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ res\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::initialize<real\_vec>}}(\{0.0\},\ exec);}
+\DoxyCodeLine{\ \ \ \ A-\/>apply(one,\ x,\ neg\_one,\ b);}
+\DoxyCodeLine{\ \ \ \ b-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a20162b19939fdd6aff425a5744a57f9e}{compute\_norm2}}(res);}
 \DoxyCodeLine{}
-\DoxyCodeLine{    std::cout << \textcolor{stringliteral}{"Residual norm sqrt(r\string^T r):\(\backslash\)n"};}
-\DoxyCodeLine{    \mbox{\hyperlink{namespacegko_a577a2f0345ee607f64277b3364b6431b}{write}}(std::cout, res);}
+\DoxyCodeLine{\ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}Residual\ norm\ sqrt(r\string^T\ r):\(\backslash\)n"{}};}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{namespacegko_af82d8f7795fefcf5f38a38895e316c02}{write}}(std::cout,\ res);}
 \DoxyCodeLine{\}}
+
 \end{DoxyCodeInclude}
  

@@ -1,0 +1,392 @@
+\doxysection{matrix.\+hpp}
+\hypertarget{matrix_8hpp_source}{}\label{matrix_8hpp_source}\index{ginkgo/core/distributed/matrix.hpp@{ginkgo/core/distributed/matrix.hpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//\ SPDX-\/FileCopyrightText:\ 2017\ -\/\ 2026\ The\ Ginkgo\ authors}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ SPDX-\/License-\/Identifier:\ BSD-\/3-\/Clause}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ GKO\_PUBLIC\_CORE\_DISTRIBUTED\_MATRIX\_HPP\_}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ GKO\_PUBLIC\_CORE\_DISTRIBUTED\_MATRIX\_HPP\_}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <ginkgo/config.hpp>}}
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#if\ GINKGO\_BUILD\_MPI}}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/dense\_cache.hpp>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/lin\_op.hpp>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/mpi.hpp>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/std\_extensions.hpp>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <ginkgo/core/distributed/base.hpp>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <ginkgo/core/distributed/index\_map.hpp>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <ginkgo/core/distributed/row\_gatherer.hpp>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <ginkgo/core/distributed/vector\_cache.hpp>}}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko}{gko}}\ \{}
+\DoxyCodeLine{00026\ \textcolor{keyword}{namespace\ }matrix\ \{}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType,\ \textcolor{keyword}{typename}\ IndexType>}
+\DoxyCodeLine{00030\ \textcolor{keyword}{class\ }Csr;}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \}}
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \textcolor{keyword}{namespace\ }multigrid\ \{}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType,\ \textcolor{keyword}{typename}\ IndexType>}
+\DoxyCodeLine{00040\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1multigrid_1_1Pgm}{Pgm}};}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType,\ \textcolor{keyword}{typename}\ IndexType>}
+\DoxyCodeLine{00043\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1multigrid_1_1Pmis}{Pmis}};}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType,\ \textcolor{keyword}{typename}\ IndexType>}
+\DoxyCodeLine{00046\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1multigrid_1_1UniformCoarsening}{UniformCoarsening}};}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ \}\ \ \textcolor{comment}{//\ namespace\ multigrid}}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \textcolor{keyword}{namespace\ }detail\ \{}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00059\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{Builder}},\ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}},\ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{IndexType}},}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{typename}\ =\ \textcolor{keywordtype}{void}>}
+\DoxyCodeLine{00061\ \textcolor{keyword}{struct\ }is\_matrix\_type\_builder\ :\ std::false\_type\ \{\};}
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Builder,\ \textcolor{keyword}{typename}\ ValueType,\ \textcolor{keyword}{typename}\ IndexType>}
+\DoxyCodeLine{00065\ \textcolor{keyword}{struct\ }is\_matrix\_type\_builder<}
+\DoxyCodeLine{00066\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{Builder}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{IndexType}},}
+\DoxyCodeLine{00067\ \ \ \ \ xstd::void\_t<}
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ decltype(std::declval<Builder>().template\ create<ValueType,\ IndexType>(}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \ \ \ \ std::declval<std::shared\_ptr<const\ Executor>>()))>>}
+\DoxyCodeLine{00070\ \ \ \ \ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00072\ }
+\DoxyCodeLine{00073\ \textcolor{keyword}{template}\ <\textcolor{keyword}{template}\ <\textcolor{keyword}{typename},\ \textcolor{keyword}{typename}>\ \textcolor{keyword}{class\ }\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MatrixType}},}
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{typename}...\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{CreateArgs}}>}
+\DoxyCodeLine{00075\ \textcolor{keyword}{struct\ }MatrixTypeBuilderFromValueAndIndex\ \{}
+\DoxyCodeLine{00076\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}},\ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{IndexType}},\ std::size\_t...\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{I}}>}
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keyword}{auto}\ create\_impl(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00078\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::index\_sequence<I...>)}
+\DoxyCodeLine{00079\ \ \ \ \ \{}
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ MatrixType<ValueType,\ IndexType>::create(}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \ \ \ \ exec,\ std::get<I>(create\_args)...);}
+\DoxyCodeLine{00082\ \ \ \ \ \}}
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType,\ \textcolor{keyword}{typename}\ IndexType>}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keyword}{auto}\ create(std::shared\_ptr<const\ Executor>\ exec)}
+\DoxyCodeLine{00087\ \ \ \ \ \{}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ with\ c++17\ we\ could\ use\ std::apply}}
+\DoxyCodeLine{00089\ \ \ \ \ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{auto}\ size\ =\ \textcolor{keyword}{sizeof}...(CreateArgs);}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{create\_impl<ValueType,\ IndexType>}}(}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \ \ \ \ std::move(exec),\ std::make\_index\_sequence<size>\{\});}
+\DoxyCodeLine{00092\ \ \ \ \ \}}
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00094\ \ \ \ \ std::tuple<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{CreateArgs}}...>\ create\_args;}
+\DoxyCodeLine{00095\ \};}
+\DoxyCodeLine{00096\ }
+\DoxyCodeLine{00097\ }
+\DoxyCodeLine{00098\ \}\ \ \textcolor{comment}{//\ namespace\ detail}}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ }
+\DoxyCodeLine{00132\ \textcolor{keyword}{template}\ <\textcolor{keyword}{template}\ <\textcolor{keyword}{typename},\ \textcolor{keyword}{typename}>\ \textcolor{keyword}{class\ }\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MatrixType}},\ \textcolor{keyword}{typename}...\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{Args}}>}
+\DoxyCodeLine{00133\ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_a537803d962d07cf43e1e0cbc9f6a3f8b}{with\_matrix\_type}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{Args}}\&\&...\ create\_args)}
+\DoxyCodeLine{00134\ \{}
+\DoxyCodeLine{00135\ \ \ \ \ \textcolor{keywordflow}{return}\ detail::MatrixTypeBuilderFromValueAndIndex<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MatrixType}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{Args}}...>\{}
+\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ std::forward\_as\_tuple(create\_args...)\};}
+\DoxyCodeLine{00137\ \}}
+\DoxyCodeLine{00138\ }
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00140\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko_1_1distributed}{distributed}}\ \{}
+\DoxyCodeLine{00141\ }
+\DoxyCodeLine{00142\ }
+\DoxyCodeLine{00152\ \textcolor{keyword}{enum\ class}\ \mbox{\hyperlink{namespacegko_1_1distributed_a43c6757f569f606a5ddc40b82ab71ce5}{assembly\_mode}}\ \{\ communicate,\ local\_only\ \};}
+\DoxyCodeLine{00153\ }
+\DoxyCodeLine{00154\ }
+\DoxyCodeLine{00155\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ LocalIndexType,\ \textcolor{keyword}{typename}\ GlobalIndexType>}
+\DoxyCodeLine{00156\ \textcolor{keyword}{class\ }Partition;}
+\DoxyCodeLine{00157\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{00158\ \textcolor{keyword}{class\ }Vector;}
+\DoxyCodeLine{00159\ }
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00265\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}}\ =\ \mbox{\hyperlink{namespacegko_a1d44e117d2f74b34bdc83ac5c0c6b605}{default\_precision}},}
+\DoxyCodeLine{00266\ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}}\ =\ \mbox{\hyperlink{namespacegko_a1ec26caa2379a21a8d0cde611559fff6}{int32}},\ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GlobalIndexType}}\ =\ \mbox{\hyperlink{namespacegko_a6c57dbf3168b1ecad3ea133aaf2efbc1}{int64}}>}
+\DoxyCodeLine{00267\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}}
+\DoxyCodeLine{00268\ \ \ \ \ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1LinOp}{LinOp}},}
+\DoxyCodeLine{00269\ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1EnableCloneable}{EnableCloneable}}<}
+\DoxyCodeLine{00270\ \ \ \ \ \ \ \ \ \ \ Matrix<ValueType,\ LocalIndexType,\ GlobalIndexType>>,}
+\DoxyCodeLine{00271\ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1ConvertibleTo}{ConvertibleTo}}<}
+\DoxyCodeLine{00272\ \ \ \ \ \ \ \ \ \ \ Matrix<next\_precision<ValueType>,\ LocalIndexType,\ GlobalIndexType>>,}
+\DoxyCodeLine{00273\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_HALF\ ||\ GINKGO\_ENABLE\_BFLOAT16}}
+\DoxyCodeLine{00274\ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1ConvertibleTo}{ConvertibleTo}}<Matrix<next\_precision<ValueType,\ 2>,\ LocalIndexType,}
+\DoxyCodeLine{00275\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ GlobalIndexType>>,}
+\DoxyCodeLine{00276\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00277\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_HALF\ \&\&\ GINKGO\_ENABLE\_BFLOAT16}}
+\DoxyCodeLine{00278\ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1ConvertibleTo}{ConvertibleTo}}<Matrix<next\_precision<ValueType,\ 3>,\ LocalIndexType,}
+\DoxyCodeLine{00279\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ GlobalIndexType>>,}
+\DoxyCodeLine{00280\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00281\ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1WritableToMatrixData}{WritableToMatrixData}}<ValueType,\ GlobalIndexType>,}
+\DoxyCodeLine{00282\ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1distributed_1_1DistributedBase}{DistributedBase}}\ \{}
+\DoxyCodeLine{00283\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1EnableCloneable}{EnableCloneable}}<\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}>;}
+\DoxyCodeLine{00284\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}<\mbox{\hyperlink{namespacegko_a5c244b670709748bb8af2bf462f4d4b1}{previous\_precision}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}}>,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}},}
+\DoxyCodeLine{00285\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GlobalIndexType}}>;}
+\DoxyCodeLine{00286\ }
+\DoxyCodeLine{00287\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1multigrid_1_1Pgm}{multigrid::Pgm}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}}>;}
+\DoxyCodeLine{00288\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1multigrid_1_1Pmis}{multigrid::Pmis}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}}>;}
+\DoxyCodeLine{00289\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1multigrid_1_1UniformCoarsening}{multigrid::UniformCoarsening}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}}>;}
+\DoxyCodeLine{00290\ \ \ \ \ GKO\_ASSERT\_SUPPORTED\_VALUE\_AND\_DIST\_INDEX\_TYPE;}
+\DoxyCodeLine{00291\ }
+\DoxyCodeLine{00292\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00293\ \ \ \ \ \textcolor{keyword}{using\ }value\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}};}
+\DoxyCodeLine{00294\ \ \ \ \ \textcolor{keyword}{using\ }index\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GlobalIndexType}};}
+\DoxyCodeLine{00295\ \ \ \ \ \textcolor{keyword}{using\ }local\_index\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}};}
+\DoxyCodeLine{00296\ \ \ \ \ \textcolor{keyword}{using\ }global\_index\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GlobalIndexType}};}
+\DoxyCodeLine{00297\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1distributed_1_1Vector}{global\_vector\_type}}\ =\ \mbox{\hyperlink{classgko_1_1distributed_1_1Vector}{gko::distributed::Vector<ValueType>}};}
+\DoxyCodeLine{00298\ \ \ \ \ \textcolor{keyword}{using\ }local\_vector\_type\ =\ \textcolor{keyword}{typename}\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{global\_vector\_type::local\_vector\_type}};}
+\DoxyCodeLine{00299\ }
+\DoxyCodeLine{00300\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1ConvertibleTo}{ConvertibleTo}}<\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}>::convert\_to;}
+\DoxyCodeLine{00301\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1ConvertibleTo}{ConvertibleTo}}<\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}>::move\_to;}
+\DoxyCodeLine{00302\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1ConvertibleTo}{ConvertibleTo}}<\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix<next\_precision<ValueType>}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}},}
+\DoxyCodeLine{00303\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GlobalIndexType}}>>::convert\_to;}
+\DoxyCodeLine{00304\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1ConvertibleTo}{ConvertibleTo}}<\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix<next\_precision<ValueType>}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}},}
+\DoxyCodeLine{00305\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GlobalIndexType}}>>::move\_to;}
+\DoxyCodeLine{00306\ }
+\DoxyCodeLine{00307\ \ \ \ \ \textcolor{keywordtype}{void}\ convert\_to(\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result}})\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00308\ }
+\DoxyCodeLine{00309\ \ \ \ \ \textcolor{keywordtype}{void}\ move\_to(\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result}})\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00310\ }
+\DoxyCodeLine{00311\ \ \ \ \ \textcolor{keywordtype}{void}\ convert\_to(\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}<\mbox{\hyperlink{namespacegko_a861156f9c64df6146d771527eb2e179d}{next\_precision<value\_type>}},\ local\_index\_type,}
+\DoxyCodeLine{00312\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ global\_index\_type>*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result}})\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00313\ }
+\DoxyCodeLine{00314\ \ \ \ \ \textcolor{keywordtype}{void}\ move\_to(\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}<\mbox{\hyperlink{namespacegko_a861156f9c64df6146d771527eb2e179d}{next\_precision<value\_type>}},\ local\_index\_type,}
+\DoxyCodeLine{00315\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ global\_index\_type>*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result}})\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00316\ }
+\DoxyCodeLine{00317\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_HALF\ ||\ GINKGO\_ENABLE\_BFLOAT16}}
+\DoxyCodeLine{00318\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}<\mbox{\hyperlink{namespacegko_a5c244b670709748bb8af2bf462f4d4b1}{previous\_precision}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}},\ 2>,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}},}
+\DoxyCodeLine{00319\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GlobalIndexType}}>;}
+\DoxyCodeLine{00320\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1ConvertibleTo}{ConvertibleTo}}<\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix<next\_precision<value\_type,\ 2>}},\ local\_index\_type,}
+\DoxyCodeLine{00321\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ global\_index\_type>>::convert\_to;}
+\DoxyCodeLine{00322\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1ConvertibleTo}{ConvertibleTo}}<\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix<next\_precision<value\_type,\ 2>}},\ local\_index\_type,}
+\DoxyCodeLine{00323\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ global\_index\_type>>::move\_to;}
+\DoxyCodeLine{00324\ }
+\DoxyCodeLine{00325\ \ \ \ \ \textcolor{keywordtype}{void}\ convert\_to(\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}<\mbox{\hyperlink{namespacegko_a861156f9c64df6146d771527eb2e179d}{next\_precision<value\_type,\ 2>}},\ local\_index\_type,}
+\DoxyCodeLine{00326\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ global\_index\_type>*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result}})\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00327\ }
+\DoxyCodeLine{00328\ \ \ \ \ \textcolor{keywordtype}{void}\ move\_to(\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}<\mbox{\hyperlink{namespacegko_a861156f9c64df6146d771527eb2e179d}{next\_precision<value\_type,\ 2>}},\ local\_index\_type,}
+\DoxyCodeLine{00329\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ global\_index\_type>*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result}})\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00330\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00331\ }
+\DoxyCodeLine{00332\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_HALF\ \&\&\ GINKGO\_ENABLE\_BFLOAT16}}
+\DoxyCodeLine{00333\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}<\mbox{\hyperlink{namespacegko_a5c244b670709748bb8af2bf462f4d4b1}{previous\_precision}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}},\ 3>,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}},}
+\DoxyCodeLine{00334\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GlobalIndexType}}>;}
+\DoxyCodeLine{00335\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1ConvertibleTo}{ConvertibleTo}}<\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix<next\_precision<value\_type,\ 3>}},\ local\_index\_type,}
+\DoxyCodeLine{00336\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ global\_index\_type>>::convert\_to;}
+\DoxyCodeLine{00337\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1ConvertibleTo}{ConvertibleTo}}<\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix<next\_precision<value\_type,\ 3>}},\ local\_index\_type,}
+\DoxyCodeLine{00338\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ global\_index\_type>>::move\_to;}
+\DoxyCodeLine{00339\ }
+\DoxyCodeLine{00340\ \ \ \ \ \textcolor{keywordtype}{void}\ convert\_to(\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}<\mbox{\hyperlink{namespacegko_a861156f9c64df6146d771527eb2e179d}{next\_precision<value\_type,\ 3>}},\ local\_index\_type,}
+\DoxyCodeLine{00341\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ global\_index\_type>*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result}})\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00342\ }
+\DoxyCodeLine{00343\ \ \ \ \ \textcolor{keywordtype}{void}\ move\_to(\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}<\mbox{\hyperlink{namespacegko_a861156f9c64df6146d771527eb2e179d}{next\_precision<value\_type,\ 3>}},\ local\_index\_type,}
+\DoxyCodeLine{00344\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ global\_index\_type>*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result}})\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00345\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00363\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a1a5e1aaae3ec2a355f91342036a76636}{read\_distributed}}(}
+\DoxyCodeLine{00364\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1device__matrix__data}{device\_matrix\_data<value\_type,\ global\_index\_type>}}\&\ data,}
+\DoxyCodeLine{00365\ \ \ \ \ \ \ \ \ std::shared\_ptr<\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{Partition<local\_index\_type,\ global\_index\_type>}}>}
+\DoxyCodeLine{00366\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{partition}},}
+\DoxyCodeLine{00367\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_1_1distributed_a43c6757f569f606a5ddc40b82ab71ce5}{assembly\_mode}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{assembly\_type}}\ =\ assembly\_mode::local\_only);}
+\DoxyCodeLine{00368\ }
+\DoxyCodeLine{00378\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a0523e32717a64a4ca168ccd6ee10e180}{read\_distributed}}(}
+\DoxyCodeLine{00379\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structgko_1_1matrix__data}{matrix\_data<value\_type,\ global\_index\_type>}}\&\ data,}
+\DoxyCodeLine{00380\ \ \ \ \ \ \ \ \ std::shared\_ptr<\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{Partition<local\_index\_type,\ global\_index\_type>}}>}
+\DoxyCodeLine{00381\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{partition}},}
+\DoxyCodeLine{00382\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_1_1distributed_a43c6757f569f606a5ddc40b82ab71ce5}{assembly\_mode}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{assembly\_type}}\ =\ assembly\_mode::local\_only);}
+\DoxyCodeLine{00383\ }
+\DoxyCodeLine{00402\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_ab972676c1c422594f257d134b49ff564}{read\_distributed}}(}
+\DoxyCodeLine{00403\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1device__matrix__data}{device\_matrix\_data<value\_type,\ global\_index\_type>}}\&\ data,}
+\DoxyCodeLine{00404\ \ \ \ \ \ \ \ \ std::shared\_ptr<\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{Partition<local\_index\_type,\ global\_index\_type>}}>}
+\DoxyCodeLine{00405\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{row\_partition}},}
+\DoxyCodeLine{00406\ \ \ \ \ \ \ \ \ std::shared\_ptr<\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{Partition<local\_index\_type,\ global\_index\_type>}}>}
+\DoxyCodeLine{00407\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{col\_partition}},}
+\DoxyCodeLine{00408\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_1_1distributed_a43c6757f569f606a5ddc40b82ab71ce5}{assembly\_mode}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{assembly\_type}}\ =\ assembly\_mode::local\_only);}
+\DoxyCodeLine{00409\ }
+\DoxyCodeLine{00419\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_ae7803f536b1e985cab93626363204e13}{read\_distributed}}(}
+\DoxyCodeLine{00420\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structgko_1_1matrix__data}{matrix\_data<value\_type,\ global\_index\_type>}}\&\ data,}
+\DoxyCodeLine{00421\ \ \ \ \ \ \ \ \ std::shared\_ptr<\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{Partition<local\_index\_type,\ global\_index\_type>}}>}
+\DoxyCodeLine{00422\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{row\_partition}},}
+\DoxyCodeLine{00423\ \ \ \ \ \ \ \ \ std::shared\_ptr<\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{Partition<local\_index\_type,\ global\_index\_type>}}>}
+\DoxyCodeLine{00424\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{col\_partition}},}
+\DoxyCodeLine{00425\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_1_1distributed_a43c6757f569f606a5ddc40b82ab71ce5}{assembly\_mode}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{assembly\_type}}\ =\ assembly\_mode::local\_only);}
+\DoxyCodeLine{00426\ }
+\DoxyCodeLine{00436\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1WritableToMatrixData}{WritableToMatrixData}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GlobalIndexType}}>::write;}
+\DoxyCodeLine{00437\ }
+\DoxyCodeLine{00438\ \ \ \ \ \textcolor{keywordtype}{void}\ write(\mbox{\hyperlink{structgko_1_1matrix__data}{matrix\_data<value\_type,\ global\_index\_type>}}\&\ data)\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00439\ }
+\DoxyCodeLine{00448\ \ \ \ \ std::shared\_ptr<const\ LinOp>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a580d19a665c57f2f10e967bf998f1f72}{get\_diag\_matrix}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ diag\_mtx\_;\ \}}
+\DoxyCodeLine{00449\ }
+\DoxyCodeLine{00458\ \ \ \ \ std::shared\_ptr<const\ LinOp>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_aae3f3f1ab50db8dfa8717943caefdcfe}{get\_off\_diag\_matrix}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00459\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00460\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ off\_diag\_mtx\_;}
+\DoxyCodeLine{00461\ \ \ \ \ \}}
+\DoxyCodeLine{00462\ }
+\DoxyCodeLine{00474\ \ \ \ \ std::shared\_ptr<const\ RowGatherer<LocalIndexType>>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a1492b5b6fdfc27e4884e6630176fc0d5}{get\_row\_gatherer}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00475\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00476\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ row\_gatherer\_;}
+\DoxyCodeLine{00477\ \ \ \ \ \}}
+\DoxyCodeLine{00478\ }
+\DoxyCodeLine{00482\ \ \ \ \ GKO\_DEPRECATED(\textcolor{stringliteral}{"{}use\ get\_diag\_matrix()\ instead"{}})}
+\DoxyCodeLine{00483\ \ \ \ \ \mbox{\hyperlink{namespacestd}{std}}::shared\_ptr<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{classgko_1_1LinOp}{LinOp}}>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_aeb39eb7a5d2732606a3d04ab03b13b99}{get\_local\_matrix}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00484\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00485\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a580d19a665c57f2f10e967bf998f1f72}{get\_diag\_matrix}}();}
+\DoxyCodeLine{00486\ \ \ \ \ \}}
+\DoxyCodeLine{00487\ }
+\DoxyCodeLine{00491\ \ \ \ \ GKO\_DEPRECATED(\textcolor{stringliteral}{"{}use\ get\_off\_diag\_matrix()\ instead"{}})}
+\DoxyCodeLine{00492\ \ \ \ \ \mbox{\hyperlink{namespacestd}{std}}::shared\_ptr<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{classgko_1_1LinOp}{LinOp}}>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a125e9e1a3373a729ffe6d61f399226c8}{get\_non\_local\_matrix}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00493\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00494\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_aae3f3f1ab50db8dfa8717943caefdcfe}{get\_off\_diag\_matrix}}();}
+\DoxyCodeLine{00495\ \ \ \ \ \}}
+\DoxyCodeLine{00496\ }
+\DoxyCodeLine{00502\ \ \ \ \ std::shared\_ptr<const\ Partition<local\_index\_type,\ global\_index\_type>>}
+\DoxyCodeLine{00503\ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_ada40aaa4a12200f15d1cd5c37c08e22e}{get\_row\_partition}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00504\ }
+\DoxyCodeLine{00511\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1index__map}{index\_map<local\_index\_type,\ global\_index\_type>}}\&\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a1b8088dee1aba9bd43a42d16c9278000}{get\_index\_map}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00512\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00513\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ imap\_;}
+\DoxyCodeLine{00514\ \ \ \ \ \}}
+\DoxyCodeLine{00515\ }
+\DoxyCodeLine{00531\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a9afa2fa4d80c0965c87e89748db5938e}{multiply}}(\mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ Matrix>}}\ b,\ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<Matrix>}}\ c)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00532\ }
+\DoxyCodeLine{00548\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a2be1cd1bf5d59d00755974ce7367829b}{transpose}}(\mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<Matrix>}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result}})\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00549\ }
+\DoxyCodeLine{00559\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Matrix>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a007f92c05cfaff5f46a6d42101e726ca}{create}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00560\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{mpi::communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}});}
+\DoxyCodeLine{00561\ }
+\DoxyCodeLine{00575\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Matrix>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a183a8358411ff7ced2fe15c73eddfa6d}{create}}(}
+\DoxyCodeLine{00576\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00577\ \ \ \ \ \ \ \ \ std::shared\_ptr<\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer}{RowGatherer<LocalIndexType>}}>}
+\DoxyCodeLine{00578\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{row\_gatherer\_template}});}
+\DoxyCodeLine{00579\ }
+\DoxyCodeLine{00600\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MatrixType}},}
+\DoxyCodeLine{00601\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{typename}\ =\ std::enable\_if\_t<gko::detail::is\_matrix\_type\_builder<}
+\DoxyCodeLine{00602\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MatrixType}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}}>::value>>}
+\DoxyCodeLine{00603\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Matrix>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_aefccd30937d8fdd1e7dec37aa044863c}{create}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00604\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{mpi::communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},}
+\DoxyCodeLine{00605\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{MatrixType}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{matrix\_template}})}
+\DoxyCodeLine{00606\ \ \ \ \ \{}
+\DoxyCodeLine{00607\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a007f92c05cfaff5f46a6d42101e726ca}{create}}(}
+\DoxyCodeLine{00608\ \ \ \ \ \ \ \ \ \ \ \ \ exec,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},}
+\DoxyCodeLine{00609\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{matrix\_template}}.template\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{create<ValueType,\ LocalIndexType>}}(exec));}
+\DoxyCodeLine{00610\ \ \ \ \ \}}
+\DoxyCodeLine{00611\ }
+\DoxyCodeLine{00641\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DiagMatrixType}},\ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{OffDiagMatrixType}},}
+\DoxyCodeLine{00642\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{typename}\ =\ std::enable\_if\_t<}
+\DoxyCodeLine{00643\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ gko::detail::is\_matrix\_type\_builder<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DiagMatrixType}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}},}
+\DoxyCodeLine{00644\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}}>::value\ \&\&}
+\DoxyCodeLine{00645\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ gko::detail::is\_matrix\_type\_builder<}
+\DoxyCodeLine{00646\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{OffDiagMatrixType}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}}>::value>>}
+\DoxyCodeLine{00647\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Matrix>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a17e5c9515653884d2658940f7d29c433}{create}}(}
+\DoxyCodeLine{00648\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{mpi::communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},}
+\DoxyCodeLine{00649\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DiagMatrixType}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{diag\_matrix\_template}},}
+\DoxyCodeLine{00650\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{OffDiagMatrixType}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{off\_diag\_matrix\_template}})}
+\DoxyCodeLine{00651\ \ \ \ \ \{}
+\DoxyCodeLine{00652\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a007f92c05cfaff5f46a6d42101e726ca}{create}}(}
+\DoxyCodeLine{00653\ \ \ \ \ \ \ \ \ \ \ \ \ exec,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},}
+\DoxyCodeLine{00654\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{diag\_matrix\_template}}.template\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{create<ValueType,\ LocalIndexType>}}(}
+\DoxyCodeLine{00655\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec),}
+\DoxyCodeLine{00656\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{off\_diag\_matrix\_template}}.template\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{create<ValueType,\ LocalIndexType>}}(}
+\DoxyCodeLine{00657\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec));}
+\DoxyCodeLine{00658\ \ \ \ \ \}}
+\DoxyCodeLine{00659\ }
+\DoxyCodeLine{00674\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Matrix>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a384a5d8435c53bce1301da062785af26}{create}}(}
+\DoxyCodeLine{00675\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{mpi::communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},}
+\DoxyCodeLine{00676\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ LinOp>}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{matrix\_template}});}
+\DoxyCodeLine{00677\ }
+\DoxyCodeLine{00694\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Matrix>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a0dcef432449f98fe3ca5cc1a75d11e0e}{create}}(}
+\DoxyCodeLine{00695\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{mpi::communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},}
+\DoxyCodeLine{00696\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ LinOp>}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{diag\_matrix\_template}},}
+\DoxyCodeLine{00697\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ LinOp>}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{off\_diag\_matrix\_template}});}
+\DoxyCodeLine{00698\ }
+\DoxyCodeLine{00711\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Matrix>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_ab284594754ff99a0b54eca82a319816b}{create}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00712\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{mpi::communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},\ \mbox{\hyperlink{structgko_1_1dim}{dim<2>}}\ size,}
+\DoxyCodeLine{00713\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<LinOp>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{diag\_linop}});}
+\DoxyCodeLine{00714\ }
+\DoxyCodeLine{00733\ \ \ \ \ [[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{deprecated}}(}
+\DoxyCodeLine{00734\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}Please\ use\ the\ overload\ with\ an\ index\_map\ instead."{}})]]\ \textcolor{keyword}{static}\ std::}
+\DoxyCodeLine{00735\ \ \ \ \ \ \ \ \ unique\_ptr<Matrix>}
+\DoxyCodeLine{00736\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a76577c21dc8549b577a52243da457c2d}{create}}(std::shared\_ptr<const\ Executor>\ exec,\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{mpi::communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},}
+\DoxyCodeLine{00737\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1dim}{dim<2>}}\ size,\ std::shared\_ptr<LinOp>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{diag\_linop}},}
+\DoxyCodeLine{00738\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<LinOp>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{off\_diag\_linop}},}
+\DoxyCodeLine{00739\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<comm\_index\_type>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_sizes}},}
+\DoxyCodeLine{00740\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<comm\_index\_type>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_offsets}},}
+\DoxyCodeLine{00741\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1array}{array<local\_index\_type>}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{recv\_gather\_idxs}});}
+\DoxyCodeLine{00742\ }
+\DoxyCodeLine{00756\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Matrix>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a4617528ada678ed07b38185ddfa8c155}{create}}(}
+\DoxyCodeLine{00757\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{mpi::communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},}
+\DoxyCodeLine{00758\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1index__map}{index\_map<local\_index\_type,\ global\_index\_type>}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{imap}},}
+\DoxyCodeLine{00759\ \ \ \ \ \ \ \ \ std::shared\_ptr<LinOp>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{diag\_linop}},}
+\DoxyCodeLine{00760\ \ \ \ \ \ \ \ \ std::shared\_ptr<LinOp>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{off\_diag\_linop}});}
+\DoxyCodeLine{00761\ }
+\DoxyCodeLine{00771\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a822db9c75f12c0ed1ab9aac8ca7dc6a1}{col\_scale}}(\mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ global\_vector\_type>}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{scaling\_factors}});}
+\DoxyCodeLine{00772\ }
+\DoxyCodeLine{00782\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix_a1c21ddffbd441dccc5c394f7120c4bc1}{row\_scale}}(\mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ global\_vector\_type>}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{scaling\_factors}});}
+\DoxyCodeLine{00783\ }
+\DoxyCodeLine{00784\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00785\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00786\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{mpi::communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}});}
+\DoxyCodeLine{00787\ }
+\DoxyCodeLine{00788\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00789\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer}{RowGatherer<LocalIndexType>}}>}
+\DoxyCodeLine{00790\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{row\_gatherer\_template}},}
+\DoxyCodeLine{00791\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ LinOp>}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{diag\_matrix\_template}},}
+\DoxyCodeLine{00792\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ LinOp>}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{off\_diag\_matrix\_template}});}
+\DoxyCodeLine{00793\ }
+\DoxyCodeLine{00794\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00795\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{mpi::communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},\ \mbox{\hyperlink{structgko_1_1dim}{dim<2>}}\ size,}
+\DoxyCodeLine{00796\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<LinOp>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{diag\_linop}});}
+\DoxyCodeLine{00797\ }
+\DoxyCodeLine{00798\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00799\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{mpi::communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}},}
+\DoxyCodeLine{00800\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1index__map}{index\_map<local\_index\_type,\ global\_index\_type>}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{imap}},}
+\DoxyCodeLine{00801\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<LinOp>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{diag\_linop}},}
+\DoxyCodeLine{00802\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<LinOp>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{off\_diag\_linop}});}
+\DoxyCodeLine{00803\ }
+\DoxyCodeLine{00804\ \ \ \ \ \textcolor{keywordtype}{void}\ apply\_impl(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ b,}
+\DoxyCodeLine{00805\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ x)\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00806\ }
+\DoxyCodeLine{00807\ \ \ \ \ \textcolor{keywordtype}{void}\ apply\_impl(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ alpha,}
+\DoxyCodeLine{00808\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ b,}
+\DoxyCodeLine{00809\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ beta,}
+\DoxyCodeLine{00810\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ x)\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00811\ }
+\DoxyCodeLine{00812\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00813\ \ \ \ \ std::shared\_ptr<RowGatherer<LocalIndexType>>\ row\_gatherer\_;}
+\DoxyCodeLine{00814\ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1index__map}{index\_map<local\_index\_type,\ global\_index\_type>}}\ imap\_;}
+\DoxyCodeLine{00815\ \ \ \ \ std::shared\_ptr<const\ Partition<local\_index\_type,\ global\_index\_type>>}
+\DoxyCodeLine{00816\ \ \ \ \ \ \ \ \ row\_partition\_;}
+\DoxyCodeLine{00817\ \ \ \ \ gko::detail::ScalarCache\ one\_scalar\_;}
+\DoxyCodeLine{00818\ \ \ \ \ detail::GenericVectorCache\ recv\_buffer\_;}
+\DoxyCodeLine{00819\ \ \ \ \ detail::GenericVectorCache\ host\_recv\_buffer\_;}
+\DoxyCodeLine{00820\ \ \ \ \ std::shared\_ptr<LinOp>\ diag\_mtx\_;}
+\DoxyCodeLine{00821\ \ \ \ \ std::shared\_ptr<LinOp>\ off\_diag\_mtx\_;}
+\DoxyCodeLine{00822\ \};}
+\DoxyCodeLine{00823\ }
+\DoxyCodeLine{00824\ }
+\DoxyCodeLine{00825\ \}\ \ \textcolor{comment}{//\ namespace\ distributed}}
+\DoxyCodeLine{00826\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
+\DoxyCodeLine{00827\ }
+\DoxyCodeLine{00828\ }
+\DoxyCodeLine{00829\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00830\ }
+\DoxyCodeLine{00831\ }
+\DoxyCodeLine{00832\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_PUBLIC\_CORE\_DISTRIBUTED\_MATRIX\_HPP\_}}
+
+\end{DoxyCode}

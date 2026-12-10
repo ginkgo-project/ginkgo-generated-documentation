@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['citing_20ginkgo_3093',['Citing Ginkgo',['../citing_ginkgo.html',1,'']]],
-  ['contributing_20guidelines_3094',['Contributing guidelines',['../contributing_guidelines.html',1,'']]]
+  ['adaptiveprecision_20blockjacobi_20program_0',['The adaptiveprecision-blockjacobi program',['../adaptiveprecision_blockjacobi.html',1,'']]],
+  ['assembly_20program_1',['The kokkos-assembly program',['../kokkos_assembly.html',1,'']]]
 ];

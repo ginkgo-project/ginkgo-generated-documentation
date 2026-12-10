@@ -1,0 +1,559 @@
+\doxysection{lin\+\_\+op.\+hpp}
+\hypertarget{lin__op_8hpp_source}{}\label{lin__op_8hpp_source}\index{ginkgo/core/base/lin\_op.hpp@{ginkgo/core/base/lin\_op.hpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//\ SPDX-\/FileCopyrightText:\ 2017\ -\/\ 2026\ The\ Ginkgo\ authors}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ SPDX-\/License-\/Identifier:\ BSD-\/3-\/Clause}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ GKO\_PUBLIC\_CORE\_BASE\_LIN\_OP\_HPP\_}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ GKO\_PUBLIC\_CORE\_BASE\_LIN\_OP\_HPP\_}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <type\_traits>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/abstract\_factory.hpp>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/device\_matrix\_data.hpp>}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/dim.hpp>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/exception\_helpers.hpp>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/math.hpp>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/matrix\_assembly\_data.hpp>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/matrix\_data.hpp>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/multivector.hpp>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/polymorphic\_object.hpp>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/types.hpp>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/utils.hpp>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <ginkgo/core/log/logger.hpp>}}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko}{gko}}\ \{}
+\DoxyCodeLine{00028\ \textcolor{keyword}{namespace\ }matrix\ \{}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{00032\ \textcolor{keyword}{class\ }Diagonal;}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{00035\ \textcolor{keyword}{class\ }Dense;}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \}\ \ \textcolor{comment}{//\ namespace\ matrix}}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \textcolor{keyword}{namespace\ }detail\ \{}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00045\ \textcolor{keyword}{struct\ }is\_dense\_ptr\ :\ std::false\_type\ \{\};}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00047\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00048\ \textcolor{keyword}{struct\ }is\_dense\_ptr<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{T}}\&>\ :\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{is\_dense\_ptr<std::decay\_t<T>}}>\ \{\};}
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00050\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00051\ \textcolor{keyword}{struct\ }is\_dense\_ptr<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{T}}\&>\ :\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{is\_dense\_ptr<std::decay\_t<T>}}>\ \{\};}
+\DoxyCodeLine{00052\ }
+\DoxyCodeLine{00053\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{00054\ \textcolor{keyword}{struct\ }is\_dense\_ptr<matrix::Dense<ValueType>*>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{00057\ \textcolor{keyword}{struct\ }is\_dense\_ptr<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ matrix::Dense<ValueType>*>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{00060\ \textcolor{keyword}{struct\ }is\_dense\_ptr<\mbox{\hyperlink{namespacestd}{std}}::shared\_ptr<matrix::Dense<ValueType>>>}
+\DoxyCodeLine{00061\ \ \ \ \ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00063\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{00064\ \textcolor{keyword}{struct\ }is\_dense\_ptr<\mbox{\hyperlink{namespacestd}{std}}::shared\_ptr<const\ matrix::Dense<ValueType>>>}
+\DoxyCodeLine{00065\ \ \ \ \ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{00068\ \textcolor{keyword}{struct\ }is\_dense\_ptr<\mbox{\hyperlink{namespacestd}{std}}::unique\_ptr<matrix::Dense<ValueType>>>}
+\DoxyCodeLine{00069\ \ \ \ \ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00071\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{00072\ \textcolor{keyword}{struct\ }is\_dense\_ptr<\mbox{\hyperlink{namespacestd}{std}}::unique\_ptr<const\ matrix::Dense<ValueType>>>}
+\DoxyCodeLine{00073\ \ \ \ \ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ }
+\DoxyCodeLine{00076\ \}\ \ \textcolor{comment}{//\ namespace\ detail}}
+\DoxyCodeLine{00077\ }
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00080\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{bool}\ is\_dense\_ptr\ =\ detail::is\_dense\_ptr<T>::value;}
+\DoxyCodeLine{00081\ }
+\DoxyCodeLine{00082\ }
+\DoxyCodeLine{00163\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1LinOp}{LinOp}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1PolymorphicObject}{PolymorphicObject}}\ \{}
+\DoxyCodeLine{00164\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00176\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1LinOp_a4d1506d719a96b51568a2158ab45acc9}{apply}}(\mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ b,}
+\DoxyCodeLine{00177\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<AbstractMultiVector>}}\ x)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00178\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00179\ \ \ \ \ \ \ \ \ this-\/>\textcolor{keyword}{template}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{log<log::Logger::linop\_apply\_started>}}(\textcolor{keyword}{this},\ b.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}(),}
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ x.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}());}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ this-\/>validate\_application\_parameters(b.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}(),\ x.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}());}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ exec\ =\ this-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_a89f50e50860bb1ab04b1615b2447ad38}{get\_executor}}();}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ this-\/>apply\_impl(\mbox{\hyperlink{namespacegko_adf2f8602dc9453752a787b40bbf13fcf}{make\_temporary\_clone}}(exec,\ b).get(),}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_adf2f8602dc9453752a787b40bbf13fcf}{make\_temporary\_clone}}(exec,\ x).get());}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ this-\/>\textcolor{keyword}{template}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{log<log::Logger::linop\_apply\_completed>}}(\textcolor{keyword}{this},\ b.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}(),}
+\DoxyCodeLine{00186\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ x.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}());}
+\DoxyCodeLine{00187\ \ \ \ \ \}}
+\DoxyCodeLine{00188\ }
+\DoxyCodeLine{00206\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1LinOp_a02a0ac95ed72c84d23828ed7ef6bd9de}{apply}}(\mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ alpha,}
+\DoxyCodeLine{00207\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ b,}
+\DoxyCodeLine{00208\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ beta,}
+\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<AbstractMultiVector>}}\ x)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00210\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00211\ \ \ \ \ \ \ \ \ this-\/>\textcolor{keyword}{template}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{log<log::Logger::linop\_advanced\_apply\_started>}}(}
+\DoxyCodeLine{00212\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{this},\ alpha.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}(),\ b.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}(),\ beta.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}(),\ x.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}());}
+\DoxyCodeLine{00213\ \ \ \ \ \ \ \ \ this-\/>validate\_application\_parameters(alpha.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}(),\ b.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}(),\ beta.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}(),}
+\DoxyCodeLine{00214\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ x.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}());}
+\DoxyCodeLine{00215\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ exec\ =\ this-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_a89f50e50860bb1ab04b1615b2447ad38}{get\_executor}}();}
+\DoxyCodeLine{00216\ \ \ \ \ \ \ \ \ this-\/>apply\_impl(\mbox{\hyperlink{namespacegko_adf2f8602dc9453752a787b40bbf13fcf}{make\_temporary\_clone}}(exec,\ alpha).get(),}
+\DoxyCodeLine{00217\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_adf2f8602dc9453752a787b40bbf13fcf}{make\_temporary\_clone}}(exec,\ b).get(),}
+\DoxyCodeLine{00218\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_adf2f8602dc9453752a787b40bbf13fcf}{make\_temporary\_clone}}(exec,\ beta).get(),}
+\DoxyCodeLine{00219\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_adf2f8602dc9453752a787b40bbf13fcf}{make\_temporary\_clone}}(exec,\ x).get());}
+\DoxyCodeLine{00220\ \ \ \ \ \ \ \ \ this-\/>\textcolor{keyword}{template}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{log<log::Logger::linop\_advanced\_apply\_completed>}}(}
+\DoxyCodeLine{00221\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{this},\ alpha.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}(),\ b.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}(),\ beta.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}(),\ x.\mbox{\hyperlink{classgko_1_1ptr__param_ad1245c2636fdba26d3a3fab9fec5e068}{get}}());}
+\DoxyCodeLine{00222\ \ \ \ \ \}}
+\DoxyCodeLine{00223\ }
+\DoxyCodeLine{00224\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DenseIn}},\ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DenseOut}},}
+\DoxyCodeLine{00225\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{typename}\ =\ std::enable\_if\_t<is\_dense\_ptr<DenseIn>\ \&\&}
+\DoxyCodeLine{00226\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{is\_dense\_ptr<DenseOut>}}>>}
+\DoxyCodeLine{00227\ \ \ \ \ [[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{deprecated}}(}
+\DoxyCodeLine{00228\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}Use\ apply(ptr\_param<const\ AbstractMultiVector>\ b,\ "{}}}
+\DoxyCodeLine{00229\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}ptr\_param<AbstractMultiVector>\ x)\ by\ storing\ vectors\ as\ "{}}}
+\DoxyCodeLine{00230\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}matrix::MultiVector"{}})]]\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{00231\ \ \ \ \ \mbox{\hyperlink{classgko_1_1LinOp_a4d1506d719a96b51568a2158ab45acc9}{apply}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DenseIn}}\&\ b,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DenseOut}}\&\&\ x)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00232\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00233\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1LinOp_a4d1506d719a96b51568a2158ab45acc9}{apply}}(b-\/>as\_const\_multivector\_view(),\ x-\/>as\_multivector\_view());}
+\DoxyCodeLine{00234\ \ \ \ \ \}}
+\DoxyCodeLine{00235\ }
+\DoxyCodeLine{00236\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DenseAlpha}},\ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DenseIn}},\ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DenseBeta}},}
+\DoxyCodeLine{00237\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DenseOut}},}
+\DoxyCodeLine{00238\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{typename}\ =\ std::enable\_if\_t<}
+\DoxyCodeLine{00239\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{is\_dense\_ptr<DenseAlpha>}}\ \&\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{is\_dense\_ptr<DenseIn>}}\ \&\&}
+\DoxyCodeLine{00240\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{is\_dense\_ptr<DenseBeta>}}\ \&\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{is\_dense\_ptr<DenseOut>}}>>}
+\DoxyCodeLine{00241\ \ \ \ \ [[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{deprecated}}(}
+\DoxyCodeLine{00242\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}Use\ apply(ptr\_param<const\ AbstractMultiVector>\ alpha,\ ptr\_param<const\ "{}}}
+\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}AbstractMultiVector>\ b,\ ptr\_param<const\ AbstractMultiVector>\ beta,\ "{}}}
+\DoxyCodeLine{00244\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}ptr\_param<AbstractMultiVector>\ x)\ by\ storing\ vectors\ as\ "{}}}
+\DoxyCodeLine{00245\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}matrix::MultiVector"{}})]]\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{00246\ \ \ \ \ \mbox{\hyperlink{classgko_1_1LinOp_a4d1506d719a96b51568a2158ab45acc9}{apply}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DenseAlpha}}\&\ alpha,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DenseIn}}\&\ b,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DenseBeta}}\&\ beta,}
+\DoxyCodeLine{00247\ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DenseOut}}\&\&\ x)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00248\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00249\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1LinOp_a4d1506d719a96b51568a2158ab45acc9}{apply}}(alpha-\/>as\_const\_multivector\_view(),}
+\DoxyCodeLine{00250\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ b-\/>as\_const\_multivector\_view(),\ beta-\/>as\_const\_multivector\_view(),}
+\DoxyCodeLine{00251\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ x-\/>as\_multivector\_view());}
+\DoxyCodeLine{00252\ \ \ \ \ \}}
+\DoxyCodeLine{00253\ }
+\DoxyCodeLine{00259\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structgko_1_1dim}{dim<2>}}\&\ \mbox{\hyperlink{classgko_1_1LinOp_a9f910c8bdd256ffb4a4afd4e15ded3e9}{get\_size}}()\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}\ \{\ \textcolor{keywordflow}{return}\ size\_;\ \}}
+\DoxyCodeLine{00260\ }
+\DoxyCodeLine{00268\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgko_1_1LinOp_a80967e89745c73e5df8640fe1c7e4aaa}{apply\_uses\_initial\_guess}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};\ \}}
+\DoxyCodeLine{00269\ }
+\DoxyCodeLine{00270\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00277\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1LinOp}{LinOp}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00278\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structgko_1_1dim}{dim<2>}}\&\ size\ =\ \mbox{\hyperlink{structgko_1_1dim}{dim<2>}}\{\})}
+\DoxyCodeLine{00279\ \ \ \ \ \ \ \ \ :\ PolymorphicObject(exec),\ size\_\{size\}}
+\DoxyCodeLine{00280\ \ \ \ \ \{\}}
+\DoxyCodeLine{00281\ }
+\DoxyCodeLine{00287\ \ \ \ \ \textcolor{keywordtype}{void}\ set\_size(\textcolor{keyword}{const}\ dim<2>\&\ value)\ \textcolor{keyword}{noexcept}\ \{\ size\_\ =\ value;\ \}}
+\DoxyCodeLine{00288\ }
+\DoxyCodeLine{00298\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ apply\_impl(\textcolor{keyword}{const}\ AbstractMultiVector*\ b,}
+\DoxyCodeLine{00299\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ AbstractMultiVector*\ x)\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00300\ }
+\DoxyCodeLine{00314\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ apply\_impl(\textcolor{keyword}{const}\ AbstractMultiVector*\ alpha,}
+\DoxyCodeLine{00315\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ AbstractMultiVector*\ b,}
+\DoxyCodeLine{00316\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ AbstractMultiVector*\ beta,}
+\DoxyCodeLine{00317\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ AbstractMultiVector*\ x)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00318\ }
+\DoxyCodeLine{00326\ \ \ \ \ \textcolor{keywordtype}{void}\ validate\_application\_parameters(\textcolor{keyword}{const}\ AbstractMultiVector*\ b,}
+\DoxyCodeLine{00327\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ AbstractMultiVector*\ x)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00328\ }
+\DoxyCodeLine{00332\ \ \ \ \ \textcolor{keywordtype}{void}\ validate\_application\_parameters(\textcolor{keyword}{const}\ LinOp*\ b,\ \textcolor{keyword}{const}\ LinOp*\ x)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00333\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00334\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_CONFORMANT(\textcolor{keyword}{this},\ b);}
+\DoxyCodeLine{00335\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_EQUAL\_ROWS(\textcolor{keyword}{this},\ x);}
+\DoxyCodeLine{00336\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_EQUAL\_COLS(b,\ x);}
+\DoxyCodeLine{00337\ \ \ \ \ \}}
+\DoxyCodeLine{00338\ }
+\DoxyCodeLine{00348\ \ \ \ \ \textcolor{keywordtype}{void}\ validate\_application\_parameters(\textcolor{keyword}{const}\ AbstractMultiVector*\ alpha,}
+\DoxyCodeLine{00349\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ AbstractMultiVector*\ b,}
+\DoxyCodeLine{00350\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ AbstractMultiVector*\ beta,}
+\DoxyCodeLine{00351\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ AbstractMultiVector*\ x)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00352\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00353\ \ \ \ \ \ \ \ \ this-\/>validate\_application\_parameters(b,\ x);}
+\DoxyCodeLine{00354\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_EQUAL\_DIMENSIONS(alpha,\ dim<2>(1,\ 1));}
+\DoxyCodeLine{00355\ \ \ \ \ \ \ \ \ GKO\_ASSERT\_EQUAL\_DIMENSIONS(beta,\ dim<2>(1,\ 1));}
+\DoxyCodeLine{00356\ \ \ \ \ \}}
+\DoxyCodeLine{00357\ }
+\DoxyCodeLine{00358\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00359\ \ \ \ \ dim<2>\ size\_\{\};}
+\DoxyCodeLine{00360\ \};}
+\DoxyCodeLine{00361\ }
+\DoxyCodeLine{00362\ }
+\DoxyCodeLine{00417\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1LinOpFactory}{LinOpFactory}}}
+\DoxyCodeLine{00418\ \ \ \ \ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1AbstractFactory}{AbstractFactory}}<LinOp,\ std::shared\_ptr<const\ LinOp>>\ \{}
+\DoxyCodeLine{00419\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00420\ \ \ \ \ \textcolor{keyword}{using\ }AbstractFactory::AbstractFactory;}
+\DoxyCodeLine{00421\ }
+\DoxyCodeLine{00422\ \ \ \ \ std::unique\_ptr<LinOp>\ generate(std::shared\_ptr<const\ LinOp>\ input)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00423\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00424\ \ \ \ \ \ \ \ \ this-\/>\textcolor{keyword}{template}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{log<log::Logger::linop\_factory\_generate\_started>}}(}
+\DoxyCodeLine{00425\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{this},\ input.get());}
+\DoxyCodeLine{00426\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ exec\ =\ this-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_a89f50e50860bb1ab04b1615b2447ad38}{get\_executor}}();}
+\DoxyCodeLine{00427\ \ \ \ \ \ \ \ \ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{generated}};}
+\DoxyCodeLine{00428\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (input-\/>get\_executor()\ ==\ exec)\ \{}
+\DoxyCodeLine{00429\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{generated}}\ =\ this-\/>\mbox{\hyperlink{classgko_1_1AbstractFactory_a7287977ddcd747b4351b72be49a6c230}{AbstractFactory::generate}}(input);}
+\DoxyCodeLine{00430\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00431\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{generated}}\ =}
+\DoxyCodeLine{00432\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgko_1_1AbstractFactory_a7287977ddcd747b4351b72be49a6c230}{AbstractFactory::generate}}(\mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(exec,\ input));}
+\DoxyCodeLine{00433\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00434\ \ \ \ \ \ \ \ \ this-\/>\textcolor{keyword}{template}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{log<log::Logger::linop\_factory\_generate\_completed>}}(}
+\DoxyCodeLine{00435\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{this},\ input.get(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{generated}}.get());}
+\DoxyCodeLine{00436\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{generated}};}
+\DoxyCodeLine{00437\ \ \ \ \ \}}
+\DoxyCodeLine{00438\ }
+\DoxyCodeLine{00445\ \ \ \ \ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1LinOpFactory_1_1ReuseData}{ReuseData}}\ \{}
+\DoxyCodeLine{00446\ \ \ \ \ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00447\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1LinOpFactory_1_1ReuseData}{ReuseData}}();}
+\DoxyCodeLine{00448\ }
+\DoxyCodeLine{00449\ \ \ \ \ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgko_1_1LinOpFactory_1_1ReuseData}{\string~ReuseData}}();}
+\DoxyCodeLine{00450\ }
+\DoxyCodeLine{00451\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1LinOpFactory_1_1ReuseData}{ReuseData}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1LinOpFactory_1_1ReuseData}{ReuseData}}\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00452\ }
+\DoxyCodeLine{00453\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1LinOpFactory_1_1ReuseData}{ReuseData}}(\mbox{\hyperlink{classgko_1_1LinOpFactory_1_1ReuseData}{ReuseData}}\&\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00454\ }
+\DoxyCodeLine{00455\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1LinOpFactory_1_1ReuseData}{ReuseData}}\&\ operator=(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1LinOpFactory_1_1ReuseData}{ReuseData}}\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00456\ }
+\DoxyCodeLine{00457\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1LinOpFactory_1_1ReuseData}{ReuseData}}\&\ operator=(\mbox{\hyperlink{classgko_1_1LinOpFactory_1_1ReuseData}{ReuseData}}\&\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00458\ \ \ \ \ \};}
+\DoxyCodeLine{00459\ }
+\DoxyCodeLine{00464\ \ \ \ \ \textcolor{keyword}{virtual}\ std::unique\_ptr<ReuseData>\ \mbox{\hyperlink{classgko_1_1LinOpFactory_a056ef397ef2a4cd9ba37eeb938e16ff1}{create\_empty\_reuse\_data}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00465\ }
+\DoxyCodeLine{00506\ \ \ \ \ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{classgko_1_1LinOpFactory_a48195d5cb8a74f1b7a4711d6cf8b2713}{generate\_reuse}}(std::shared\_ptr<const\ LinOp>\ input,}
+\DoxyCodeLine{00507\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1LinOpFactory_1_1ReuseData}{ReuseData}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{reuse\_data}})\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00508\ }
+\DoxyCodeLine{00521\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1LinOpFactory_a490317543c308ad1b6194091c5ef2994}{check\_reuse\_consistent}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1LinOp}{LinOp}}*\ input,}
+\DoxyCodeLine{00522\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1LinOpFactory_1_1ReuseData}{ReuseData}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{reuse\_data}})\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00523\ }
+\DoxyCodeLine{00524\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00536\ \ \ \ \ \textcolor{keyword}{virtual}\ std::unique\_ptr<LinOp>\ generate\_reuse\_impl(}
+\DoxyCodeLine{00537\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ LinOp>\ input,\ \mbox{\hyperlink{classgko_1_1LinOpFactory_1_1ReuseData}{ReuseData}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{reuse\_data}})\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00538\ \};}
+\DoxyCodeLine{00539\ }
+\DoxyCodeLine{00540\ }
+\DoxyCodeLine{00566\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1Transposable}{Transposable}}\ \{}
+\DoxyCodeLine{00567\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00568\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgko_1_1Transposable}{\string~Transposable}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00569\ }
+\DoxyCodeLine{00575\ \ \ \ \ \textcolor{keyword}{virtual}\ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{classgko_1_1Transposable_adf04fdf2ed79b117edbef42520bfe8fa}{transpose}}()\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00576\ }
+\DoxyCodeLine{00583\ \ \ \ \ \textcolor{keyword}{virtual}\ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{classgko_1_1Transposable_a7c230aacdb222f09ba49baf0bd9e82eb}{conj\_transpose}}()\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00584\ \};}
+\DoxyCodeLine{00585\ }
+\DoxyCodeLine{00586\ }
+\DoxyCodeLine{00616\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ IndexType>}
+\DoxyCodeLine{00617\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1Permutable}{Permutable}}\ \{}
+\DoxyCodeLine{00618\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00619\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgko_1_1Permutable}{\string~Permutable}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00620\ }
+\DoxyCodeLine{00635\ \ \ \ \ \textcolor{keyword}{virtual}\ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{classgko_1_1Permutable_ae4fb8d127c4942e648eef400117039de}{permute}}(}
+\DoxyCodeLine{00636\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1array}{array<IndexType>}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{permutation\_indices}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00637\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00638\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{as<Permutable>}}(this-\/>row\_permute(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{permutation\_indices}}))}
+\DoxyCodeLine{00639\ \ \ \ \ \ \ \ \ \ \ \ \ -\/>column\_permute(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{permutation\_indices}});}
+\DoxyCodeLine{00640\ \ \ \ \ \}}
+\DoxyCodeLine{00641\ }
+\DoxyCodeLine{00656\ \ \ \ \ \textcolor{keyword}{virtual}\ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{classgko_1_1Permutable_aab402585e8e7850744d1b3b0baec60a3}{inverse\_permute}}(}
+\DoxyCodeLine{00657\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1array}{array<IndexType>}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{permutation\_indices}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00658\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00659\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{as<Permutable>}}(this-\/>inverse\_row\_permute(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{permutation\_indices}}))}
+\DoxyCodeLine{00660\ \ \ \ \ \ \ \ \ \ \ \ \ -\/>inverse\_column\_permute(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{permutation\_indices}});}
+\DoxyCodeLine{00661\ \ \ \ \ \}}
+\DoxyCodeLine{00662\ }
+\DoxyCodeLine{00676\ \ \ \ \ \textcolor{keyword}{virtual}\ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{classgko_1_1Permutable_a842f85a61b0b8f20083eb597978e0ffb}{row\_permute}}(}
+\DoxyCodeLine{00677\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1array}{array<IndexType>}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{permutation\_indices}})\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00678\ }
+\DoxyCodeLine{00693\ \ \ \ \ \textcolor{keyword}{virtual}\ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{classgko_1_1Permutable_acf1570421c3c5c9e057ee325a80efd65}{column\_permute}}(}
+\DoxyCodeLine{00694\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1array}{array<IndexType>}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{permutation\_indices}})\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00695\ }
+\DoxyCodeLine{00709\ \ \ \ \ \textcolor{keyword}{virtual}\ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{classgko_1_1Permutable_a9d901d0384ef13d240430a2baaba22d0}{inverse\_row\_permute}}(}
+\DoxyCodeLine{00710\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1array}{array<IndexType>}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{permutation\_indices}})\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00711\ }
+\DoxyCodeLine{00726\ \ \ \ \ \textcolor{keyword}{virtual}\ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{classgko_1_1Permutable_a7eb82db489bbf87091373c58d3325844}{inverse\_column\_permute}}(}
+\DoxyCodeLine{00727\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1array}{array<IndexType>}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{permutation\_indices}})\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00728\ \};}
+\DoxyCodeLine{00729\ }
+\DoxyCodeLine{00730\ }
+\DoxyCodeLine{00737\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType,\ \textcolor{keyword}{typename}\ IndexType>}
+\DoxyCodeLine{00738\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1ReadableFromMatrixData}{ReadableFromMatrixData}}\ \{}
+\DoxyCodeLine{00739\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00740\ \ \ \ \ \textcolor{keyword}{using\ }value\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}};}
+\DoxyCodeLine{00741\ \ \ \ \ \textcolor{keyword}{using\ }index\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{IndexType}};}
+\DoxyCodeLine{00742\ }
+\DoxyCodeLine{00743\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgko_1_1ReadableFromMatrixData}{\string~ReadableFromMatrixData}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00744\ }
+\DoxyCodeLine{00750\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1ReadableFromMatrixData_add5c12e23b3ac3c8fbd607fa5a9656bb}{read}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structgko_1_1matrix__data}{matrix\_data<ValueType,\ IndexType>}}\&\ data)\ =\ 0;}
+\DoxyCodeLine{00751\ }
+\DoxyCodeLine{00757\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1ReadableFromMatrixData_a7fc1141f76b70b6ca112c7b99387b8b7}{read}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1matrix__assembly__data}{matrix\_assembly\_data<ValueType,\ IndexType>}}\&\ data)}
+\DoxyCodeLine{00758\ \ \ \ \ \{}
+\DoxyCodeLine{00759\ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{namespacegko_abc58509ecdcb48399e12f9a081ed7545}{read}}(data.\mbox{\hyperlink{classgko_1_1matrix__assembly__data_a9a86018a5bd6475d8bd3c4ea229aee1d}{get\_ordered\_data}}());}
+\DoxyCodeLine{00760\ \ \ \ \ \}}
+\DoxyCodeLine{00761\ }
+\DoxyCodeLine{00767\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1ReadableFromMatrixData_a02785ab361765a981b9e1677704fffdb}{read}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1device__matrix__data}{device\_matrix\_data<ValueType,\ IndexType>}}\&\ data)}
+\DoxyCodeLine{00768\ \ \ \ \ \{}
+\DoxyCodeLine{00769\ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{namespacegko_abc58509ecdcb48399e12f9a081ed7545}{read}}(data.\mbox{\hyperlink{classgko_1_1device__matrix__data_ad76d20b33f8744baa54594a62d5a458c}{copy\_to\_host}}());}
+\DoxyCodeLine{00770\ \ \ \ \ \}}
+\DoxyCodeLine{00771\ }
+\DoxyCodeLine{00778\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1ReadableFromMatrixData_a0fcdcdbef5e8d673bf19f5d5ab7afb45}{read}}(\mbox{\hyperlink{classgko_1_1device__matrix__data}{device\_matrix\_data<ValueType,\ IndexType>}}\&\&\ data)}
+\DoxyCodeLine{00779\ \ \ \ \ \{}
+\DoxyCodeLine{00780\ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{namespacegko_abc58509ecdcb48399e12f9a081ed7545}{read}}(data.copy\_to\_host());}
+\DoxyCodeLine{00781\ \ \ \ \ \ \ \ \ data.empty\_out();}
+\DoxyCodeLine{00782\ \ \ \ \ \}}
+\DoxyCodeLine{00783\ \};}
+\DoxyCodeLine{00784\ }
+\DoxyCodeLine{00785\ }
+\DoxyCodeLine{00792\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType,\ \textcolor{keyword}{typename}\ IndexType>}
+\DoxyCodeLine{00793\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1WritableToMatrixData}{WritableToMatrixData}}\ \{}
+\DoxyCodeLine{00794\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00795\ \ \ \ \ \textcolor{keyword}{using\ }value\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}};}
+\DoxyCodeLine{00796\ \ \ \ \ \textcolor{keyword}{using\ }index\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{IndexType}};}
+\DoxyCodeLine{00797\ }
+\DoxyCodeLine{00798\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgko_1_1WritableToMatrixData}{\string~WritableToMatrixData}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00799\ }
+\DoxyCodeLine{00805\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1WritableToMatrixData_a96036c3a4bf4c67fa93002808b8b14e2}{write}}(\mbox{\hyperlink{structgko_1_1matrix__data}{matrix\_data<ValueType,\ IndexType>}}\&\ data)\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00806\ }
+\DoxyCodeLine{00816\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1WritableToMatrixData_a40aabf1f4f5550fcbab7b0a98522e8bf}{write}}(\mbox{\hyperlink{classgko_1_1device__matrix__data}{device\_matrix\_data<ValueType,\ IndexType>}}\&\ data)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00817\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00818\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1matrix__data}{matrix\_data<ValueType,\ IndexType>}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{host\_data}};}
+\DoxyCodeLine{00819\ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{namespacegko_af82d8f7795fefcf5f38a38895e316c02}{write}}(host\_data);}
+\DoxyCodeLine{00820\ \ \ \ \ \ \ \ \ data\ =\ \mbox{\hyperlink{classgko_1_1device__matrix__data_a1642ea80e5bef6b868a2f90e47e5ad98}{device\_matrix\_data<ValueType,\ IndexType>::create\_from\_host}}(}
+\DoxyCodeLine{00821\ \ \ \ \ \ \ \ \ \ \ \ \ data.\mbox{\hyperlink{classgko_1_1device__matrix__data_ab136667bf2edfe108562ac621b5dbb2c}{get\_executor}}(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{host\_data}});}
+\DoxyCodeLine{00822\ \ \ \ \ \}}
+\DoxyCodeLine{00823\ \};}
+\DoxyCodeLine{00824\ }
+\DoxyCodeLine{00825\ }
+\DoxyCodeLine{00832\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1Preconditionable}{Preconditionable}}\ \{}
+\DoxyCodeLine{00833\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00834\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgko_1_1Preconditionable}{\string~Preconditionable}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00835\ }
+\DoxyCodeLine{00841\ \ \ \ \ \textcolor{keyword}{virtual}\ std::shared\_ptr<const\ LinOp>\ \mbox{\hyperlink{classgko_1_1Preconditionable_abde941e32b5fc5007a4afe0f6d3fdfbc}{get\_preconditioner}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00842\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00843\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ preconditioner\_;}
+\DoxyCodeLine{00844\ \ \ \ \ \}}
+\DoxyCodeLine{00845\ }
+\DoxyCodeLine{00852\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1Preconditionable_a95db3e56eb17efbcde951c5ed144582d}{set\_preconditioner}}(std::shared\_ptr<const\ LinOp>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{new\_precond}})}
+\DoxyCodeLine{00853\ \ \ \ \ \{}
+\DoxyCodeLine{00854\ \ \ \ \ \ \ \ \ preconditioner\_\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{new\_precond}};}
+\DoxyCodeLine{00855\ \ \ \ \ \}}
+\DoxyCodeLine{00856\ }
+\DoxyCodeLine{00857\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00858\ \ \ \ \ std::shared\_ptr<const\ LinOp>\ preconditioner\_\{\};}
+\DoxyCodeLine{00859\ \};}
+\DoxyCodeLine{00860\ }
+\DoxyCodeLine{00861\ }
+\DoxyCodeLine{00871\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1DiagonalLinOpExtractable}{DiagonalLinOpExtractable}}\ \{}
+\DoxyCodeLine{00872\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00873\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgko_1_1DiagonalLinOpExtractable}{\string~DiagonalLinOpExtractable}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00874\ }
+\DoxyCodeLine{00880\ \ \ \ \ \textcolor{keyword}{virtual}\ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{classgko_1_1DiagonalLinOpExtractable_a02ab47f56934bb00c994fe03c9204369}{extract\_diagonal\_linop}}()\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00881\ \};}
+\DoxyCodeLine{00882\ }
+\DoxyCodeLine{00883\ }
+\DoxyCodeLine{00891\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{00892\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1DiagonalExtractable}{DiagonalExtractable}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1DiagonalLinOpExtractable}{DiagonalLinOpExtractable}}\ \{}
+\DoxyCodeLine{00893\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00894\ \ \ \ \ \textcolor{keyword}{using\ }value\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}};}
+\DoxyCodeLine{00895\ }
+\DoxyCodeLine{00896\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgko_1_1DiagonalExtractable}{\string~DiagonalExtractable}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00897\ }
+\DoxyCodeLine{00898\ \ \ \ \ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{classgko_1_1DiagonalExtractable_a7d41c0cb7b317402ea61bc145b82a9db}{extract\_diagonal\_linop}}()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00899\ }
+\DoxyCodeLine{00905\ \ \ \ \ \textcolor{keyword}{virtual}\ std::unique\_ptr<matrix::Diagonal<ValueType>>\ \mbox{\hyperlink{classgko_1_1DiagonalExtractable_aad6b7e3977359d5a3beab6b27bbb64c4}{extract\_diagonal}}()}
+\DoxyCodeLine{00906\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00907\ \};}
+\DoxyCodeLine{00908\ }
+\DoxyCodeLine{00909\ }
+\DoxyCodeLine{00915\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1AbsoluteComputable}{AbsoluteComputable}}\ \{}
+\DoxyCodeLine{00916\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00917\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgko_1_1AbsoluteComputable}{\string~AbsoluteComputable}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00918\ }
+\DoxyCodeLine{00924\ \ \ \ \ \textcolor{keyword}{virtual}\ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{classgko_1_1AbsoluteComputable_aebbca019bd19a9c66a894d9315266653}{compute\_absolute\_linop}}()\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00925\ }
+\DoxyCodeLine{00929\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1AbsoluteComputable_a09c6acf477a3457b2b2dc0618b406da2}{compute\_absolute\_inplace}}()\ =\ 0;}
+\DoxyCodeLine{00930\ \};}
+\DoxyCodeLine{00931\ }
+\DoxyCodeLine{00932\ }
+\DoxyCodeLine{00944\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ AbsoluteLinOp>}
+\DoxyCodeLine{00945\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1EnableAbsoluteComputation}{EnableAbsoluteComputation}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1AbsoluteComputable}{AbsoluteComputable}}\ \{}
+\DoxyCodeLine{00946\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00947\ \ \ \ \ \textcolor{keyword}{using\ }absolute\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{AbsoluteLinOp}};}
+\DoxyCodeLine{00948\ }
+\DoxyCodeLine{00949\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgko_1_1EnableAbsoluteComputation}{\string~EnableAbsoluteComputation}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00950\ }
+\DoxyCodeLine{00951\ \ \ \ \ std::unique\_ptr<LinOp>\ \mbox{\hyperlink{classgko_1_1EnableAbsoluteComputation_a4cf4eedb2090f486bdef0a8717142b7c}{compute\_absolute\_linop}}()\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{00952\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00953\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgko_1_1EnableAbsoluteComputation_a4c042054915430f60124de37545eab65}{compute\_absolute}}();}
+\DoxyCodeLine{00954\ \ \ \ \ \}}
+\DoxyCodeLine{00955\ }
+\DoxyCodeLine{00961\ \ \ \ \ \textcolor{keyword}{virtual}\ std::unique\_ptr<absolute\_type>\ \mbox{\hyperlink{classgko_1_1EnableAbsoluteComputation_a4c042054915430f60124de37545eab65}{compute\_absolute}}()\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00962\ \};}
+\DoxyCodeLine{00963\ }
+\DoxyCodeLine{00964\ }
+\DoxyCodeLine{00969\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1ScaledIdentityAddable}{ScaledIdentityAddable}}\ \{}
+\DoxyCodeLine{00970\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00971\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgko_1_1ScaledIdentityAddable}{\string~ScaledIdentityAddable}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00972\ }
+\DoxyCodeLine{00980\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1ScaledIdentityAddable_a0daa20e67ae78a14250b7f290b709b1c}{add\_scaled\_identity}}(\mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{a}},}
+\DoxyCodeLine{00981\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ b);}
+\DoxyCodeLine{00982\ }
+\DoxyCodeLine{00983\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00984\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ add\_scaled\_identity\_impl(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{a}},}
+\DoxyCodeLine{00985\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ b)\ =\ 0;}
+\DoxyCodeLine{00986\ \};}
+\DoxyCodeLine{00987\ }
+\DoxyCodeLine{00988\ }
+\DoxyCodeLine{01006\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ConcreteFactory}},\ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ConcreteLinOp}},}
+\DoxyCodeLine{01007\ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ParametersType}},\ \textcolor{keyword}{typename}\ PolymorphicBase\ =\ \mbox{\hyperlink{classgko_1_1LinOpFactory}{LinOpFactory}}>}
+\DoxyCodeLine{01008\ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1EnableDefaultFactory}{EnableDefaultLinOpFactory}}\ =}
+\DoxyCodeLine{01009\ \ \ \ \ \mbox{\hyperlink{classgko_1_1EnableDefaultFactory}{EnableDefaultFactory}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ConcreteFactory}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ConcreteLinOp}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ParametersType}},}
+\DoxyCodeLine{01010\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ PolymorphicBase>;}
+\DoxyCodeLine{01011\ }
+\DoxyCodeLine{01012\ }
+\DoxyCodeLine{01033\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ConcreteFactory}},\ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ConcreteLinOp}},}
+\DoxyCodeLine{01034\ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ParametersType}},\ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ReuseDataType}},}
+\DoxyCodeLine{01035\ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{typename}\ PolymorphicBase\ =\ \mbox{\hyperlink{classgko_1_1LinOpFactory}{LinOpFactory}}>}
+\DoxyCodeLine{01036\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1EnableDefaultReusableLinOpFactory}{EnableDefaultReusableLinOpFactory}}}
+\DoxyCodeLine{01037\ \ \ \ \ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1EnableDefaultFactory}{EnableDefaultLinOpFactory}}<ConcreteFactory,\ ConcreteLinOp,}
+\DoxyCodeLine{01038\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ParametersType,\ PolymorphicBase>\ \{}
+\DoxyCodeLine{01039\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1EnableDefaultFactory}{base\_type}}\ =}
+\DoxyCodeLine{01040\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1EnableDefaultFactory}{EnableDefaultLinOpFactory}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ConcreteFactory}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ConcreteLinOp}},}
+\DoxyCodeLine{01041\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ParametersType}},\ PolymorphicBase>;}
+\DoxyCodeLine{01042\ }
+\DoxyCodeLine{01043\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{01045\ \ \ \ \ std::unique\_ptr<ConcreteLinOp>\ \mbox{\hyperlink{classgko_1_1EnableDefaultReusableLinOpFactory_a0267890be2a93f15dcd667d2a0fc6f8f}{generate\_reuse}}(}
+\DoxyCodeLine{01046\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ LinOp>\ input,}
+\DoxyCodeLine{01047\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1LinOpFactory_1_1ReuseData}{LinOpFactory::ReuseData}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{reuse\_data}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{01048\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01049\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::unique\_ptr<ConcreteLinOp>(\textcolor{keyword}{static\_cast<}\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ConcreteLinOp}}*\textcolor{keyword}{>}(}
+\DoxyCodeLine{01050\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgko_1_1LinOpFactory_a48195d5cb8a74f1b7a4711d6cf8b2713}{LinOpFactory::generate\_reuse}}(std::move(input),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{reuse\_data}})}
+\DoxyCodeLine{01051\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .release()));}
+\DoxyCodeLine{01052\ \ \ \ \ \}}
+\DoxyCodeLine{01053\ }
+\DoxyCodeLine{01054\ \ \ \ \ std::unique\_ptr<LinOpFactory::ReuseData>\ create\_empty\_reuse\_data()\textcolor{keyword}{}}
+\DoxyCodeLine{01055\ \textcolor{keyword}{\ \ \ \ \ \ \ \ const\ override}}
+\DoxyCodeLine{01056\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01057\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::make\_unique<ReuseDataType>();}
+\DoxyCodeLine{01058\ \ \ \ \ \}}
+\DoxyCodeLine{01059\ }
+\DoxyCodeLine{01060\ \ \ \ \ \textcolor{keywordtype}{void}\ check\_reuse\_consistent(}
+\DoxyCodeLine{01061\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ LinOp*\ input,}
+\DoxyCodeLine{01062\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ LinOpFactory::ReuseData\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{reuse\_data}})\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{01063\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01064\ \ \ \ \ \ \ \ \ ConcreteLinOp::check\_reuse\_consistent(}
+\DoxyCodeLine{01065\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{static\_cast<}\textcolor{keyword}{const\ }\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ConcreteFactory}}*\textcolor{keyword}{>}(\textcolor{keyword}{this}),\ input,}
+\DoxyCodeLine{01066\ \ \ \ \ \ \ \ \ \ \ \ \ *\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{as<ReuseDataType>}}(\&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{reuse\_data}}));}
+\DoxyCodeLine{01067\ \ \ \ \ \}}
+\DoxyCodeLine{01068\ }
+\DoxyCodeLine{01069\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{01070\ \ \ \ \ \textcolor{keyword}{explicit}\ EnableDefaultReusableLinOpFactory(}
+\DoxyCodeLine{01071\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{01072\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ParametersType}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{parameters}}\ =\ \{\})}
+\DoxyCodeLine{01073\ \ \ \ \ \ \ \ \ :\ base\_type(\mbox{\hyperlink{namespacestd}{std}}::\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{move}}(exec),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{parameters}})}
+\DoxyCodeLine{01074\ \ \ \ \ \{\}}
+\DoxyCodeLine{01075\ }
+\DoxyCodeLine{01076\ \ \ \ \ std::unique\_ptr<LinOp>\ generate\_reuse\_impl(}
+\DoxyCodeLine{01077\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ LinOp>\ input,}
+\DoxyCodeLine{01078\ \ \ \ \ \ \ \ \ LinOpFactory::ReuseData\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{reuse\_data}})\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{01079\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{01080\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::unique\_ptr<LinOp>(\textcolor{keyword}{new}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ConcreteLinOp}}(}
+\DoxyCodeLine{01081\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{static\_cast<}\textcolor{keyword}{const\ }\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ConcreteFactory}}*\textcolor{keyword}{>}(\textcolor{keyword}{this}),\ std::move(input),}
+\DoxyCodeLine{01082\ \ \ \ \ \ \ \ \ \ \ \ \ *\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{as<ReuseDataType>}}(\&\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{reuse\_data}})));}
+\DoxyCodeLine{01083\ \ \ \ \ \}}
+\DoxyCodeLine{01084\ \};}
+\DoxyCodeLine{01085\ }
+\DoxyCodeLine{01086\ }
+\DoxyCodeLine{01162\ \textcolor{preprocessor}{\#define\ GKO\_ENABLE\_LIN\_OP\_FACTORY(\_lin\_op,\ \_parameters\_name,\ \_factory\_name)\ \ \(\backslash\)}}
+\DoxyCodeLine{01163\ \textcolor{preprocessor}{public:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01164\ \textcolor{preprocessor}{\ \ \ \ const\ \_parameters\_name\#\#\_type\&\ get\_\#\#\_parameters\_name()\ const\ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01165\ \textcolor{preprocessor}{\ \ \ \ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01166\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ return\ \_parameters\_name\#\#\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01167\ \textcolor{preprocessor}{\ \ \ \ \}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01168\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01169\ \textcolor{preprocessor}{\ \ \ \ class\ \_factory\_name\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01170\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ :\ public\ ::gko::EnableDefaultLinOpFactory<\_factory\_name,\ \_lin\_op,\ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01171\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_parameters\_name\#\#\_type>\ \{\ \(\backslash\)}}
+\DoxyCodeLine{01172\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ friend\ class\ ::gko::enable\_parameters\_type<\_parameters\_name\#\#\_type,\ \ \(\backslash\)}}
+\DoxyCodeLine{01173\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_factory\_name>;\ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01174\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ explicit\ \_factory\_name(std::shared\_ptr<const\ ::gko::Executor>\ exec)\ \ \(\backslash\)}}
+\DoxyCodeLine{01175\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ :\ ::gko::EnableDefaultLinOpFactory<\_factory\_name,\ \_lin\_op,\ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01176\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_parameters\_name\#\#\_type>(\ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01177\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::move(exec))\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01178\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \{\}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01179\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ explicit\ \_factory\_name(std::shared\_ptr<const\ ::gko::Executor>\ exec,\ \ \(\backslash\)}}
+\DoxyCodeLine{01180\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ const\ \_parameters\_name\#\#\_type\&\ parameters)\ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01181\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ :\ ::gko::EnableDefaultLinOpFactory<\_factory\_name,\ \_lin\_op,\ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01182\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_parameters\_name\#\#\_type>(\ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01183\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::move(exec),\ parameters)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01184\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \{\}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01185\ \textcolor{preprocessor}{\ \ \ \ \};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01186\ \textcolor{preprocessor}{\ \ \ \ friend\ ::gko::EnableDefaultLinOpFactory<\_factory\_name,\ \_lin\_op,\ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01187\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_parameters\_name\#\#\_type>;\ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01188\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01189\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01190\ \textcolor{preprocessor}{private:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01191\ \textcolor{preprocessor}{\ \ \ \ \_parameters\_name\#\#\_type\ \_parameters\_name\#\#\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01192\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01193\ \textcolor{preprocessor}{public:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01194\ \textcolor{preprocessor}{\ \ \ \ static\_assert(true,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01195\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ "{}This\ assert\ is\ used\ to\ counter\ the\ false\ positive\ extra\ "{}\ \(\backslash\)}}
+\DoxyCodeLine{01196\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ "{}semi-\/colon\ warnings"{})}}
+\DoxyCodeLine{01197\ }
+\DoxyCodeLine{01198\ }
+\DoxyCodeLine{01235\ \textcolor{preprocessor}{\#define\ GKO\_ENABLE\_LIN\_OP\_FACTORY\_WITH\_REUSE(\_lin\_op,\ \_parameters\_name,\ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01236\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_factory\_name,\ \_reuse\_data\_type)\ \ \(\backslash\)}}
+\DoxyCodeLine{01237\ \textcolor{preprocessor}{public:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01238\ \textcolor{preprocessor}{\ \ \ \ const\ \_parameters\_name\#\#\_type\&\ get\_\#\#\_parameters\_name()\ const\ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01239\ \textcolor{preprocessor}{\ \ \ \ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01240\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ return\ \_parameters\_name\#\#\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01241\ \textcolor{preprocessor}{\ \ \ \ \}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01242\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01243\ \textcolor{preprocessor}{\ \ \ \ class\ \_factory\_name\ :\ public\ ::gko::EnableDefaultReusableLinOpFactory<\ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01244\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_factory\_name,\ \_lin\_op,\ \_parameters\_name\#\#\_type,\ \(\backslash\)}}
+\DoxyCodeLine{01245\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_reuse\_data\_type>\ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01246\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ friend\ class\ ::gko::enable\_parameters\_type<\_parameters\_name\#\#\_type,\ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01247\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_factory\_name>;\ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01248\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ explicit\ \_factory\_name(std::shared\_ptr<const\ ::gko::Executor>\ exec)\ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01249\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ :\ ::gko::EnableDefaultReusableLinOpFactory<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01250\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_factory\_name,\ \_lin\_op,\ \_parameters\_name\#\#\_type,\ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01251\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_reuse\_data\_type>(std::move(exec))\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01252\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \{\}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01253\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ explicit\ \_factory\_name(std::shared\_ptr<const\ ::gko::Executor>\ exec,\ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01254\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ const\ \_parameters\_name\#\#\_type\&\ parameters)\ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01255\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ :\ ::gko::EnableDefaultReusableLinOpFactory<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01256\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_factory\_name,\ \_lin\_op,\ \_parameters\_name\#\#\_type,\ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01257\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_reuse\_data\_type>(std::move(exec),\ parameters)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01258\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \{\}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01259\ \textcolor{preprocessor}{\ \ \ \ \};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01260\ \textcolor{preprocessor}{\ \ \ \ friend\ ::gko::EnableDefaultLinOpFactory<\_factory\_name,\ \_lin\_op,\ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01261\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_parameters\_name\#\#\_type>;\ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01262\ \textcolor{preprocessor}{\ \ \ \ friend\ ::gko::EnableDefaultReusableLinOpFactory<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01263\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \_factory\_name,\ \_lin\_op,\ \_parameters\_name\#\#\_type,\ \_reuse\_data\_type>;\ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01264\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01265\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01266\ \textcolor{preprocessor}{private:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01267\ \textcolor{preprocessor}{\ \ \ \ \_parameters\_name\#\#\_type\ \_parameters\_name\#\#\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01268\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01269\ \textcolor{preprocessor}{public:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01270\ \textcolor{preprocessor}{\ \ \ \ static\_assert(true,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01271\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ "{}This\ assert\ is\ used\ to\ counter\ the\ false\ positive\ extra\ "{}\ \ \ \(\backslash\)}}
+\DoxyCodeLine{01272\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ "{}semi-\/colon\ warnings"{})}}
+\DoxyCodeLine{01273\ }
+\DoxyCodeLine{01274\ }
+\DoxyCodeLine{01275\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
+\DoxyCodeLine{01276\ }
+\DoxyCodeLine{01277\ }
+\DoxyCodeLine{01278\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_PUBLIC\_CORE\_BASE\_LIN\_OP\_HPP\_}}
+
+\end{DoxyCode}

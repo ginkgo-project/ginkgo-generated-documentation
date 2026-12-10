@@ -1,0 +1,860 @@
+\doxysection{types.\+hpp}
+\hypertarget{core_2base_2types_8hpp_source}{}\label{core_2base_2types_8hpp_source}\index{ginkgo/core/base/types.hpp@{ginkgo/core/base/types.hpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//\ SPDX-\/FileCopyrightText:\ 2017\ -\/\ 2026\ The\ Ginkgo\ authors}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ SPDX-\/License-\/Identifier:\ BSD-\/3-\/Clause}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ GKO\_PUBLIC\_CORE\_BASE\_TYPES\_HPP\_}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ GKO\_PUBLIC\_CORE\_BASE\_TYPES\_HPP\_}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <array>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <cassert>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <climits>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <complex>}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <cstdint>}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <limits>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <stdexcept>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <type\_traits>}}
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <ginkgo/config.hpp>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/bfloat16.hpp>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/half.hpp>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <ginkgo/core/synthesizer/containers.hpp>}}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#ifdef\ \_\_HIPCC\_\_}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <hip/hip\_runtime.h>}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ \_\_HIPCC\_\_}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{comment}{//\ Macros\ for\ handling\ different\ compilers\ /\ architectures\ uniformly}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#if\ defined(\_\_CUDACC\_\_)\ ||\ defined(\_\_HIPCC\_\_)}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#define\ GKO\_ATTRIBUTES\ \_\_host\_\_\ \_\_device\_\_}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#define\ GKO\_INLINE\ \_\_forceinline\_\_}}
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#define\ GKO\_RESTRICT\ \_\_restrict\_\_}}
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00037\ \textcolor{preprocessor}{\#define\ GKO\_ATTRIBUTES}}
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#define\ GKO\_INLINE\ inline}}
+\DoxyCodeLine{00039\ \textcolor{preprocessor}{\#define\ GKO\_RESTRICT}}
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ defined(\_\_CUDACC\_\_)\ ||\ defined(\_\_HIPCC\_\_)}}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \textcolor{comment}{//\ Macros\ for\ handling\ different\ device\ error\ return\ types\ uniformly}}
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#if\ defined(\_\_CUDACC\_\_)}}
+\DoxyCodeLine{00045\ \textcolor{preprocessor}{\#define\ GKO\_DEVICE\_ERROR\_TYPE\ cudaError\_t}}
+\DoxyCodeLine{00046\ \textcolor{preprocessor}{\#define\ GKO\_DEVICE\_ERROR\_INVALID\ cudaErrorInvalidValue}}
+\DoxyCodeLine{00047\ \textcolor{preprocessor}{\#define\ GKO\_DEVICE\_NO\_ERROR\ cudaSuccess}}
+\DoxyCodeLine{00048\ \textcolor{preprocessor}{\#elif\ defined(\_\_HIPCC\_\_)}}
+\DoxyCodeLine{00049\ \textcolor{preprocessor}{\#define\ GKO\_DEVICE\_ERROR\_TYPE\ hipError\_t}}
+\DoxyCodeLine{00050\ \textcolor{preprocessor}{\#define\ GKO\_DEVICE\_ERROR\_INVALID\ hipErrorInvalidValue}}
+\DoxyCodeLine{00051\ \textcolor{preprocessor}{\#define\ GKO\_DEVICE\_NO\_ERROR\ hipSuccess}}
+\DoxyCodeLine{00052\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00053\ \textcolor{preprocessor}{\#define\ GKO\_DEVICE\_ERROR\_TYPE\ int}}
+\DoxyCodeLine{00054\ \textcolor{preprocessor}{\#define\ GKO\_DEVICE\_ERROR\_INVALID\ 1}}
+\DoxyCodeLine{00055\ \textcolor{preprocessor}{\#define\ GKO\_DEVICE\_NO\_ERROR\ 0}}
+\DoxyCodeLine{00056\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ \textcolor{preprocessor}{\#define\ GKO\_ASSERT(condition)\ assert(condition)}}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \textcolor{comment}{//\ Handle\ deprecated\ notices\ correctly\ on\ different\ systems}}
+\DoxyCodeLine{00074\ \textcolor{comment}{//\ clang-\/format\ off}}
+\DoxyCodeLine{00075\ \textcolor{preprocessor}{\#define\ GKO\_DEPRECATED(\_msg)\ [[deprecated(\_msg)]]}}
+\DoxyCodeLine{00076\ \textcolor{preprocessor}{\#ifdef\ \_\_NVCOMPILER}}
+\DoxyCodeLine{00077\ \textcolor{preprocessor}{\#define\ GKO\_BEGIN\_DISABLE\_DEPRECATION\_WARNINGS\ \_Pragma("{}diag\_suppress\ 1445"{})}}
+\DoxyCodeLine{00078\ \textcolor{preprocessor}{\#define\ GKO\_END\_DISABLE\_DEPRECATION\_WARNINGS\ \_Pragma("{}diag\_warning\ 1445"{})}}
+\DoxyCodeLine{00079\ \textcolor{preprocessor}{\#elif\ defined(\_\_GNUC\_\_)\ ||\ defined(\_\_clang\_\_)}}
+\DoxyCodeLine{00080\ \textcolor{preprocessor}{\#define\ GKO\_BEGIN\_DISABLE\_DEPRECATION\_WARNINGS\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00081\ \textcolor{preprocessor}{\ \ \ \ \_Pragma("{}GCC\ diagnostic\ push"{})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00082\ \textcolor{preprocessor}{\ \ \ \ \_Pragma("{}GCC\ diagnostic\ ignored\ \(\backslash\)"{}-\/Wdeprecated-\/declarations\(\backslash\)"{}"{})}}
+\DoxyCodeLine{00083\ \textcolor{preprocessor}{\#define\ GKO\_END\_DISABLE\_DEPRECATION\_WARNINGS\ \_Pragma("{}GCC\ diagnostic\ pop"{})}}
+\DoxyCodeLine{00084\ \textcolor{preprocessor}{\#elif\ defined(\_MSC\_VER)}}
+\DoxyCodeLine{00085\ \textcolor{preprocessor}{\#define\ GKO\_BEGIN\_DISABLE\_DEPRECATION\_WARNINGS\ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00086\ \textcolor{preprocessor}{\ \ \ \ \_Pragma("{}warning(push)"{})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00087\ \textcolor{preprocessor}{\ \ \ \ \_Pragma("{}warning(disable\ :\ 5211\ 4973\ 4974\ 4996)"{})}}
+\DoxyCodeLine{00088\ \textcolor{preprocessor}{\#define\ GKO\_END\_DISABLE\_DEPRECATION\_WARNINGS\ \_Pragma("{}warning(pop)"{})}}
+\DoxyCodeLine{00089\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00090\ \textcolor{preprocessor}{\#define\ GKO\_BEGIN\_DISABLE\_DEPRECATION\_WARNINGS}}
+\DoxyCodeLine{00091\ \textcolor{preprocessor}{\#define\ GKO\_END\_DISABLE\_DEPRECATION\_WARNINGS}}
+\DoxyCodeLine{00092\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00093\ \textcolor{comment}{//\ clang-\/format\ on}}
+\DoxyCodeLine{00094\ }
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00096\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko}{gko}}\ \{}
+\DoxyCodeLine{00097\ }
+\DoxyCodeLine{00098\ }
+\DoxyCodeLine{00102\ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ =\ std::size\_t;}
+\DoxyCodeLine{00103\ }
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00108\ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_ad7a8c26c7cb547663bff3cc1df3c8db0}{int8}}\ =\ std::int8\_t;}
+\DoxyCodeLine{00109\ }
+\DoxyCodeLine{00113\ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_a26d2e6df1a5280b092afd1e5d9fabeed}{int16}}\ =\ std::int16\_t;}
+\DoxyCodeLine{00114\ }
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00119\ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_a1ec26caa2379a21a8d0cde611559fff6}{int32}}\ =\ std::int32\_t;}
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00121\ }
+\DoxyCodeLine{00125\ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_a6c57dbf3168b1ecad3ea133aaf2efbc1}{int64}}\ =\ std::int64\_t;}
+\DoxyCodeLine{00126\ }
+\DoxyCodeLine{00127\ }
+\DoxyCodeLine{00131\ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_a3950fc3732811a8563484e5098c31531}{uint8}}\ =\ std::uint8\_t;}
+\DoxyCodeLine{00132\ }
+\DoxyCodeLine{00136\ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_afdb8517627d37e0c4ff4f39a5303a795}{uint16}}\ =\ std::uint16\_t;}
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00138\ }
+\DoxyCodeLine{00142\ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_a318c831e3fe269ba04c6ed8bf5a71073}{uint32}}\ =\ std::uint32\_t;}
+\DoxyCodeLine{00143\ }
+\DoxyCodeLine{00144\ }
+\DoxyCodeLine{00148\ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_ad54a79afecd57aabbb04b1dc611ae55e}{uint64}}\ =\ std::uint64\_t;}
+\DoxyCodeLine{00149\ }
+\DoxyCodeLine{00150\ }
+\DoxyCodeLine{00154\ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_a0913bfb81622f6bdde52884015c2a4ed}{uintptr}}\ =\ std::uintptr\_t;}
+\DoxyCodeLine{00155\ }
+\DoxyCodeLine{00156\ }
+\DoxyCodeLine{00160\ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1half}{float16}}\ =\ \mbox{\hyperlink{classgko_1_1half}{half}};}
+\DoxyCodeLine{00161\ }
+\DoxyCodeLine{00162\ }
+\DoxyCodeLine{00166\ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_a0b5dbd886493d4ccaba6a7a1ba74896c}{float32}}\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{float}};}
+\DoxyCodeLine{00167\ }
+\DoxyCodeLine{00168\ }
+\DoxyCodeLine{00172\ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_a75c7a433d814b8b37d0bc2a9c57fbe65}{float64}}\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{double}};}
+\DoxyCodeLine{00173\ }
+\DoxyCodeLine{00174\ }
+\DoxyCodeLine{00178\ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_ae3257beda99ac9180b501912be5caa5f}{full\_precision}}\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{double}};}
+\DoxyCodeLine{00179\ }
+\DoxyCodeLine{00180\ }
+\DoxyCodeLine{00184\ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_a1d44e117d2f74b34bdc83ac5c0c6b605}{default\_precision}}\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{double}};}
+\DoxyCodeLine{00185\ }
+\DoxyCodeLine{00186\ }
+\DoxyCodeLine{00190\ \textcolor{keyword}{constexpr}\ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ \mbox{\hyperlink{namespacegko_acae2e648052ec788bd8ba9e0192652a6}{byte\_size}}\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{CHAR\_BIT}};}
+\DoxyCodeLine{00191\ }
+\DoxyCodeLine{00192\ }
+\DoxyCodeLine{00201\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}...\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{Args}}>}
+\DoxyCodeLine{00202\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structgko_1_1are__all__integral}{are\_all\_integral}}\ :\ \textcolor{keyword}{public}\ std::true\_type\ \{\};}
+\DoxyCodeLine{00203\ }
+\DoxyCodeLine{00204\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{First}},\ \textcolor{keyword}{typename}...\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{Args}}>}
+\DoxyCodeLine{00205\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structgko_1_1are__all__integral}{are\_all\_integral}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{First}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{Args}}...>}
+\DoxyCodeLine{00206\ \ \ \ \ :\ \textcolor{keyword}{public}\ std::conditional<std::is\_integral<std::decay\_t<First>>::value,}
+\DoxyCodeLine{00207\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ are\_all\_integral<Args...>,}
+\DoxyCodeLine{00208\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::false\_type>::type\ \{\};}
+\DoxyCodeLine{00209\ }
+\DoxyCodeLine{00210\ }
+\DoxyCodeLine{00251\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1precision__reduction}{precision\_reduction}}\ \{}
+\DoxyCodeLine{00252\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00256\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{storage\_type}}\ =\ \mbox{\hyperlink{namespacegko_a3950fc3732811a8563484e5098c31531}{uint8}};}
+\DoxyCodeLine{00257\ }
+\DoxyCodeLine{00258\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00259\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{auto}\ nonpreserving\_bits\ =\ 4u;}
+\DoxyCodeLine{00260\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{auto}\ preserving\_bits\ =}
+\DoxyCodeLine{00261\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_acae2e648052ec788bd8ba9e0192652a6}{byte\_size}}\ *\ \textcolor{keyword}{sizeof}(\mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{storage\_type}})\ -\/\ nonpreserving\_bits;}
+\DoxyCodeLine{00262\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{auto}\ nonpreserving\_mask\ =}
+\DoxyCodeLine{00263\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{storage\_type}}\{(0x1\ <<\ nonpreserving\_bits)\ -\/\ 1\};}
+\DoxyCodeLine{00264\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{auto}\ preserving\_mask\ =}
+\DoxyCodeLine{00265\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{storage\_type}}\{(0x1\ <<\ preserving\_bits)\ -\/\ 1\}\ <<\ nonpreserving\_bits;}
+\DoxyCodeLine{00266\ }
+\DoxyCodeLine{00267\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00273\ \ \ \ \ GKO\_ATTRIBUTES\ \textcolor{keyword}{constexpr}\ \mbox{\hyperlink{classgko_1_1precision__reduction_a371fe028770edee40c013d1a45365aa2}{precision\_reduction}}()\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}\ :\ data\_\{0x0\}\ \{\}}
+\DoxyCodeLine{00274\ }
+\DoxyCodeLine{00282\ \ \ \ \ GKO\_ATTRIBUTES\ \textcolor{keyword}{constexpr}\ \mbox{\hyperlink{classgko_1_1precision__reduction_ae4d4355a6614ced4fc611619da7b09f2}{precision\_reduction}}(}
+\DoxyCodeLine{00283\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{storage\_type}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{preserving}},\ \mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{storage\_type}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{nonpreserving}})\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}}
+\DoxyCodeLine{00284\ \ \ \ \ \ \ \ \ :\ data\_((GKO\_ASSERT(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{preserving}}\ <\ (0x1\ <<\ preserving\_bits)\ -\/\ 1),}
+\DoxyCodeLine{00285\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ GKO\_ASSERT(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{nonpreserving}}\ <\ (0x1\ <<\ nonpreserving\_bits)\ -\/\ 1),}
+\DoxyCodeLine{00286\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ (\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{preserving}}\ <<\ nonpreserving\_bits)\ |\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{nonpreserving}}))}
+\DoxyCodeLine{00287\ \ \ \ \ \{\}}
+\DoxyCodeLine{00288\ }
+\DoxyCodeLine{00294\ \ \ \ \ GKO\_ATTRIBUTES\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{operator}\ \mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{storage\_type}}()\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}}
+\DoxyCodeLine{00295\ \ \ \ \ \{}
+\DoxyCodeLine{00296\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ data\_;}
+\DoxyCodeLine{00297\ \ \ \ \ \}}
+\DoxyCodeLine{00298\ }
+\DoxyCodeLine{00304\ \ \ \ \ GKO\_ATTRIBUTES\ \textcolor{keyword}{constexpr}\ \mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{storage\_type}}\ \mbox{\hyperlink{classgko_1_1precision__reduction_ad709bd9bdd9b4ec27f75fc213aef51df}{get\_preserving}}()\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}}
+\DoxyCodeLine{00305\ \ \ \ \ \{}
+\DoxyCodeLine{00306\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (data\_\ \&\ preserving\_mask)\ >>\ nonpreserving\_bits;}
+\DoxyCodeLine{00307\ \ \ \ \ \}}
+\DoxyCodeLine{00308\ }
+\DoxyCodeLine{00314\ \ \ \ \ GKO\_ATTRIBUTES\ \textcolor{keyword}{constexpr}\ \mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{storage\_type}}\ \mbox{\hyperlink{classgko_1_1precision__reduction_a909a01025fd490d4658abd7c5791685d}{get\_nonpreserving}}()\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}}
+\DoxyCodeLine{00315\ \ \ \ \ \{}
+\DoxyCodeLine{00316\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ data\_\ \&\ nonpreserving\_mask;}
+\DoxyCodeLine{00317\ \ \ \ \ \}}
+\DoxyCodeLine{00318\ }
+\DoxyCodeLine{00326\ \ \ \ \ GKO\_ATTRIBUTES\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \mbox{\hyperlink{classgko_1_1precision__reduction}{precision\_reduction}}\ \mbox{\hyperlink{classgko_1_1precision__reduction_ac4109c61fadb24db7a1888c51ac483e9}{autodetect}}()\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}}
+\DoxyCodeLine{00327\ \ \ \ \ \{}
+\DoxyCodeLine{00328\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1precision__reduction}{precision\_reduction}}\{preserving\_mask\ |\ nonpreserving\_mask\};}
+\DoxyCodeLine{00329\ \ \ \ \ \}}
+\DoxyCodeLine{00330\ }
+\DoxyCodeLine{00342\ \ \ \ \ GKO\_ATTRIBUTES\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \mbox{\hyperlink{classgko_1_1precision__reduction}{precision\_reduction}}\ \mbox{\hyperlink{classgko_1_1precision__reduction_aa0ac7ac5a2807f3a0e9bd245273be388}{common}}(}
+\DoxyCodeLine{00343\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1precision__reduction}{precision\_reduction}}\ x,\ \mbox{\hyperlink{classgko_1_1precision__reduction}{precision\_reduction}}\ y)\ \textcolor{keyword}{noexcept}}
+\DoxyCodeLine{00344\ \ \ \ \ \{}
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1precision__reduction_a371fe028770edee40c013d1a45365aa2}{precision\_reduction}}(}
+\DoxyCodeLine{00346\ \ \ \ \ \ \ \ \ \ \ \ \ min(x.data\_\ \&\ preserving\_mask,\ y.data\_\ \&\ preserving\_mask)\ |}
+\DoxyCodeLine{00347\ \ \ \ \ \ \ \ \ \ \ \ \ min(x.data\_\ \&\ nonpreserving\_mask,\ y.data\_\ \&\ nonpreserving\_mask));}
+\DoxyCodeLine{00348\ \ \ \ \ \}}
+\DoxyCodeLine{00349\ }
+\DoxyCodeLine{00350\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00351\ \ \ \ \ GKO\_ATTRIBUTES\ \textcolor{keyword}{constexpr}\ \mbox{\hyperlink{classgko_1_1precision__reduction_a371fe028770edee40c013d1a45365aa2}{precision\_reduction}}(\mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{storage\_type}}\ data)}
+\DoxyCodeLine{00352\ \ \ \ \ \ \ \ \ :\ data\_\{data\}}
+\DoxyCodeLine{00353\ \ \ \ \ \{\}}
+\DoxyCodeLine{00354\ }
+\DoxyCodeLine{00355\ \ \ \ \ GKO\_ATTRIBUTES\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{storage\_type}}\ min(\mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{storage\_type}}\ x,}
+\DoxyCodeLine{00356\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{storage\_type}}\ y)\ \textcolor{keyword}{noexcept}}
+\DoxyCodeLine{00357\ \ \ \ \ \{}
+\DoxyCodeLine{00358\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ x\ <\ y\ ?\ x\ :\ y;}
+\DoxyCodeLine{00359\ \ \ \ \ \}}
+\DoxyCodeLine{00360\ }
+\DoxyCodeLine{00361\ \ \ \ \ \mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{storage\_type}}\ data\_;}
+\DoxyCodeLine{00362\ \};}
+\DoxyCodeLine{00363\ }
+\DoxyCodeLine{00364\ }
+\DoxyCodeLine{00373\ GKO\_ATTRIBUTES\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{bool}\ operator==(\mbox{\hyperlink{classgko_1_1precision__reduction}{precision\_reduction}}\ x,}
+\DoxyCodeLine{00374\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1precision__reduction}{precision\_reduction}}\ y)\ \textcolor{keyword}{noexcept}}
+\DoxyCodeLine{00375\ \{}
+\DoxyCodeLine{00376\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{st}}\ =\ \mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{precision\_reduction::storage\_type}};}
+\DoxyCodeLine{00377\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{st}}\textcolor{keyword}{>}(x)\ ==\ \textcolor{keyword}{static\_cast<}\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{st}}\textcolor{keyword}{>}(y);}
+\DoxyCodeLine{00378\ \}}
+\DoxyCodeLine{00379\ }
+\DoxyCodeLine{00380\ }
+\DoxyCodeLine{00389\ GKO\_ATTRIBUTES\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{bool}\ operator!=(\mbox{\hyperlink{classgko_1_1precision__reduction}{precision\_reduction}}\ x,}
+\DoxyCodeLine{00390\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1precision__reduction}{precision\_reduction}}\ y)\ \textcolor{keyword}{noexcept}}
+\DoxyCodeLine{00391\ \{}
+\DoxyCodeLine{00392\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{st}}\ =\ \mbox{\hyperlink{classgko_1_1precision__reduction_a2a1a94a27fa69b4cc321136b56e7b7d9}{precision\_reduction::storage\_type}};}
+\DoxyCodeLine{00393\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{st}}\textcolor{keyword}{>}(x)\ !=\ \textcolor{keyword}{static\_cast<}\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{st}}\textcolor{keyword}{>}(y);}
+\DoxyCodeLine{00394\ \}}
+\DoxyCodeLine{00395\ }
+\DoxyCodeLine{00396\ }
+\DoxyCodeLine{00400\ \textcolor{keyword}{using\ }\mbox{\hyperlink{structgko_1_1syn_1_1type__list}{supported\_value\_types}}\ =}
+\DoxyCodeLine{00401\ \ \ \ \ \mbox{\hyperlink{structgko_1_1syn_1_1type__list}{syn::type\_list<double,\ float,\ std::complex<double>}},\ std::complex<float>}
+\DoxyCodeLine{00402\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_HALF}}
+\DoxyCodeLine{00403\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ,}
+\DoxyCodeLine{00404\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1half}{half}},\ std::complex<half>}
+\DoxyCodeLine{00405\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00406\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_BFLOAT16}}
+\DoxyCodeLine{00407\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ,}
+\DoxyCodeLine{00408\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1bfloat16}{bfloat16}},\ std::complex<bfloat16>}
+\DoxyCodeLine{00409\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00410\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ >;}
+\DoxyCodeLine{00411\ }
+\DoxyCodeLine{00412\ }
+\DoxyCodeLine{00425\ \textcolor{preprocessor}{\#define\ GKO\_ENABLE\_FOR\_ALL\_EXECUTORS(\_enable\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{00426\ \textcolor{preprocessor}{\ \ \ \ \_enable\_macro(OmpExecutor,\ omp);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00427\ \textcolor{preprocessor}{\ \ \ \ \_enable\_macro(HipExecutor,\ hip);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00428\ \textcolor{preprocessor}{\ \ \ \ \_enable\_macro(DpcppExecutor,\ dpcpp);\ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00429\ \textcolor{preprocessor}{\ \ \ \ \_enable\_macro(CudaExecutor,\ cuda)}}
+\DoxyCodeLine{00430\ }
+\DoxyCodeLine{00431\ }
+\DoxyCodeLine{00432\ \textcolor{comment}{//\ cuda\ half\ operation\ is\ supported\ from\ arch\ 5.3}}
+\DoxyCodeLine{00433\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_HALF\ \&\&\ (!defined(\_\_CUDA\_ARCH\_\_)\ ||\ \_\_CUDA\_ARCH\_\_\ >=\ 530)}}
+\DoxyCodeLine{00434\ \textcolor{preprocessor}{\#define\ GKO\_ADAPT\_HF(\_macro)\ \_macro}}
+\DoxyCodeLine{00435\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00436\ \textcolor{preprocessor}{\#define\ GKO\_ADAPT\_HF(\_macro)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00437\ \textcolor{preprocessor}{\ \ \ \ static\_assert(true,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00438\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ "{}This\ assert\ is\ used\ to\ counter\ the\ false\ positive\ extra\ "{}\ \(\backslash\)}}
+\DoxyCodeLine{00439\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ "{}semi-\/colon\ warnings"{})}}
+\DoxyCodeLine{00440\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00441\ }
+\DoxyCodeLine{00442\ }
+\DoxyCodeLine{00443\ \textcolor{comment}{//\ cuda\ bfloat16\ arithmetic\ operation\ is\ supported\ from\ arch\ 8.0}}
+\DoxyCodeLine{00444\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_BFLOAT16\ \&\&\ (!defined(\_\_CUDA\_ARCH\_\_)\ ||\ \_\_CUDA\_ARCH\_\_\ >=\ 800)}}
+\DoxyCodeLine{00445\ \textcolor{preprocessor}{\#define\ GKO\_ADAPT\_BF(\_macro)\ \_macro}}
+\DoxyCodeLine{00446\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00447\ \textcolor{preprocessor}{\#define\ GKO\_ADAPT\_BF(\_macro)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00448\ \textcolor{preprocessor}{\ \ \ \ static\_assert(true,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00449\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ "{}This\ assert\ is\ used\ to\ counter\ the\ false\ positive\ extra\ "{}\ \(\backslash\)}}
+\DoxyCodeLine{00450\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ "{}semi-\/colon\ warnings"{})}}
+\DoxyCodeLine{00451\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00452\ }
+\DoxyCodeLine{00461\ \textcolor{preprocessor}{\#if\ GINKGO\_DPCPP\_SINGLE\_MODE}}
+\DoxyCodeLine{00462\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_TYPE\_BASE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{00463\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00464\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00465\ \textcolor{preprocessor}{\ \ \ \ \_macro(double)\ GKO\_NOT\_IMPLEMENTED}}
+\DoxyCodeLine{00466\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00467\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_TYPE\_BASE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{00468\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00469\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(double)}}
+\DoxyCodeLine{00470\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00471\ }
+\DoxyCodeLine{00472\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_TYPE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{00473\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00474\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00475\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_TYPE\_BASE(\_macro)}}
+\DoxyCodeLine{00476\ }
+\DoxyCodeLine{00477\ }
+\DoxyCodeLine{00486\ \textcolor{preprocessor}{\#if\ GINKGO\_DPCPP\_SINGLE\_MODE}}
+\DoxyCodeLine{00487\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_TYPE\_BASE(\_macro)\ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00488\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_TYPE\_BASE(\_macro);\ \(\backslash\)}}
+\DoxyCodeLine{00489\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00490\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00491\ \textcolor{preprocessor}{\ \ \ \ \_macro(std::complex<double>)\ GKO\_NOT\_IMPLEMENTED}}
+\DoxyCodeLine{00492\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00493\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_TYPE\_BASE(\_macro)\ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00494\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_TYPE\_BASE(\_macro);\ \(\backslash\)}}
+\DoxyCodeLine{00495\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00496\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>)}}
+\DoxyCodeLine{00497\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00498\ }
+\DoxyCodeLine{00499\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_TYPE(\_macro)\ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00500\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00501\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(std::complex<float16>));\ \ \(\backslash\)}}
+\DoxyCodeLine{00502\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00503\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(std::complex<bfloat16>));\ \(\backslash\)}}
+\DoxyCodeLine{00504\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_TYPE\_BASE(\_macro)}}
+\DoxyCodeLine{00505\ }
+\DoxyCodeLine{00506\ }
+\DoxyCodeLine{00507\ \textcolor{comment}{//\ Helper\ macro\ to\ make\ Windows\ builds\ work}}
+\DoxyCodeLine{00508\ \textcolor{comment}{//\ In\ MSVC,\ \_\_VA\_ARGS\_\_\ behave\ like\ one\ argument\ by\ default.}}
+\DoxyCodeLine{00509\ \textcolor{comment}{//\ with\ this,\ we\ can\ expand\ the\ \_\_VA\_ARGS\_\_\ properly}}
+\DoxyCodeLine{00510\ \textcolor{preprocessor}{\#define\ GKO\_INDIRECT(...)\ \_\_VA\_ARGS\_\_}}
+\DoxyCodeLine{00511\ }
+\DoxyCodeLine{00512\ }
+\DoxyCodeLine{00523\ \textcolor{preprocessor}{\#if\ GINKGO\_DPCPP\_SINGLE\_MODE}}
+\DoxyCodeLine{00524\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_TYPE\_VARGS\_BASE(\_macro,\ \(\backslash\)}}
+\DoxyCodeLine{00525\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ...)\ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00526\ \textcolor{preprocessor}{\ \ \ \ template\ GKO\_INDIRECT(\_macro(float,\ \_\_VA\_ARGS\_\_));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00527\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00528\ \textcolor{preprocessor}{\ \ \ \ GKO\_INDIRECT(\_macro(double,\ \_\_VA\_ARGS\_\_))\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00529\ \textcolor{preprocessor}{\ \ \ \ GKO\_NOT\_IMPLEMENTED}}
+\DoxyCodeLine{00530\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00531\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_TYPE\_VARGS\_BASE(\_macro,\ \(\backslash\)}}
+\DoxyCodeLine{00532\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ...)\ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00533\ \textcolor{preprocessor}{\ \ \ \ template\ GKO\_INDIRECT(\_macro(float,\ \_\_VA\_ARGS\_\_));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00534\ \textcolor{preprocessor}{\ \ \ \ template\ GKO\_INDIRECT(\_macro(double,\ \_\_VA\_ARGS\_\_))}}
+\DoxyCodeLine{00535\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00536\ }
+\DoxyCodeLine{00537\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_TYPE\_VARGS(\_macro,\ ...)\ \(\backslash\)}}
+\DoxyCodeLine{00538\ \textcolor{preprocessor}{\ \ \ \ GKO\_INDIRECT(GKO\_ADAPT\_HF(template\ \_macro(float16,\ \_\_VA\_ARGS\_\_)));\ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00539\ \textcolor{preprocessor}{\ \ \ \ GKO\_INDIRECT(GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ \_\_VA\_ARGS\_\_)));\ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00540\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_TYPE\_VARGS\_BASE(\_macro,\ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00541\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_\_VA\_ARGS\_\_)}}
+\DoxyCodeLine{00542\ }
+\DoxyCodeLine{00543\ }
+\DoxyCodeLine{00554\ \textcolor{preprocessor}{\#if\ GINKGO\_DPCPP\_SINGLE\_MODE}}
+\DoxyCodeLine{00555\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_TYPE\_VARGS\_BASE(\_macro,\ ...)\ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00556\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_TYPE\_VARGS\_BASE(\_macro,\ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00557\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_\_VA\_ARGS\_\_);\ \(\backslash\)}}
+\DoxyCodeLine{00558\ \textcolor{preprocessor}{\ \ \ \ template\ GKO\_INDIRECT(\_macro(std::complex<float>,\ \_\_VA\_ARGS\_\_));\ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00559\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00560\ \textcolor{preprocessor}{\ \ \ \ GKO\_INDIRECT(\_macro(std::complex<double>,\ \_\_VA\_ARGS\_\_))\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00561\ \textcolor{preprocessor}{\ \ \ \ GKO\_NOT\_IMPLEMENTED}}
+\DoxyCodeLine{00562\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00563\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_TYPE\_VARGS\_BASE(\_macro,\ ...)\ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00564\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_TYPE\_VARGS\_BASE(\_macro,\ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00565\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_\_VA\_ARGS\_\_);\ \(\backslash\)}}
+\DoxyCodeLine{00566\ \textcolor{preprocessor}{\ \ \ \ template\ GKO\_INDIRECT(\_macro(std::complex<float>,\ \_\_VA\_ARGS\_\_));\ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00567\ \textcolor{preprocessor}{\ \ \ \ template\ GKO\_INDIRECT(\_macro(std::complex<double>,\ \_\_VA\_ARGS\_\_))}}
+\DoxyCodeLine{00568\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00569\ }
+\DoxyCodeLine{00570\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_TYPE\_VARGS(\_macro,\ ...)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00571\ \textcolor{preprocessor}{\ \ \ \ GKO\_INDIRECT(GKO\_ADAPT\_HF(template\ \_macro(float16,\ \_\_VA\_ARGS\_\_)));\ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00572\ \textcolor{preprocessor}{\ \ \ \ GKO\_INDIRECT(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00573\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(std::complex<float16>,\ \_\_VA\_ARGS\_\_)));\ \ \(\backslash\)}}
+\DoxyCodeLine{00574\ \textcolor{preprocessor}{\ \ \ \ GKO\_INDIRECT(GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ \_\_VA\_ARGS\_\_)));\ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00575\ \textcolor{preprocessor}{\ \ \ \ GKO\_INDIRECT(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00576\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(std::complex<bfloat16>,\ \_\_VA\_ARGS\_\_)));\ \(\backslash\)}}
+\DoxyCodeLine{00577\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_TYPE\_VARGS\_BASE(\_macro,\ \_\_VA\_ARGS\_\_)}}
+\DoxyCodeLine{00578\ }
+\DoxyCodeLine{00579\ }
+\DoxyCodeLine{00590\ \textcolor{preprocessor}{\#if\ GINKGO\_DPCPP\_SINGLE\_MODE}}
+\DoxyCodeLine{00591\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_SCALAR\_TYPE\_BASE(\_macro)\ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00592\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ float);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00593\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00594\ \textcolor{preprocessor}{\ \ \ \ \_macro(double,\ double)\ GKO\_NOT\_IMPLEMENTED;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00595\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ std::complex<float>);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00596\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00597\ \textcolor{preprocessor}{\ \ \ \ \_macro(std::complex<double>,\ std::complex<double>)\ GKO\_NOT\_IMPLEMENTED;\ \(\backslash\)}}
+\DoxyCodeLine{00598\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ float);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00599\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00600\ \textcolor{preprocessor}{\ \ \ \ \_macro(std::complex<double>,\ double)\ GKO\_NOT\_IMPLEMENTED;}}
+\DoxyCodeLine{00601\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00602\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_SCALAR\_TYPE\_BASE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{00603\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ float);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00604\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(double,\ double);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00605\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ std::complex<float>);\ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00606\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>,\ std::complex<double>);\ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00607\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ float);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00608\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>,\ double)}}
+\DoxyCodeLine{00609\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00610\ }
+\DoxyCodeLine{00611\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_SCALAR\_TYPE(\_macro)\ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00612\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_SCALAR\_TYPE\_BASE(\_macro);\ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00613\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ float16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00614\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00615\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<float16>,\ std::complex<float16>));\ \ \ \(\backslash\)}}
+\DoxyCodeLine{00616\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(std::complex<float16>,\ float16));\ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00617\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ bfloat16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00618\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00619\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<bfloat16>,\ std::complex<bfloat16>));\ \(\backslash\)}}
+\DoxyCodeLine{00620\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(std::complex<bfloat16>,\ bfloat16))}}
+\DoxyCodeLine{00621\ }
+\DoxyCodeLine{00622\ }
+\DoxyCodeLine{00631\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_INDEX\_TYPE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{00632\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00633\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(int64)}}
+\DoxyCodeLine{00634\ }
+\DoxyCodeLine{00635\ }
+\DoxyCodeLine{00645\ \textcolor{preprocessor}{\#if\ GINKGO\_DPCPP\_SINGLE\_MODE}}
+\DoxyCodeLine{00646\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_AND\_INDEX\_TYPE\_BASE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{00647\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00648\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00649\ \textcolor{preprocessor}{\ \ \ \ \_macro(double,\ int32)\ GKO\_NOT\_IMPLEMENTED;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00650\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00651\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00652\ \textcolor{preprocessor}{\ \ \ \ \_macro(double,\ int64)\ GKO\_NOT\_IMPLEMENTED}}
+\DoxyCodeLine{00653\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00654\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_AND\_INDEX\_TYPE\_BASE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{00655\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00656\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(double,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00657\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00658\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(double,\ int64)}}
+\DoxyCodeLine{00659\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00660\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_AND\_INDEX\_TYPE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{00661\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ int32));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00662\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ int64));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00663\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ int32));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00664\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ int64));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00665\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_AND\_INDEX\_TYPE\_BASE(\_macro)}}
+\DoxyCodeLine{00666\ }
+\DoxyCodeLine{00667\ \textcolor{preprocessor}{\#if\ GINKGO\_DPCPP\_SINGLE\_MODE}}
+\DoxyCodeLine{00668\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_INT32\_TYPE\_BASE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{00669\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00670\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00671\ \textcolor{preprocessor}{\ \ \ \ \_macro(double,\ int32)\ GKO\_NOT\_IMPLEMENTED;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00672\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00673\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00674\ \textcolor{preprocessor}{\ \ \ \ \_macro(std::complex<double>,\ int32)\ GKO\_NOT\_IMPLEMENTED}}
+\DoxyCodeLine{00675\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00676\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_INT32\_TYPE\_BASE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{00677\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00678\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(double,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00679\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00680\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>,\ int32)}}
+\DoxyCodeLine{00681\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00682\ }
+\DoxyCodeLine{00683\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_INT32\_TYPE(\_macro)\ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00684\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ int32));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00685\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(std::complex<float16>,\ int32));\ \ \(\backslash\)}}
+\DoxyCodeLine{00686\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ int32));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00687\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(std::complex<bfloat16>,\ int32));\ \(\backslash\)}}
+\DoxyCodeLine{00688\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_INT32\_TYPE\_BASE(\_macro)}}
+\DoxyCodeLine{00689\ }
+\DoxyCodeLine{00690\ }
+\DoxyCodeLine{00699\ \textcolor{preprocessor}{\#if\ GINKGO\_DPCPP\_SINGLE\_MODE}}
+\DoxyCodeLine{00700\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_INDEX\_TYPE\_BASE(\_macro)\ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00701\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_AND\_INDEX\_TYPE\_BASE(\_macro);\ \(\backslash\)}}
+\DoxyCodeLine{00702\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00703\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00704\ \textcolor{preprocessor}{\ \ \ \ \_macro(std::complex<double>,\ int32)\ GKO\_NOT\_IMPLEMENTED;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00705\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00706\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00707\ \textcolor{preprocessor}{\ \ \ \ \_macro(std::complex<double>,\ int64)\ GKO\_NOT\_IMPLEMENTED}}
+\DoxyCodeLine{00708\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00709\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_INDEX\_TYPE\_BASE(\_macro)\ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00710\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_AND\_INDEX\_TYPE\_BASE(\_macro);\ \(\backslash\)}}
+\DoxyCodeLine{00711\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00712\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00713\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00714\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>,\ int64)}}
+\DoxyCodeLine{00715\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00716\ }
+\DoxyCodeLine{00717\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_INDEX\_TYPE(\_macro)\ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00718\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ int32));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00719\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ int64));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00720\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(std::complex<float16>,\ int32));\ \ \(\backslash\)}}
+\DoxyCodeLine{00721\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(std::complex<float16>,\ int64));\ \ \(\backslash\)}}
+\DoxyCodeLine{00722\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ int32));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00723\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ int64));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00724\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(std::complex<bfloat16>,\ int32));\ \(\backslash\)}}
+\DoxyCodeLine{00725\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(std::complex<bfloat16>,\ int64));\ \(\backslash\)}}
+\DoxyCodeLine{00726\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_INDEX\_TYPE\_BASE(\_macro)}}
+\DoxyCodeLine{00727\ }
+\DoxyCodeLine{00728\ }
+\DoxyCodeLine{00738\ \textcolor{preprocessor}{\#if\ GINKGO\_DPCPP\_SINGLE\_MODE}}
+\DoxyCodeLine{00739\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_AND\_LOCAL\_GLOBAL\_INDEX\_TYPE\_BASE(\ \(\backslash\)}}
+\DoxyCodeLine{00740\ \textcolor{preprocessor}{\ \ \ \ \_macro)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00741\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ int32,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00742\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ int32,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00743\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ int64,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00744\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00745\ \textcolor{preprocessor}{\ \ \ \ \_macro(double,\ int32,\ int32)\ GKO\_NOT\_IMPLEMENTED;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00746\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00747\ \textcolor{preprocessor}{\ \ \ \ \_macro(double,\ int32,\ int64)\ GKO\_NOT\_IMPLEMENTED;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00748\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00749\ \textcolor{preprocessor}{\ \ \ \ \_macro(double,\ int64,\ int64)\ GKO\_NOT\_IMPLEMENTED}}
+\DoxyCodeLine{00750\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00751\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_AND\_LOCAL\_GLOBAL\_INDEX\_TYPE\_BASE(\ \(\backslash\)}}
+\DoxyCodeLine{00752\ \textcolor{preprocessor}{\ \ \ \ \_macro)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00753\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ int32,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00754\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ int32,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00755\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ int64,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00756\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(double,\ int32,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00757\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(double,\ int32,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00758\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(double,\ int64,\ int64)}}
+\DoxyCodeLine{00759\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00760\ }
+\DoxyCodeLine{00761\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_AND\_LOCAL\_GLOBAL\_INDEX\_TYPE(\ \ \(\backslash\)}}
+\DoxyCodeLine{00762\ \textcolor{preprocessor}{\ \ \ \ \_macro)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00763\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ int32,\ int32));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00764\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ int32,\ int64));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00765\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ int64,\ int64));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00766\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ int32,\ int32));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00767\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ int32,\ int64));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00768\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ int64,\ int64));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00769\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_AND\_LOCAL\_GLOBAL\_INDEX\_TYPE\_BASE(\ \(\backslash\)}}
+\DoxyCodeLine{00770\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \_macro)}}
+\DoxyCodeLine{00771\ }
+\DoxyCodeLine{00772\ }
+\DoxyCodeLine{00781\ \textcolor{preprocessor}{\#if\ GINKGO\_DPCPP\_SINGLE\_MODE}}
+\DoxyCodeLine{00782\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_LOCAL\_GLOBAL\_INDEX\_TYPE\_BASE(\ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00783\ \textcolor{preprocessor}{\ \ \ \ \_macro)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00784\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_AND\_LOCAL\_GLOBAL\_INDEX\_TYPE\_BASE(\ \(\backslash\)}}
+\DoxyCodeLine{00785\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \_macro);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00786\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ int32,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00787\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ int32,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00788\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ int64,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00789\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00790\ \textcolor{preprocessor}{\ \ \ \ \_macro(std::complex<double>,\ int32,\ int32)\ GKO\_NOT\_IMPLEMENTED;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00791\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00792\ \textcolor{preprocessor}{\ \ \ \ \_macro(std::complex<double>,\ int32,\ int64)\ GKO\_NOT\_IMPLEMENTED;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00793\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00794\ \textcolor{preprocessor}{\ \ \ \ \_macro(std::complex<double>,\ int64,\ int64)\ GKO\_NOT\_IMPLEMENTED}}
+\DoxyCodeLine{00795\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00796\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_LOCAL\_GLOBAL\_INDEX\_TYPE\_BASE(\ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00797\ \textcolor{preprocessor}{\ \ \ \ \_macro)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00798\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_NON\_COMPLEX\_VALUE\_AND\_LOCAL\_GLOBAL\_INDEX\_TYPE\_BASE(\ \(\backslash\)}}
+\DoxyCodeLine{00799\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \_macro);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00800\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ int32,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00801\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ int32,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00802\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ int64,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00803\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>,\ int32,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00804\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>,\ int32,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00805\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>,\ int64,\ int64)}}
+\DoxyCodeLine{00806\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00807\ }
+\DoxyCodeLine{00808\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_LOCAL\_GLOBAL\_INDEX\_TYPE(\_macro)\ \ \ \(\backslash\)}}
+\DoxyCodeLine{00809\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_LOCAL\_GLOBAL\_INDEX\_TYPE\_BASE(\_macro);\ \(\backslash\)}}
+\DoxyCodeLine{00810\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ int32,\ int32));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00811\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ int32,\ int64));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00812\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ int64,\ int64));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00813\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(std::complex<float16>,\ int32,\ int32));\ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00814\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(std::complex<float16>,\ int32,\ int64));\ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00815\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(std::complex<float16>,\ int64,\ int64));\ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00816\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ int32,\ int32));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00817\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ int32,\ int64));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00818\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ int64,\ int64));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00819\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(std::complex<bfloat16>,\ int32,\ int32));\ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00820\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(std::complex<bfloat16>,\ int32,\ int64));\ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00821\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(std::complex<bfloat16>,\ int64,\ int64))}}
+\DoxyCodeLine{00822\ }
+\DoxyCodeLine{00823\ }
+\DoxyCodeLine{00824\ \textcolor{preprocessor}{\#if\ GINKGO\_DPCPP\_SINGLE\_MODE}}
+\DoxyCodeLine{00825\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_CONVERSION\_BASE(\_macro)\ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00826\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00827\ \textcolor{preprocessor}{\ \ \ \ \_macro(float,\ double)\ GKO\_NOT\_IMPLEMENTED;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00828\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00829\ \textcolor{preprocessor}{\ \ \ \ \_macro(double,\ float)\ GKO\_NOT\_IMPLEMENTED;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00830\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00831\ \textcolor{preprocessor}{\ \ \ \ \_macro(std::complex<float>,\ std::complex<double>)\ GKO\_NOT\_IMPLEMENTED;\ \(\backslash\)}}
+\DoxyCodeLine{00832\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00833\ \textcolor{preprocessor}{\ \ \ \ \_macro(std::complex<double>,\ std::complex<float>)\ GKO\_NOT\_IMPLEMENTED}}
+\DoxyCodeLine{00834\ }
+\DoxyCodeLine{00835\ }
+\DoxyCodeLine{00836\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_CONVERSION\_OR\_COPY\_BASE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{00837\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_CONVERSION\_BASE(\_macro);\ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00838\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ float);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00839\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00840\ \textcolor{preprocessor}{\ \ \ \ \_macro(double,\ double)\ GKO\_NOT\_IMPLEMENTED;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00841\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ std::complex<float>);\ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00842\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00843\ \textcolor{preprocessor}{\ \ \ \ \_macro(std::complex<double>,\ std::complex<double>)\ GKO\_NOT\_IMPLEMENTED}}
+\DoxyCodeLine{00844\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00854\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_CONVERSION\_BASE(\_macro)\ \ \(\backslash\)}}
+\DoxyCodeLine{00855\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ double);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00856\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(double,\ float);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00857\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ std::complex<double>);\ \(\backslash\)}}
+\DoxyCodeLine{00858\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>,\ std::complex<float>)}}
+\DoxyCodeLine{00859\ }
+\DoxyCodeLine{00860\ }
+\DoxyCodeLine{00870\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_CONVERSION\_OR\_COPY\_BASE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{00871\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_CONVERSION\_BASE(\_macro);\ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00872\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ float);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00873\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(double,\ double);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00874\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ std::complex<float>);\ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00875\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>,\ std::complex<double>)}}
+\DoxyCodeLine{00876\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00877\ }
+\DoxyCodeLine{00878\ \textcolor{preprocessor}{\#if\ GINKGO\_DPCPP\_SINGLE\_MODE}}
+\DoxyCodeLine{00879\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_CONVERSION(\_macro)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00880\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ <>\ \_macro(float16,\ double)\ GKO\_NOT\_IMPLEMENTED);\ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00881\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ <>\ \_macro(double,\ float16)\ GKO\_NOT\_IMPLEMENTED);\ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00882\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float,\ float16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00883\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ float));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00884\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(std::complex<float16>,\ std::complex<float>));\ \(\backslash\)}}
+\DoxyCodeLine{00885\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ <>\ \_macro(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00886\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ std::complex<float16>,\ std::complex<double>)\ GKO\_NOT\_IMPLEMENTED);\ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00887\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(std::complex<float>,\ std::complex<float16>));\ \(\backslash\)}}
+\DoxyCodeLine{00888\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ <>\ \_macro(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00889\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ std::complex<double>,\ std::complex<float16>)\ GKO\_NOT\_IMPLEMENTED);\ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00890\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ <>\ \_macro(bfloat16,\ double)\ GKO\_NOT\_IMPLEMENTED);\ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00891\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ <>\ \_macro(double,\ bfloat16)\ GKO\_NOT\_IMPLEMENTED);\ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00892\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(float,\ bfloat16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00893\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ float));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00894\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00895\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<bfloat16>,\ std::complex<float>));\ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00896\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ <>\ \_macro(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00897\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ std::complex<bfloat16>,\ std::complex<double>)\ GKO\_NOT\_IMPLEMENTED);\ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00898\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00899\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<float>,\ std::complex<bfloat16>));\ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00900\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ <>\ \_macro(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00901\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ std::complex<double>,\ std::complex<bfloat16>)\ GKO\_NOT\_IMPLEMENTED);\ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00902\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(GKO\_ADAPT\_HF(template\ \_macro(bfloat16,\ float16)));\ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00903\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(GKO\_ADAPT\_BF(template\ \_macro(float16,\ bfloat16)));\ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00904\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(GKO\_ADAPT\_HF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00905\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<bfloat16>,\ std::complex<float16>)));\ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00906\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(GKO\_ADAPT\_BF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00907\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<float16>,\ std::complex<bfloat16>)));\ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00908\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_CONVERSION\_BASE(\_macro)}}
+\DoxyCodeLine{00909\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00910\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_CONVERSION(\_macro)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00911\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ double));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00912\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(double,\ float16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00913\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float,\ float16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00914\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ float));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00915\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(std::complex<float16>,\ std::complex<float>));\ \(\backslash\)}}
+\DoxyCodeLine{00916\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00917\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<float16>,\ std::complex<double>));\ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00918\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(std::complex<float>,\ std::complex<float16>));\ \(\backslash\)}}
+\DoxyCodeLine{00919\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00920\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<double>,\ std::complex<float16>));\ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00921\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ double));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00922\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(double,\ bfloat16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00923\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(float,\ bfloat16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00924\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ float));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00925\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00926\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<bfloat16>,\ std::complex<float>));\ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00927\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00928\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<bfloat16>,\ std::complex<double>));\ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00929\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00930\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<float>,\ std::complex<bfloat16>));\ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00931\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00932\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<double>,\ std::complex<bfloat16>));\ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00933\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(GKO\_ADAPT\_HF(template\ \_macro(bfloat16,\ float16)));\ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00934\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(GKO\_ADAPT\_BF(template\ \_macro(float16,\ bfloat16)));\ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00935\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(GKO\_ADAPT\_HF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00936\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<bfloat16>,\ std::complex<float16>)));\ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00937\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(GKO\_ADAPT\_BF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00938\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<float16>,\ std::complex<bfloat16>)));\ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00939\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_CONVERSION\_BASE(\_macro)}}
+\DoxyCodeLine{00940\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00941\ }
+\DoxyCodeLine{00942\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_CONVERSION\_OR\_COPY(\_macro)\ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00943\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_CONVERSION(\_macro);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00944\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ float16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00945\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00946\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<float16>,\ std::complex<float16>));\ \ \ \(\backslash\)}}
+\DoxyCodeLine{00947\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ bfloat16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00948\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00949\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<bfloat16>,\ std::complex<bfloat16>));\ \(\backslash\)}}
+\DoxyCodeLine{00950\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ float);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00951\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(double,\ double);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00952\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ std::complex<float>);\ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00953\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>,\ std::complex<double>)}}
+\DoxyCodeLine{00954\ }
+\DoxyCodeLine{00963\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_TYPE\_PAIR\_BASE(\_macro)\ \ \(\backslash\)}}
+\DoxyCodeLine{00964\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ float);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00965\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(double,\ double);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00966\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ float);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00967\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>,\ double);\ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00968\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ std::complex<float>);\ \(\backslash\)}}
+\DoxyCodeLine{00969\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>,\ std::complex<double>)}}
+\DoxyCodeLine{00970\ }
+\DoxyCodeLine{00971\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_TYPE\_PAIR(\_macro)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00972\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ float16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00973\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(std::complex<float16>,\ float16));\ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00974\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00975\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<float16>,\ std::complex<float16>));\ \ \ \(\backslash\)}}
+\DoxyCodeLine{00976\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ bfloat16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00977\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(std::complex<bfloat16>,\ bfloat16));\ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00978\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00979\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<bfloat16>,\ std::complex<bfloat16>));\ \(\backslash\)}}
+\DoxyCodeLine{00980\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_TYPE\_PAIR\_BASE(\_macro)}}
+\DoxyCodeLine{00981\ }
+\DoxyCodeLine{00991\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_COMBINED\_VALUE\_AND\_INDEX\_TYPE\_BASE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{00992\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(char,\ char);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00993\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(int32,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00994\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(int64,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00995\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(unsigned\ int,\ unsigned\ int);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00996\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(unsigned\ long,\ unsigned\ long);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00997\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float,\ float);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00998\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(double,\ double);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00999\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(long\ double,\ long\ double);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01000\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>,\ std::complex<float>);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01001\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>,\ std::complex<double>)}}
+\DoxyCodeLine{01002\ }
+\DoxyCodeLine{01003\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_COMBINED\_VALUE\_AND\_INDEX\_TYPE(\_macro)\ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01004\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16,\ float16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01005\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01006\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<float16>,\ std::complex<float16>));\ \ \ \(\backslash\)}}
+\DoxyCodeLine{01007\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16,\ bfloat16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01008\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01009\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ template\ \_macro(std::complex<bfloat16>,\ std::complex<bfloat16>));\ \(\backslash\)}}
+\DoxyCodeLine{01010\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_COMBINED\_VALUE\_AND\_INDEX\_TYPE\_BASE(\_macro)}}
+\DoxyCodeLine{01011\ }
+\DoxyCodeLine{01020\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_POD\_TYPE\_BASE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{01021\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(float);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01022\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(double);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01023\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<float>);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01024\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(std::complex<double>);\ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01025\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(size\_type);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01026\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(bool);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01027\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01028\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(int64)}}
+\DoxyCodeLine{01029\ }
+\DoxyCodeLine{01030\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_POD\_TYPE(\_macro)\ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01031\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(float16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01032\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_HF(template\ \_macro(std::complex<float16>));\ \ \(\backslash\)}}
+\DoxyCodeLine{01033\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(bfloat16));\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01034\ \textcolor{preprocessor}{\ \ \ \ GKO\_ADAPT\_BF(template\ \_macro(std::complex<bfloat16>));\ \(\backslash\)}}
+\DoxyCodeLine{01035\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_POD\_TYPE\_BASE(\_macro)}}
+\DoxyCodeLine{01036\ }
+\DoxyCodeLine{01045\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_TEMPLATE\_TYPE\_BASE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{01046\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_TYPE\_BASE(\_macro);\ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01047\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_INDEX\_TYPE(\_macro);\ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01048\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(gko::size\_type)}}
+\DoxyCodeLine{01049\ }
+\DoxyCodeLine{01050\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_TEMPLATE\_TYPE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{01051\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_TYPE(\_macro);\ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01052\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_INDEX\_TYPE(\_macro);\ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01053\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(gko::size\_type)}}
+\DoxyCodeLine{01054\ }
+\DoxyCodeLine{01055\ }
+\DoxyCodeLine{01064\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_TEMPLATE\_AND\_INDEX\_TYPE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{01065\ \textcolor{preprocessor}{\ \ \ \ GKO\_INSTANTIATE\_FOR\_EACH\_VALUE\_AND\_INDEX\_TYPE(\_macro);\ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01066\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(int32,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01067\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(int32,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01068\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(int64,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01069\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(int64,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01070\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(gko::size\_type,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01071\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(gko::size\_type,\ int64)}}
+\DoxyCodeLine{01072\ }
+\DoxyCodeLine{01073\ }
+\DoxyCodeLine{01082\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_INT32\_TYPE(\_macro)\ template\ \_macro(int32)}}
+\DoxyCodeLine{01083\ }
+\DoxyCodeLine{01084\ }
+\DoxyCodeLine{01085\ \textcolor{keyword}{namespace\ }detail\ \{}
+\DoxyCodeLine{01086\ }
+\DoxyCodeLine{01087\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{01088\ \textcolor{keyword}{struct\ }is\_supported\_value\_type\ :\ std::false\_type\ \{\};}
+\DoxyCodeLine{01089\ }
+\DoxyCodeLine{01090\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{01091\ \textcolor{keyword}{struct\ }is\_supported\_index\_type\ :\ std::false\_type\ \{\};}
+\DoxyCodeLine{01092\ }
+\DoxyCodeLine{01093\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_HALF}}
+\DoxyCodeLine{01094\ \textcolor{keyword}{template}\ <>}
+\DoxyCodeLine{01095\ \textcolor{keyword}{struct\ }is\_supported\_value\_type<\mbox{\hyperlink{classgko_1_1half}{float16}}>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{01096\ \textcolor{keyword}{template}\ <>}
+\DoxyCodeLine{01097\ \textcolor{keyword}{struct\ }is\_supported\_value\_type<\mbox{\hyperlink{namespacestd}{std}}::complex<float16>>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{01098\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{01099\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_BFLOAT16}}
+\DoxyCodeLine{01100\ \textcolor{keyword}{template}\ <>}
+\DoxyCodeLine{01101\ \textcolor{keyword}{struct\ }is\_supported\_value\_type<\mbox{\hyperlink{classgko_1_1bfloat16}{bfloat16}}>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{01102\ \textcolor{keyword}{template}\ <>}
+\DoxyCodeLine{01103\ \textcolor{keyword}{struct\ }is\_supported\_value\_type<\mbox{\hyperlink{namespacestd}{std}}::complex<bfloat16>>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{01104\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{01105\ \textcolor{keyword}{template}\ <>}
+\DoxyCodeLine{01106\ \textcolor{keyword}{struct\ }is\_supported\_value\_type<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{float}}>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{01107\ \textcolor{keyword}{template}\ <>}
+\DoxyCodeLine{01108\ \textcolor{keyword}{struct\ }is\_supported\_value\_type<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{double}}>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{01109\ \textcolor{keyword}{template}\ <>}
+\DoxyCodeLine{01110\ \textcolor{keyword}{struct\ }is\_supported\_value\_type<\mbox{\hyperlink{namespacestd}{std}}::complex<float>>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{01111\ \textcolor{keyword}{template}\ <>}
+\DoxyCodeLine{01112\ \textcolor{keyword}{struct\ }is\_supported\_value\_type<\mbox{\hyperlink{namespacestd}{std}}::complex<double>>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{01113\ \textcolor{keyword}{template}\ <>}
+\DoxyCodeLine{01114\ \textcolor{keyword}{struct\ }is\_supported\_index\_type<\mbox{\hyperlink{namespacegko_a1ec26caa2379a21a8d0cde611559fff6}{int32}}>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{01115\ \textcolor{keyword}{template}\ <>}
+\DoxyCodeLine{01116\ \textcolor{keyword}{struct\ }is\_supported\_index\_type<\mbox{\hyperlink{namespacegko_a6c57dbf3168b1ecad3ea133aaf2efbc1}{int64}}>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{01117\ }
+\DoxyCodeLine{01118\ }
+\DoxyCodeLine{01119\ \}\ \ \textcolor{comment}{//\ namespace\ detail}}
+\DoxyCodeLine{01120\ }
+\DoxyCodeLine{01121\ }
+\DoxyCodeLine{01122\ \textcolor{comment}{//\ TODO20:\ Replace\ this\ by\ concepts}}
+\DoxyCodeLine{01123\ \textcolor{preprocessor}{\#define\ GKO\_ASSERT\_SUPPORTED\_VALUE\_TYPE\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01124\ \textcolor{preprocessor}{\ \ \ \ static\_assert(::gko::detail::is\_supported\_value\_type<ValueType>::value,\ \(\backslash\)}}
+\DoxyCodeLine{01125\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ "{}Unsupported\ value\ type"{})}}
+\DoxyCodeLine{01126\ }
+\DoxyCodeLine{01127\ \textcolor{comment}{//\ TODO20:\ Replace\ this\ by\ concepts}}
+\DoxyCodeLine{01128\ \textcolor{preprocessor}{\#define\ GKO\_ASSERT\_SUPPORTED\_INDEX\_TYPE\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01129\ \textcolor{preprocessor}{\ \ \ \ static\_assert(::gko::detail::is\_supported\_index\_type<IndexType>::value,\ \(\backslash\)}}
+\DoxyCodeLine{01130\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ "{}Unsupported\ index\ type"{})}}
+\DoxyCodeLine{01131\ }
+\DoxyCodeLine{01132\ \textcolor{preprocessor}{\#define\ GKO\_ASSERT\_SUPPORTED\_VALUE\_AND\_INDEX\_TYPE\ \(\backslash\)}}
+\DoxyCodeLine{01133\ \textcolor{preprocessor}{\ \ \ \ GKO\_ASSERT\_SUPPORTED\_VALUE\_TYPE;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01134\ \textcolor{preprocessor}{\ \ \ \ GKO\_ASSERT\_SUPPORTED\_INDEX\_TYPE}}
+\DoxyCodeLine{01135\ }
+\DoxyCodeLine{01136\ \textcolor{preprocessor}{\#define\ GKO\_ASSERT\_SUPPORTED\_VALUE\_AND\_DIST\_INDEX\_TYPE\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01137\ \textcolor{preprocessor}{\ \ \ \ GKO\_ASSERT\_SUPPORTED\_VALUE\_TYPE;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01138\ \textcolor{preprocessor}{\ \ \ \ static\_assert(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01139\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ ::gko::detail::is\_supported\_index\_type<GlobalIndexType>::value,\ \(\backslash\)}}
+\DoxyCodeLine{01140\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ "{}Unsupported\ global\ index\ type"{});\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01141\ \textcolor{preprocessor}{\ \ \ \ static\_assert(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01142\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ ::gko::detail::is\_supported\_index\_type<LocalIndexType>::value,\ \ \(\backslash\)}}
+\DoxyCodeLine{01143\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ "{}Unsupported\ local\ index\ type"{});\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01144\ \textcolor{preprocessor}{\ \ \ \ static\_assert(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01145\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ sizeof(GlobalIndexType)\ >=\ sizeof(LocalIndexType),\ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01146\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ "{}global\ index\ type\ must\ not\ be\ smaller\ than\ local\ index\ type"{})}}
+\DoxyCodeLine{01147\ }
+\DoxyCodeLine{01148\ }
+\DoxyCodeLine{01152\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ IndexType>}
+\DoxyCodeLine{01153\ \textcolor{keyword}{inline}\ \textcolor{keyword}{constexpr}\ GKO\_ATTRIBUTES\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{IndexType}}\ \mbox{\hyperlink{namespacegko_afec01a3afbf68d99fc0f886c51bdc713}{invalid\_index}}()}
+\DoxyCodeLine{01154\ \{}
+\DoxyCodeLine{01155\ \ \ \ \ \textcolor{keyword}{static\_assert}(std::is\_signed<IndexType>::value,}
+\DoxyCodeLine{01156\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}IndexType\ needs\ to\ be\ signed"{}});}
+\DoxyCodeLine{01157\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{IndexType}}\textcolor{keyword}{>}(-\/1);}
+\DoxyCodeLine{01158\ \}}
+\DoxyCodeLine{01159\ }
+\DoxyCodeLine{01160\ }
+\DoxyCodeLine{01161\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko_1_1mpi}{mpi}}\ \{}
+\DoxyCodeLine{01162\ }
+\DoxyCodeLine{01163\ }
+\DoxyCodeLine{01169\ \textcolor{keyword}{using\ }comm\_index\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{int}};}
+\DoxyCodeLine{01170\ }
+\DoxyCodeLine{01171\ }
+\DoxyCodeLine{01172\ \}\ \ \textcolor{comment}{//\ namespace\ mpi}}
+\DoxyCodeLine{01173\ }
+\DoxyCodeLine{01174\ }
+\DoxyCodeLine{01175\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko_1_1distributed}{distributed}}\ \{}
+\DoxyCodeLine{01176\ }
+\DoxyCodeLine{01177\ }
+\DoxyCodeLine{01181\ \textcolor{keyword}{using\ }mpi::comm\_index\_type;}
+\DoxyCodeLine{01182\ }
+\DoxyCodeLine{01183\ }
+\DoxyCodeLine{01193\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_FOR\_EACH\_LOCAL\_GLOBAL\_INDEX\_TYPE(\_macro)\ \(\backslash\)}}
+\DoxyCodeLine{01194\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(int32,\ int32);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01195\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(int32,\ int64);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{01196\ \textcolor{preprocessor}{\ \ \ \ template\ \_macro(int64,\ int64)}}
+\DoxyCodeLine{01197\ }
+\DoxyCodeLine{01198\ }
+\DoxyCodeLine{01199\ \}\ \ \textcolor{comment}{//\ namespace\ distributed}}
+\DoxyCodeLine{01200\ }
+\DoxyCodeLine{01201\ }
+\DoxyCodeLine{01202\ \textcolor{keyword}{namespace\ }experimental\ \{}
+\DoxyCodeLine{01203\ }
+\DoxyCodeLine{01204\ }
+\DoxyCodeLine{01211\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko_1_1mpi}{mpi}}\ =\ \mbox{\hyperlink{namespacegko_1_1mpi}{gko::mpi}};\ \ \textcolor{comment}{//\ NOLINT(misc-\/unused-\/alias-\/decls)}}
+\DoxyCodeLine{01212\ }
+\DoxyCodeLine{01213\ }
+\DoxyCodeLine{01220\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko_1_1distributed}{distributed}}\ =\ \mbox{\hyperlink{namespacegko_1_1distributed}{gko::distributed}};\ \ \textcolor{comment}{//\ NOLINT(misc-\/unused-\/alias-\/decls)}}
+\DoxyCodeLine{01221\ }
+\DoxyCodeLine{01222\ }
+\DoxyCodeLine{01223\ \}\ \ \textcolor{comment}{//\ namespace\ experimental}}
+\DoxyCodeLine{01224\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
+\DoxyCodeLine{01225\ }
+\DoxyCodeLine{01226\ }
+\DoxyCodeLine{01227\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_PUBLIC\_CORE\_BASE\_TYPES\_HPP\_}}
+
+\end{DoxyCode}

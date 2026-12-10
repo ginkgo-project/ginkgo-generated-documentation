@@ -1,4 +1,6 @@
 var searchData=
 [
-  ['openmp_20executor_3086',['OpenMP Executor',['../group__exec__omp.html',1,'']]]
+  ['matrix_20formats_0',['SpMV employing different Matrix formats',['../group__mat__formats.html',1,'']]],
+  ['multigrid_1',['Multigrid',['../group__Multigrid.html',1,'']]],
+  ['multigrid_20level_2',['Multigrid Level',['../group__MultigridLevel.html',1,'']]]
 ];

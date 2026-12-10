@@ -1,43 +1,52 @@
-The minimal C\+U\+DA solver example..
+\chapter{The minimal-\/cuda-\/solver program}
+\hypertarget{minimal_cuda_solver}{}\label{minimal_cuda_solver}\index{The minimal-\/cuda-\/solver program@{The minimal-\/cuda-\/solver program}}
+The minimal CUDA solver example.
 
 This example depends on simple-\/solver.
 
- \label{_minimal_cuda_solver_Intro}%
- \label{_minimal_cuda_solver_Introduction}%
+ \label{minimal_cuda_solver_minimal_cuda_solver_Intro}%
+\Hypertarget{minimal_cuda_solver_minimal_cuda_solver_Intro}%
+ \label{minimal_cuda_solver_minimal_cuda_solver_Introduction}%
+\Hypertarget{minimal_cuda_solver_minimal_cuda_solver_Introduction}%
 \doxysection*{Introduction}
 
-This is a minimal example that solves a system with Ginkgo. The matrix, right hand side and initial guess are read from standard input, and the result is written to standard output. The system matrix is stored in C\+SR format, and the system solved using the CG method, preconditioned with the block-\/\+Jacobi preconditioner. All computations are done on the G\+PU.
+This is a minimal example that solves a system with Ginkgo. The matrix, right hand side and initial guess are read from standard input, and the result is written to standard output. The system matrix is stored in CSR format, and the system solved using the CG method, preconditioned with the block-\/\+Jacobi preconditioner. All computations are done on the GPU.
 
 The easiest way to use the example data from the data/ folder is to concatenate the matrix, the right hand side and the initial solution (in that exact order), and pipe the result to the minimal\+\_\+solver\+\_\+cuda executable\+:
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{cat data/A.mtx data/b.mtx data/x0.mtx | ./minimal-\/cuda-\/\mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}}
+\DoxyCodeLine{cat\ data/A.mtx\ data/b.mtx\ data/x0.mtx\ |\ ./minimal-\/cuda-\/\mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}}
+
 \end{DoxyCode}
 
 
-\label{_minimal_cuda_solver_Abouttheexample}%
+\label{minimal_cuda_solver_minimal_cuda_solver_Abouttheexample}%
+\Hypertarget{minimal_cuda_solver_minimal_cuda_solver_Abouttheexample}%
 \doxysubsubsection*{About the example }
 
-\label{_minimal_cuda_solver_CommProg}%
+\label{minimal_cuda_solver_minimal_cuda_solver_CommProg}%
+\Hypertarget{minimal_cuda_solver_minimal_cuda_solver_CommProg}%
  \doxysection*{The commented program}
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <iostream>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <iostream>}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <ginkgo/ginkgo.hpp>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <ginkgo/ginkgo.hpp>}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keywordtype}{int} main()}
+\DoxyCodeLine{\textcolor{keywordtype}{int}\ main()}
 \DoxyCodeLine{\{}
+
 \end{DoxyCode}
 
 
-Instantiate a C\+U\+DA executor
+Instantiate a CUDA executor
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} gpu = \mbox{\hyperlink{classgko_1_1CudaExecutor_a6c423656c7c0eb53810cb77bb4a66d15}{gko::CudaExecutor::create}}(0, \mbox{\hyperlink{classgko_1_1OmpExecutor_a8930142a1913bcbcac4fb6c917f930d9}{gko::OmpExecutor::create}}());}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ gpu\ =\ \mbox{\hyperlink{classgko_1_1CudaExecutor_a075a1957241de65c0cad59f9534430a2}{gko::CudaExecutor::create}}(0,\ \mbox{\hyperlink{classgko_1_1OmpExecutor_af977cb680e0427ca4eb71eb7b1266211}{gko::OmpExecutor::create}}());}
+
 \end{DoxyCode}
 
 
@@ -45,9 +54,10 @@ Read data
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} A = gko::read<gko::matrix::Csr<>>(std::cin, gpu);}
-\DoxyCodeLine{\textcolor{keyword}{auto} b = gko::read<gko::matrix::MultiVector<>>(std::cin, gpu);}
-\DoxyCodeLine{\textcolor{keyword}{auto} x = gko::read<gko::matrix::MultiVector<>>(std::cin, gpu);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ A\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::read<gko::matrix::Csr<>}}>(std::cin,\ gpu);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ b\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::read<gko::matrix::MultiVector<>}}>(std::cin,\ gpu);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ x\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::read<gko::matrix::MultiVector<>}}>(std::cin,\ gpu);}
+
 \end{DoxyCode}
 
 
@@ -55,13 +65,14 @@ Create the solver
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}} =}
-\DoxyCodeLine{    \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<>::build}}()}
-\DoxyCodeLine{        .with\_preconditioner(\mbox{\hyperlink{classgko_1_1preconditioner_1_1Jacobi}{gko::preconditioner::Jacobi<>::build}}())}
-\DoxyCodeLine{        .with\_criteria(}
-\DoxyCodeLine{            gko::stop::Iteration::build().with\_max\_iters(20u),}
-\DoxyCodeLine{            \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{gko::stop::ResidualNorm<>::build}}().with\_reduction\_factor(1e-\/15))}
-\DoxyCodeLine{        .on(gpu);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}\ =}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<>::build}}()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ .with\_preconditioner(\mbox{\hyperlink{classgko_1_1preconditioner_1_1Jacobi}{gko::preconditioner::Jacobi<>::build}}())}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ .with\_criteria(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ gko::stop::Iteration::build().with\_max\_iters(20u),}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{gko::stop::ResidualNorm<>::build}}().with\_reduction\_factor(1e-\/15))}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ .on(gpu);}
+
 \end{DoxyCode}
 
 
@@ -69,7 +80,8 @@ Solve system
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}-\/>generate(\mbox{\hyperlink{namespacegko_acbd3fd6d07e498892881e8e2ab0b4167}{give}}(A))-\/>apply(b, x);}
+\DoxyCodeLine{\mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}-\/>generate(\mbox{\hyperlink{namespacegko_abc3b2c363d6eb3d9837a6d9efa589844}{give}}(A))-\/>apply(b,\ x);}
+
 \end{DoxyCode}
 
 
@@ -77,18 +89,20 @@ Write result
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    \mbox{\hyperlink{namespacegko_a577a2f0345ee607f64277b3364b6431b}{write}}(std::cout, x);}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{namespacegko_af82d8f7795fefcf5f38a38895e316c02}{write}}(std::cout,\ x);}
 \DoxyCodeLine{\}}
+
 \end{DoxyCode}
- \label{_minimal_cuda_solver_Results}%
+ \label{minimal_cuda_solver_minimal_cuda_solver_Results}%
+\Hypertarget{minimal_cuda_solver_minimal_cuda_solver_Results}%
 \doxysection*{Results}
 
 The following is the expected result when using the data contained in the folder {\ttfamily data} as input\+:
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\%\%MatrixMarket matrix \mbox{\hyperlink{namespacegko_ae749a5ea11a93c1bcc9158d9a6e9fb68af1f713c9e000f5d3f280adbd124df4f5}{array}} \mbox{\hyperlink{namespacegko_af21648097306adbabc6234b4609ce297}{real}} general}
-\DoxyCodeLine{19 1}
+\DoxyCodeLine{\%\%MatrixMarket\ matrix\ \mbox{\hyperlink{namespacegko_ae749a5ea11a93c1bcc9158d9a6e9fb68af1f713c9e000f5d3f280adbd124df4f5}{array}}\ \mbox{\hyperlink{namespacegko_af21648097306adbabc6234b4609ce297}{real}}\ general}
+\DoxyCodeLine{19\ 1}
 \DoxyCodeLine{0.252218}
 \DoxyCodeLine{0.108645}
 \DoxyCodeLine{0.0662811}
@@ -108,37 +122,41 @@ The following is the expected result when using the data contained in the folder
 \DoxyCodeLine{0.0107016}
 \DoxyCodeLine{0.0121141}
 \DoxyCodeLine{0.0123025}
+
 \end{DoxyCode}
 
 
-\label{_minimal_cuda_solver_Commentsaboutprogramminganddebugging}%
+\label{minimal_cuda_solver_minimal_cuda_solver_Commentsaboutprogramminganddebugging}%
+\Hypertarget{minimal_cuda_solver_minimal_cuda_solver_Commentsaboutprogramminganddebugging}%
 \doxysubsubsection*{Comments about programming and debugging }
 
-\label{_minimal_cuda_solver_PlainProg}%
+\label{minimal_cuda_solver_minimal_cuda_solver_PlainProg}%
+\Hypertarget{minimal_cuda_solver_minimal_cuda_solver_PlainProg}%
  \doxysection*{The plain program}
 
 
 \begin{DoxyCodeInclude}{0}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <iostream>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <iostream>}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <ginkgo/ginkgo.hpp>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <ginkgo/ginkgo.hpp>}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keywordtype}{int} main()}
+\DoxyCodeLine{\textcolor{keywordtype}{int}\ main()}
 \DoxyCodeLine{\{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} gpu = \mbox{\hyperlink{classgko_1_1CudaExecutor_a6c423656c7c0eb53810cb77bb4a66d15}{gko::CudaExecutor::create}}(0, \mbox{\hyperlink{classgko_1_1OmpExecutor_a8930142a1913bcbcac4fb6c917f930d9}{gko::OmpExecutor::create}}());}
-\DoxyCodeLine{    \textcolor{keyword}{auto} A = gko::read<gko::matrix::Csr<>>(std::cin, gpu);}
-\DoxyCodeLine{    \textcolor{keyword}{auto} b = gko::read<gko::matrix::MultiVector<>>(std::cin, gpu);}
-\DoxyCodeLine{    \textcolor{keyword}{auto} x = gko::read<gko::matrix::MultiVector<>>(std::cin, gpu);}
-\DoxyCodeLine{    \textcolor{keyword}{auto} \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}} =}
-\DoxyCodeLine{        \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<>::build}}()}
-\DoxyCodeLine{            .with\_preconditioner(\mbox{\hyperlink{classgko_1_1preconditioner_1_1Jacobi}{gko::preconditioner::Jacobi<>::build}}())}
-\DoxyCodeLine{            .with\_criteria(}
-\DoxyCodeLine{                gko::stop::Iteration::build().with\_max\_iters(20u),}
-\DoxyCodeLine{                \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{gko::stop::ResidualNorm<>::build}}().with\_reduction\_factor(1e-\/15))}
-\DoxyCodeLine{            .on(gpu);}
-\DoxyCodeLine{    \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}-\/>generate(\mbox{\hyperlink{namespacegko_acbd3fd6d07e498892881e8e2ab0b4167}{give}}(A))-\/>apply(b, x);}
-\DoxyCodeLine{    \mbox{\hyperlink{namespacegko_a577a2f0345ee607f64277b3364b6431b}{write}}(std::cout, x);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ gpu\ =\ \mbox{\hyperlink{classgko_1_1CudaExecutor_a075a1957241de65c0cad59f9534430a2}{gko::CudaExecutor::create}}(0,\ \mbox{\hyperlink{classgko_1_1OmpExecutor_af977cb680e0427ca4eb71eb7b1266211}{gko::OmpExecutor::create}}());}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ A\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::read<gko::matrix::Csr<>}}>(std::cin,\ gpu);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ b\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::read<gko::matrix::MultiVector<>}}>(std::cin,\ gpu);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ x\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::read<gko::matrix::MultiVector<>}}>(std::cin,\ gpu);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}\ =}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<>::build}}()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ .with\_preconditioner(\mbox{\hyperlink{classgko_1_1preconditioner_1_1Jacobi}{gko::preconditioner::Jacobi<>::build}}())}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ .with\_criteria(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ gko::stop::Iteration::build().with\_max\_iters(20u),}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{gko::stop::ResidualNorm<>::build}}().with\_reduction\_factor(1e-\/15))}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ .on(gpu);}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}-\/>generate(\mbox{\hyperlink{namespacegko_abc3b2c363d6eb3d9837a6d9efa589844}{give}}(A))-\/>apply(b,\ x);}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{namespacegko_af82d8f7795fefcf5f38a38895e316c02}{write}}(std::cout,\ x);}
 \DoxyCodeLine{\}}
+
 \end{DoxyCodeInclude}
  

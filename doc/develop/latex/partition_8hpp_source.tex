@@ -1,0 +1,130 @@
+\doxysection{partition.\+hpp}
+\hypertarget{partition_8hpp_source}{}\label{partition_8hpp_source}\index{ginkgo/core/distributed/partition.hpp@{ginkgo/core/distributed/partition.hpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//\ SPDX-\/FileCopyrightText:\ 2017\ -\/\ 2026\ The\ Ginkgo\ authors}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ SPDX-\/License-\/Identifier:\ BSD-\/3-\/Clause}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ GKO\_PUBLIC\_CORE\_DISTRIBUTED\_PARTITION\_HPP\_}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ GKO\_PUBLIC\_CORE\_DISTRIBUTED\_PARTITION\_HPP\_}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/array.hpp>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/polymorphic\_object.hpp>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/segmented\_array.hpp>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/types.hpp>}}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko}{gko}}\ \{}
+\DoxyCodeLine{00021\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko_1_1distributed}{distributed}}\ \{}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00078\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ LocalIndexType\ =\ \textcolor{keywordtype}{int}32,\ \textcolor{keyword}{typename}\ GlobalIndexType\ =\ \textcolor{keywordtype}{int}64>}
+\DoxyCodeLine{00079\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{Partition}}}
+\DoxyCodeLine{00080\ \ \ \ \ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1PolymorphicObject}{PolymorphicObject}},}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1EnableCloneable}{EnableCloneable}}<Partition<LocalIndexType,\ GlobalIndexType>>\ \{}
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1EnableCloneable}{EnableCloneable}}<\mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{Partition}}>;}
+\DoxyCodeLine{00083\ \ \ \ \ \textcolor{keyword}{static\_assert}(\textcolor{keyword}{sizeof}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GlobalIndexType}})\ >=\ \textcolor{keyword}{sizeof}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}}),}
+\DoxyCodeLine{00084\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}GlobalIndexType\ must\ be\ at\ least\ as\ large\ as\ "{}}}
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}LocalIndexType"{}});}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00088\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1ConvertibleTo}{ConvertibleTo}}<\mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{Partition}}>::convert\_to;}
+\DoxyCodeLine{00089\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1ConvertibleTo}{ConvertibleTo}}<\mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{Partition}}>::move\_to;}
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00091\ \ \ \ \ \textcolor{keyword}{using\ }local\_index\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}};}
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{keyword}{using\ }global\_index\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GlobalIndexType}};}
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{keywordtype}{void}\ convert\_to(\mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{Partition}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result}})\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keywordtype}{void}\ move\_to(\mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{Partition}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result}})\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00097\ }
+\DoxyCodeLine{00103\ \ \ \ \ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_abbf001126f68f422320047fbe859cc99}{get\_size}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ size\_;\ \}}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00111\ \ \ \ \ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_aa1b04e5a8a34e6df194503eb1758d866}{get\_num\_ranges}}()\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}}
+\DoxyCodeLine{00112\ \ \ \ \ \{}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ offsets\_.\mbox{\hyperlink{classgko_1_1array_ad38e4c252d698a4581ffa0833ab98c3f}{get\_size}}()\ -\/\ 1;}
+\DoxyCodeLine{00114\ \ \ \ \ \}}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00121\ \ \ \ \ comm\_index\_type\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_ab7d9728ff8d18b549276a8f83ed4f083}{get\_num\_parts}}()\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}\ \{\ \textcolor{keywordflow}{return}\ num\_parts\_;\ \}}
+\DoxyCodeLine{00122\ }
+\DoxyCodeLine{00136\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_aa2c8dd0757559fb8e14e5708bd5aeb24}{equals}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{Partition}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{other}})\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00143\ \ \ \ \ comm\_index\_type\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_a096f63a2e77dbeb4c09ad22c51ad10e0}{get\_num\_empty\_parts}}()\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}}
+\DoxyCodeLine{00144\ \ \ \ \ \{}
+\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ num\_empty\_parts\_;}
+\DoxyCodeLine{00146\ \ \ \ \ \}}
+\DoxyCodeLine{00147\ }
+\DoxyCodeLine{00155\ \ \ \ \ \textcolor{keyword}{const}\ global\_index\_type*\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_a127572af2c57cd1597fb7f1b4e7291fc}{get\_range\_bounds}}()\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}}
+\DoxyCodeLine{00156\ \ \ \ \ \{}
+\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ offsets\_.\mbox{\hyperlink{classgko_1_1array_a699ce7bef6d2838c8acd10d04f775e2a}{get\_const\_data}}();}
+\DoxyCodeLine{00158\ \ \ \ \ \}}
+\DoxyCodeLine{00159\ }
+\DoxyCodeLine{00167\ \ \ \ \ \textcolor{keyword}{const}\ comm\_index\_type*\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_a373856f7f1e282adb595e84f05170a31}{get\_part\_ids}}()\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}}
+\DoxyCodeLine{00168\ \ \ \ \ \{}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ part\_ids\_.\mbox{\hyperlink{classgko_1_1array_a699ce7bef6d2838c8acd10d04f775e2a}{get\_const\_data}}();}
+\DoxyCodeLine{00170\ \ \ \ \ \}}
+\DoxyCodeLine{00171\ }
+\DoxyCodeLine{00185\ \ \ \ \ \textcolor{keyword}{const}\ local\_index\_type*\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_a967e56ad2dd86ed951476fec768ea89a}{get\_range\_starting\_indices}}()\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}}
+\DoxyCodeLine{00186\ \ \ \ \ \{}
+\DoxyCodeLine{00187\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ starting\_indices\_.\mbox{\hyperlink{classgko_1_1array_a699ce7bef6d2838c8acd10d04f775e2a}{get\_const\_data}}();}
+\DoxyCodeLine{00188\ \ \ \ \ \}}
+\DoxyCodeLine{00189\ }
+\DoxyCodeLine{00196\ \ \ \ \ \textcolor{keyword}{const}\ local\_index\_type*\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_ae6a79f01028f77496a2d5cf6225f5359}{get\_part\_sizes}}()\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}}}
+\DoxyCodeLine{00197\ \ \ \ \ \{}
+\DoxyCodeLine{00198\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ part\_sizes\_.\mbox{\hyperlink{classgko_1_1array_a699ce7bef6d2838c8acd10d04f775e2a}{get\_const\_data}}();}
+\DoxyCodeLine{00199\ \ \ \ \ \}}
+\DoxyCodeLine{00200\ }
+\DoxyCodeLine{00209\ \ \ \ \ local\_index\_type\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_a636c27fd6cee695526dd2efbf3189d5b}{get\_part\_size}}(comm\_index\_type\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{part}})\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00210\ }
+\DoxyCodeLine{00216\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structgko_1_1segmented__array}{segmented\_array<size\_type>}}\&\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_ac2ee1027617f03b7edb6ffa63521e7c7}{get\_ranges\_by\_part}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00217\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00218\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ ranges\_by\_part\_;}
+\DoxyCodeLine{00219\ \ \ \ \ \}}
+\DoxyCodeLine{00220\ }
+\DoxyCodeLine{00226\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_a187b8b9c777680511b25e01710f02be3}{has\_connected\_parts}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00227\ }
+\DoxyCodeLine{00235\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_a1317294189e879fbc3ac686e1946b8d9}{has\_ordered\_parts}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00236\ }
+\DoxyCodeLine{00246\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Partition>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_ae677b024f29cb2b948b33e49fdd0d8ca}{build\_from\_mapping}}(}
+\DoxyCodeLine{00247\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00248\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1array}{array<comm\_index\_type>}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{mapping}},\ comm\_index\_type\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{num\_parts}});}
+\DoxyCodeLine{00249\ }
+\DoxyCodeLine{00263\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Partition>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_a42db589c3e32740c803c2d57f1edeb74}{build\_from\_contiguous}}(}
+\DoxyCodeLine{00264\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00265\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1array}{array<global\_index\_type>}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ranges}},}
+\DoxyCodeLine{00266\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1array}{array<comm\_index\_type>}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{part\_ids}}\ =\ \{\});}
+\DoxyCodeLine{00267\ }
+\DoxyCodeLine{00279\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Partition>\ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition_a4e7dcf8584fbc48e5bf5a938f3690980}{build\_from\_global\_size\_uniform}}(}
+\DoxyCodeLine{00280\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,\ comm\_index\_type\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{num\_parts}},}
+\DoxyCodeLine{00281\ \ \ \ \ \ \ \ \ global\_index\_type\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{global\_size}});}
+\DoxyCodeLine{00282\ }
+\DoxyCodeLine{00283\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00284\ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{Partition}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00285\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm\_index\_type\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{num\_parts}}\ =\ 0,\ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{num\_ranges}}\ =\ 0);}
+\DoxyCodeLine{00286\ }
+\DoxyCodeLine{00287\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Partition>\ create(}
+\DoxyCodeLine{00288\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,\ comm\_index\_type\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{num\_parts}}\ =\ 0,}
+\DoxyCodeLine{00289\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{num\_ranges}}\ =\ 0);}
+\DoxyCodeLine{00290\ }
+\DoxyCodeLine{00296\ \ \ \ \ \textcolor{keywordtype}{void}\ finalize\_construction();}
+\DoxyCodeLine{00297\ }
+\DoxyCodeLine{00298\ \ \ \ \ comm\_index\_type\ num\_parts\_;}
+\DoxyCodeLine{00299\ \ \ \ \ comm\_index\_type\ num\_empty\_parts\_;}
+\DoxyCodeLine{00300\ \ \ \ \ global\_index\_type\ size\_;}
+\DoxyCodeLine{00301\ \ \ \ \ \mbox{\hyperlink{classgko_1_1array}{array<global\_index\_type>}}\ offsets\_;}
+\DoxyCodeLine{00302\ \ \ \ \ \mbox{\hyperlink{classgko_1_1array}{array<local\_index\_type>}}\ starting\_indices\_;}
+\DoxyCodeLine{00303\ \ \ \ \ \mbox{\hyperlink{classgko_1_1array}{array<local\_index\_type>}}\ part\_sizes\_;}
+\DoxyCodeLine{00304\ \ \ \ \ \mbox{\hyperlink{classgko_1_1array}{array<comm\_index\_type>}}\ part\_ids\_;}
+\DoxyCodeLine{00305\ \ \ \ \ \mbox{\hyperlink{structgko_1_1segmented__array}{segmented\_array<size\_type>}}\ ranges\_by\_part\_;}
+\DoxyCodeLine{00306\ \};}
+\DoxyCodeLine{00307\ }
+\DoxyCodeLine{00308\ }
+\DoxyCodeLine{00309\ \}\ \ \textcolor{comment}{//\ namespace\ distributed}}
+\DoxyCodeLine{00310\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
+\DoxyCodeLine{00311\ }
+\DoxyCodeLine{00312\ }
+\DoxyCodeLine{00313\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_PUBLIC\_CORE\_DISTRIBUTED\_PARTITION\_HPP\_}}
+
+\end{DoxyCode}

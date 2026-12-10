@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['batched_20linear_20operators_3074',['Batched Linear Operators',['../group__BatchLinOp.html',1,'']]]
+  ['algorithms_0',['Reordering Algorithms',['../group__reorder.html',1,'']]]
 ];

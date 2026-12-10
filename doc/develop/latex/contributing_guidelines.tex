@@ -1,133 +1,196 @@
-We are glad that you are interested in contributing to Ginkgo. Please have a look at our coding guidelines before proposing a pull request.\hypertarget{contributing_guidelines_autotoc_md18}{}\doxysection{Table of Contents}\label{contributing_guidelines_autotoc_md18}
-\href{\#most-important-stuff-a-tldr}{\texttt{ Most Important stuff}}
+\chapter{Contributing guidelines}
+\hypertarget{contributing_guidelines}{}\label{contributing_guidelines}\index{Contributing guidelines@{Contributing guidelines}}
+We are glad that you are interested in contributing to Ginkgo. Please have a look at our coding guidelines before proposing a pull request.\hypertarget{contributing_guidelines_autotoc_md30}{}\doxysection{\texorpdfstring{Table of Contents}{Table of Contents}}\label{contributing_guidelines_autotoc_md30}
+Most Important stuff
 
-\href{\#project-structure}{\texttt{ Project Structure}}
+Adding yourself as a contributor
+
+Project Structure
 \begin{DoxyItemize}
-\item \href{\#extended-header-files}{\texttt{ Extended header files}}
-\item \href{\#using-library-classes}{\texttt{ Using library classes}}
+\item Adding kernels
+\item Extended header files
+\item Using library classes
 \end{DoxyItemize}
 
-\href{\#git-related}{\texttt{ Git related}}
+Git related
 \begin{DoxyItemize}
-\item \href{\#our-git-workflow}{\texttt{ Our git Workflow}}
-\item \href{\#writing-good-commit-messages}{\texttt{ Writing good commit messages}}
-\item \href{\#creating-reviewing-and-merging-pull-requests}{\texttt{ Creating, Reviewing and Merging Pull Requests}}
+\item Our git Workflow
+\item Writing good commit messages
+\item Creating, Reviewing and Merging Pull Requests
 \end{DoxyItemize}
 
-\href{\#code-style}{\texttt{ Code Style}}
+Code Style
 \begin{DoxyItemize}
-\item \href{\#automatic-code-formatting}{\texttt{ Automatic code formatting}}
-\item \href{\#naming-scheme}{\texttt{ Naming Scheme}}
-\item \href{\#whitespace}{\texttt{ Whitespace}}
-\item \href{\#include-statement-grouping}{\texttt{ Include statement grouping}}
-\item \href{\#other-code-formatting-not-handled-by-clangformat}{\texttt{ Other Code Formatting not handled by Clang\+Format}}
-\item \href{\#cmake-coding-style}{\texttt{ C\+Make coding style}}
+\item Automatic code formatting
+\item Naming Scheme
+\item Whitespace
+\item Include statement grouping
+\item Other Code Formatting not handled by Clang\+Format
+\item CMake coding style
 \end{DoxyItemize}
 
-\href{\#helper-scripts}{\texttt{ Helper Scripts}}
+Helper Scripts
 \begin{DoxyItemize}
-\item \href{\#create-a-new-algorithm}{\texttt{ Create a new algorithm}}
-\item \href{\#converting-cuda-code-to-hip-code}{\texttt{ Converting C\+U\+DA code to H\+IP code}}
+\item Create a new algorithm
+\item Converting CUDA code to HIP code
 \end{DoxyItemize}
 
-\href{\#writing-tests}{\texttt{ Writing Tests}}
+Writing Tests
 \begin{DoxyItemize}
-\item \href{\#testing-know-how}{\texttt{ Testing know-\/how}}
-\item \href{\#some-general-rules}{\texttt{ Some general rules}}
-\item \href{\#writing-tests-for-kernels}{\texttt{ Writing tests for kernels}}
+\item Testing know-\/how
+\item Some general rules
+\item Writing tests for kernels
 \end{DoxyItemize}
 
-\href{\#documentation-style}{\texttt{ Documentation style}}
+Documentation style
 \begin{DoxyItemize}
-\item \href{\#developer-targeted-notes}{\texttt{ Developer targeted notes}}
-\item \href{\#whitespaces}{\texttt{ Whitespaces}}
-\item \href{\#documenting-examples}{\texttt{ Documenting examples}}
+\item Developer targeted notes
+\item Whitespaces
+\item Documenting examples
 \end{DoxyItemize}
 
-\href{\#other-programming-comments}{\texttt{ Other programming comments}}
+Other programming comments
 \begin{DoxyItemize}
-\item \href{\#c-standard-stream-objects}{\texttt{ C++ standard stream objects}}
-\item \href{\#warnings}{\texttt{ Warnings}}
-\item \href{\#avoiding-circular-dependencies}{\texttt{ Avoiding circular dependencies}}
-\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md19}{}\doxysection{Most important stuff (\+A T\+L;\+D\+R)}\label{contributing_guidelines_autotoc_md19}
+\item C++ standard stream objects
+\item Warnings
+\item Avoiding circular dependencies
+\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md31}{}\doxysection{\texorpdfstring{Most important stuff (\+A TL;\+DR)}{Most important stuff (A TL;DR)}}\label{contributing_guidelines_autotoc_md31}
 
 \begin{DoxyItemize}
-\item {\ttfamily G\+I\+N\+K\+G\+O\+\_\+\+D\+E\+V\+E\+L\+\_\+\+T\+O\+O\+LS} needs to be set to {\ttfamily on} to commit. This requires {\ttfamily clang-\/format} to be installed. See \href{\#automatic-code-formatting}{\texttt{ Automatic code formatting}} for more details. Once installed, you can run {\ttfamily make format} in your {\ttfamily build/} folder to automatically format your modified files. As {\ttfamily make format} unstages your files post-\/formatting, you must stage the files again once you have verified that {\ttfamily make format} has done the appropriate formatting, before committing the files.
-\item See \href{\#our-git-workflow}{\texttt{ Our git workflow}} to get a quick overview of our workflow.
-\item See \href{\#creating-reviewing-and-merging-pull-requests}{\texttt{ Creating, Reviewing and Merging Pull Requests}} on how to create a Pull request.
-\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md20}{}\doxysection{Project structure}\label{contributing_guidelines_autotoc_md20}
-Ginkgo is divided into a {\ttfamily core} module with common functionalities independent of the architecture, and several kernel modules ({\ttfamily reference}, {\ttfamily omp}, {\ttfamily cuda}, {\ttfamily hip}, {\ttfamily dpcpp}) which contain low-\/level computational routines for each supported architecture.\hypertarget{contributing_guidelines_autotoc_md21}{}\doxysubsection{Extended header files}\label{contributing_guidelines_autotoc_md21}
-Some header files from the core module have to be extended to include special functionality for specific architectures. An example of this is {\ttfamily \mbox{\hyperlink{math_8hpp_source}{core/base/math.\+hpp}}}, which has a G\+PU counterpart in {\ttfamily cuda/base/math.\+hpp}. For such files you should always include the version from the module you are working on, and this file will internally include its {\ttfamily core} counterpart.\hypertarget{contributing_guidelines_autotoc_md22}{}\doxysubsection{Using library classes}\label{contributing_guidelines_autotoc_md22}
-You can use and call functions of existing classes inside a kernel (that are defined and not just declared in a header file), however, you are not allowed to create new instances of a polymorphic class inside a kernel (or in general inside any kernel module like cuda/hip/omp/reference) as this creates circular dependencies between the {\ttfamily core} and the backend library. With this in mind, our CI contains a job which checks if such a circular dependency exists. These checks can be run manually using the {\ttfamily -\/D\+G\+I\+N\+K\+G\+O\+\_\+\+C\+H\+E\+C\+K\+\_\+\+C\+I\+R\+C\+U\+L\+A\+R\+\_\+\+D\+E\+PS=ON} option in the C\+Make configuration.
+\item Install \href{https://pre-commit.com/}{\texttt{ pre-\/commit}} and configure Ginkgo with {\ttfamily -\/DGINKGO\+\_\+\+DEVEL\+\_\+\+TOOLS=ON}, which installs the git hooks that format your changes when you commit. See Automatic code formatting for more details.
+\item See Our git workflow to get a quick overview of our workflow.
+\item See Creating, Reviewing and Merging Pull Requests on how to create a Pull request.
+\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md32}{}\doxysection{\texorpdfstring{Adding yourself as a contributor}{Adding yourself as a contributor}}\label{contributing_guidelines_autotoc_md32}
+If you are contributing for the first time, please add yourself to the list of contributors in \href{contributors.txt}{\texttt{ contributors.\+txt}}, in alphabetical order, with the following info
 
-For example, when creating a new matrix class {\ttfamily AB} by combining existing classes {\ttfamily A} and {\ttfamily B}, the {\ttfamily A\+B\+::apply()} function composed of invocations to {\ttfamily A\+::apply()} and {\ttfamily B\+::apply()} can only be defined in the core module, it is not possible to create instances of {\ttfamily A} and {\ttfamily B} inside the {\ttfamily AB} kernel files. This is to avoid the aforementioned circular dependency issue. An example for such a class is the {\ttfamily Hybrid} matrix format, which uses the {\ttfamily apply()} of the {\ttfamily Ell} and {\ttfamily Coo} matrix formats. Nevertheless, it is possible to call the kernels themselves directly within the same executor. For example, {\ttfamily cuda\+::multivector\+::add\+\_\+scaled()} can be called from any other {\ttfamily cuda} kernel.\hypertarget{contributing_guidelines_autotoc_md23}{}\doxysection{Git related}\label{contributing_guidelines_autotoc_md23}
-Ginkgo uses git, the distributed version control system to track code changes and coordinate work among its developers. A general guide to git can be found in \href{https://git-scm.com/docs}{\texttt{ its extensive documentation}}.\hypertarget{contributing_guidelines_autotoc_md24}{}\doxysubsection{Our git workflow}\label{contributing_guidelines_autotoc_md24}
-In Ginkgo, we prioritize keeping a clean history over accurate tracking of commits. {\ttfamily git rebase} is hence our command of choice to make sure that we have a nice and linear history, especially for pulling the latest changes from the {\ttfamily develop} branch. More importantly, rebasing upon develop is {\bfseries{required}} before the commits of the PR are merged into the {\ttfamily develop} branch.\hypertarget{contributing_guidelines_autotoc_md25}{}\doxysubsection{Writing good commit messages}\label{contributing_guidelines_autotoc_md25}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\ text}
+\DoxyCodeLine{Surname\ Name\ <email@domain>\ Institution(s)}
+
+\end{DoxyCode}
+\hypertarget{contributing_guidelines_autotoc_md33}{}\doxysubsection{\texorpdfstring{Declaration}{Declaration}}\label{contributing_guidelines_autotoc_md33}
+Ginkgo\textquotesingle{}s source is distributed with a BSD-\/3 clause license. By contributing to Ginkgo and adding yourself to the contributors list, you agree to the following statement (also in \href{contributors.txt}{\texttt{ contributors.\+txt}})\+:
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\ text}
+\DoxyCodeLine{I\ hereby\ place\ all\ my\ contributions\ in\ this\ codebase\ under\ a\ BSD-\/3-\/Clause}
+\DoxyCodeLine{license,\ as\ specified\ in\ the\ repository's\ LICENSE\ file.}
+
+\end{DoxyCode}
+\hypertarget{contributing_guidelines_autotoc_md34}{}\doxysection{\texorpdfstring{Project structure}{Project structure}}\label{contributing_guidelines_autotoc_md34}
+Ginkgo is divided into a {\ttfamily core} module with common functionalities independent of the architecture, and several kernel modules which contain low-\/level computational routines for each supported architecture\+:
+
+
+\begin{DoxyItemize}
+\item {\ttfamily include/ginkgo}\+: the public headers.
+\item {\ttfamily core}\+: the architecture-\/independent part of the library, the kernel declarations ({\ttfamily \texorpdfstring{$\ast$}{*}\+\_\+kernels.hpp}) and the unit tests of the core classes.
+\item {\ttfamily reference}\+: sequential reference kernels, which the kernels of all other backends are tested against.
+\item {\ttfamily omp}, {\ttfamily cuda}, {\ttfamily hip}, {\ttfamily dpcpp}\+: the kernels for Open\+MP, CUDA, HIP and SYCL.
+\item {\ttfamily common/unified}\+: kernels written once for Open\+MP, CUDA, HIP and SYCL.
+\item {\ttfamily common/cuda\+\_\+hip}\+: kernels shared by CUDA and HIP. Most CUDA and HIP kernels live here.
+\item {\ttfamily devices}\+: the executor functions that need no backend compiler, in a small library per backend.
+\item {\ttfamily test}\+: the kernel tests that are built for every backend.
+\item {\ttfamily extensions}\+: optional integrations, such as Kokkos, the JSON and YAML configuration readers, and the cu\+DSS solver.
+\item {\ttfamily benchmark}, {\ttfamily examples}, {\ttfamily doc}\+: the benchmarks, the examples and the documentation.
+\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md35}{}\doxysubsection{\texorpdfstring{Adding kernels}{Adding kernels}}\label{contributing_guidelines_autotoc_md35}
+The CG solver is a good model for the parts a new kernel consists of\+:
+
+
+\begin{DoxyItemize}
+\item {\ttfamily core/solver/cg\+\_\+kernels.\+hpp} declares the kernels with {\ttfamily GKO\+\_\+\+DECLARE\+\_\+\texorpdfstring{$\ast$}{*}} macros and {\ttfamily GKO\+\_\+\+DECLARE\+\_\+\+FOR\+\_\+\+ALL\+\_\+\+EXECUTOR\+\_\+\+NAMESPACES}.
+\item {\ttfamily core/solver/cg.\+cpp} registers them with {\ttfamily GKO\+\_\+\+REGISTER\+\_\+\+OPERATION} and calls them through the executor.
+\item {\ttfamily reference/solver/cg\+\_\+kernels.\+cpp} has the reference implementation, and {\ttfamily common/unified/solver/cg\+\_\+kernels.\+cpp} the implementation for all other backends, in the {\ttfamily GKO\+\_\+\+DEVICE\+\_\+\+NAMESPACE} namespace.
+\item {\ttfamily core/device\+\_\+hooks/common\+\_\+kernels.\+inc.\+cpp} has stubs for the kernels, used when a backend is not built.
+\item {\ttfamily core/test/solver/cg.\+cpp}, {\ttfamily reference/test/solver/cg\+\_\+kernels.\+cpp} and {\ttfamily test/solver/cg\+\_\+kernels.\+cpp} test the class, the reference kernels and the device kernels.
+\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md36}{}\doxysubsection{\texorpdfstring{Extended header files}{Extended header files}}\label{contributing_guidelines_autotoc_md36}
+Some header files from the core module have to be extended to include special functionality for specific architectures. An example of this is {\ttfamily core/base/batch\+\_\+struct.\+hpp}, which has a CUDA and HIP counterpart in {\ttfamily common/cuda\+\_\+hip/base/batch\+\_\+struct.\+hpp}. For such files you should always include the version from the module you are working on, and this file will internally include its {\ttfamily core} counterpart.\hypertarget{contributing_guidelines_autotoc_md37}{}\doxysubsection{\texorpdfstring{Using library classes}{Using library classes}}\label{contributing_guidelines_autotoc_md37}
+You can use and call functions of existing classes inside a kernel (that are defined and not just declared in a header file), however, you are not allowed to create new instances of a polymorphic class inside a kernel (or in general inside any kernel module like cuda/hip/omp/reference) as this creates circular dependencies between the {\ttfamily core} and the backend library. With this in mind, our CI contains a job which checks if such a circular dependency exists. These checks can be run manually using the {\ttfamily -\/DGINKGO\+\_\+\+CHECK\+\_\+\+CIRCULAR\+\_\+\+DEPS=ON} option in the CMake configuration.
+
+For example, when creating a new matrix class {\ttfamily AB} by combining existing classes {\ttfamily A} and {\ttfamily B}, the {\ttfamily AB\+::apply()} function composed of invocations to {\ttfamily A\+::apply()} and {\ttfamily B\+::apply()} can only be defined in the core module, it is not possible to create instances of {\ttfamily A} and {\ttfamily B} inside the {\ttfamily AB} kernel files. This is to avoid the aforementioned circular dependency issue. An example for such a class is the {\ttfamily Hybrid} matrix format, which uses the {\ttfamily apply()} of the {\ttfamily Ell} and {\ttfamily Coo} matrix formats. Nevertheless, it is possible to call the kernels themselves directly within the same executor. For example, {\ttfamily cuda\+::multivector\+::add\+\_\+scaled()} can be called from any other {\ttfamily cuda} kernel.\hypertarget{contributing_guidelines_autotoc_md38}{}\doxysection{\texorpdfstring{Git related}{Git related}}\label{contributing_guidelines_autotoc_md38}
+Ginkgo uses git, the distributed version control system to track code changes and coordinate work among its developers. A general guide to git can be found in \href{https://git-scm.com/docs}{\texttt{ its extensive documentation}}.\hypertarget{contributing_guidelines_autotoc_md39}{}\doxysubsection{\texorpdfstring{Our git workflow}{Our git workflow}}\label{contributing_guidelines_autotoc_md39}
+In Ginkgo, we prioritize keeping a clean history over accurate tracking of commits. {\ttfamily git rebase} is hence our command of choice for pulling the latest changes from the {\ttfamily develop} branch. More importantly, rebasing upon develop is {\bfseries{required}} before the commits of the PR are merged into the {\ttfamily develop} branch. The PR is then merged with a merge commit named {\ttfamily Merge (\#\texorpdfstring{$<$}{<}PR number\texorpdfstring{$>$}{>})\+: \texorpdfstring{$<$}{<}PR title\texorpdfstring{$>$}{>}}.\hypertarget{contributing_guidelines_autotoc_md40}{}\doxysubsection{\texorpdfstring{Writing good commit messages}{Writing good commit messages}}\label{contributing_guidelines_autotoc_md40}
 With software sustainability and maintainability in mind, it is important to write commit messages that are short, clear and informative. Ideally, this would be the format to prefer\+:
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{Summary of the changes in a sentence, max 50 chars.}
+\DoxyCodeLine{Summary\ of\ the\ changes\ in\ a\ sentence,\ max\ 50\ chars.}
 \DoxyCodeLine{}
-\DoxyCodeLine{More detailed comments:}
-\DoxyCodeLine{+ Changes that have been added.}
-\DoxyCodeLine{-\/ Changes that been removed.}
+\DoxyCodeLine{More\ detailed\ comments:}
+\DoxyCodeLine{+\ Changes\ that\ have\ been\ added.}
+\DoxyCodeLine{-\/\ Changes\ that\ been\ removed.}
 \DoxyCodeLine{}
-\DoxyCodeLine{Related PR: https://github.com/ginkgo-\/project/ginkgo/pull/<PR-\/number>}
+\DoxyCodeLine{Related\ PR:\ https://github.com/ginkgo-\/project/ginkgo/pull/<PR-\/number>}
+
 \end{DoxyCode}
 
 
-You can refer to \href{https://chris.beams.io/posts/git-commit/}{\texttt{ this informative guide}} for more details.\hypertarget{contributing_guidelines_autotoc_md26}{}\doxysubsubsection{Attributing credit}\label{contributing_guidelines_autotoc_md26}
+You can refer to \href{https://chris.beams.io/posts/git-commit/}{\texttt{ this informative guide}} for more details.\hypertarget{contributing_guidelines_autotoc_md41}{}\doxysubsubsection{\texorpdfstring{Attributing credit}{Attributing credit}}\label{contributing_guidelines_autotoc_md41}
 Git has a nice feature where it allows you to add a co-\/author for your commit, if you would like to attribute credits for the changes made in the commit. This can be done by\+:
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{Commit message.}
+\DoxyCodeLine{Commit\ message.}
 \DoxyCodeLine{}
-\DoxyCodeLine{Co-\/authored-\/by: Name <email@domain>}
+\DoxyCodeLine{Co-\/authored-\/by:\ Name\ <email@domain>}
+
 \end{DoxyCode}
 
 
-In the Ginkgo commit history, this is most common associated with suggested improvements from code reviews.\hypertarget{contributing_guidelines_autotoc_md27}{}\doxysubsection{Creating, Reviewing and Merging Pull Requests}\label{contributing_guidelines_autotoc_md27}
+In the Ginkgo commit history, this is most common associated with suggested improvements from code reviews.\hypertarget{contributing_guidelines_autotoc_md42}{}\doxysubsection{\texorpdfstring{Creating, Reviewing and Merging Pull Requests}{Creating, Reviewing and Merging Pull Requests}}\label{contributing_guidelines_autotoc_md42}
 
 \begin{DoxyItemize}
 \item The {\ttfamily develop} branch is the default branch to submit PR\textquotesingle{}s to. From time to time, we merge the {\ttfamily develop} branch to the {\ttfamily main} branch and create tags on the {\ttfamily main} to create new releases of Ginkgo. Therefore, all pull requests must be merged into {\ttfamily develop}.
-\item Please have a look at the labels and make sure to add the relevant labels.
-\item You can mark the PR as a {\ttfamily W\+IP} if you are still working on it, {\ttfamily Ready for Review} when it is ready for others to review it.
-\item Assignees to the PR should be the ones responsible for merging that PR. Currently, it is only possible to assign members within the {\ttfamily ginkgo-\/project}.
-\item Each pull request requires at least two approvals before merging.
-\item PR\textquotesingle{}s created from within the repository will automatically trigger two CI pipelines on pushing to the branch from the which the PR has been created. The Github Actions pipeline tests our framework on Mac O\+SX and on Windows platforms. Another comprehensive Linux based pipeline is run from a \href{https://gitlab.com/ginkgo-project/ginkgo-public-ci/pipelines}{\texttt{ mirror on gitlab}} and contains additional checks like static analysis and test coverage.
-\item By default, the Github Actions pipeline only runs a reduced set of jobs on pull requests. Adding the label {\ttfamily 1\+:ST\+:run-\/full-\/test} or {\ttfamily 1\+:ST\+:ready-\/to-\/merge} starts the full set of jobs, as does every following push to the branch while one of these labels is present.
-\item Once a PR has been approved and the build has passed, one of the reviewers can mark the PR as {\ttfamily R\+E\+A\+DY TO M\+E\+R\+GE}. At this point the creator/assignee of the PR {\itshape needs to} verify that the branch is up to date with {\ttfamily develop} and rebase it on {\ttfamily develop} if it is not.
-\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md28}{}\doxysection{Code style}\label{contributing_guidelines_autotoc_md28}
-\hypertarget{contributing_guidelines_autotoc_md29}{}\doxysubsection{Automatic code formatting}\label{contributing_guidelines_autotoc_md29}
-Ginkgo uses \href{https://pre-commit.com/}{\texttt{ pre-\/commit}} to automatically apply code formatting when committing changes to git. What formatting is applied is managed through \href{https://clang.llvm.org/docs/ClangFormat.html}{\texttt{ Clang\+Format}} with a custom {\ttfamily .clang-\/format} configuration file (mostly based on Clang\+Format\textquotesingle{}s {\itshape Google} style). {\bfseries{Make sure you have pre-\/commit set up and running properly}} before committing anything that will end up in a pull request against {\ttfamily ginkgo-\/project/ginkgo} repository. In addition, you should {\bfseries{never}} modify the {\ttfamily .clang-\/format} configuration file shipped with Ginkgo. E.\+g. if Clang\+Format has trouble reading this file on your system, you should install a newer version of Clang\+Format, and avoid commenting out parts of the configuration file.
+\item Please have a look at the labels and make sure to add the relevant labels. The {\ttfamily mod\+:}, {\ttfamily reg\+:} and {\ttfamily type\+:} labels are added automatically from the changed files.
+\item Every push to a PR runs two CI pipelines. The Github Actions pipeline builds and tests Ginkgo on Linux, ARM, mac\+OS and Windows, and runs clang-\/tidy and the coverage job. The second pipeline runs from a \href{https://gitlab.com/ginkgo-project/ginkgo-public-ci/pipelines}{\texttt{ mirror on gitlab}} and builds and tests the GPU backends and many compiler versions on dedicated machines. PRs from forks are not mirrored to Git\+Lab; their CUDA and HIP builds run in Git\+Hub Actions instead.
+\item By default, the Github Actions pipeline only runs a reduced set of jobs on pull requests, without the mac\+OS builds. While the label {\ttfamily 1\+:ST\+:run-\/full-\/test} or {\ttfamily 1\+:ST\+:ready-\/to-\/merge} is present, every push to the branch runs the full set of jobs. Adding the label alone starts nothing\+: push again, or use "{}\+Re-\/run all jobs"{} on the latest CI run ("{}\+Re-\/run failed jobs"{} keeps the set of jobs the run started with). The label {\ttfamily 1\+:ST\+:SKIP\+\_\+\+ALL\+\_\+\+CI} skips the Github Actions pipeline.
+\item The Git\+Lab pipeline only runs a few quick jobs on every push. Its {\ttfamily trigger\+\_\+pipeline} job starts the full pipeline if the PR has the label {\ttfamily 1\+:ST\+:run-\/full-\/test} or {\ttfamily 1\+:ST\+:ready-\/to-\/merge}, and skips it if the PR has the label {\ttfamily 1\+:ST\+:skip-\/full-\/test}. Without any of these labels, its status check fails on purpose. After changing the labels, rerun that job or push again.
+\item PRs are also checked for spelling (typos), formatting and ABI changes, and need an entry in the \href{https://github.com/ginkgo-project/ginkgo/wiki/Changelog}{\texttt{ Changelog wiki page}} unless they have the label {\ttfamily 1\+:ST\+:no-\/changelog-\/entry}. Members of the project can comment {\ttfamily format!} on a PR to have the formatting applied by a bot, and {\ttfamily label!} to update the automatic labels.
+\item Once a PR has been approved and the build has passed, one of the reviewers can add the label {\ttfamily 1\+:ST\+:ready-\/to-\/merge}. At this point the creator/assignee of the PR {\itshape needs to} verify that the branch is up to date with {\ttfamily develop} and rebase it on {\ttfamily develop} if it is not.
+\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md43}{}\doxysection{\texorpdfstring{Code style}{Code style}}\label{contributing_guidelines_autotoc_md43}
+\hypertarget{contributing_guidelines_autotoc_md44}{}\doxysubsection{\texorpdfstring{Automatic code formatting}{Automatic code formatting}}\label{contributing_guidelines_autotoc_md44}
+Ginkgo uses \href{https://pre-commit.com/}{\texttt{ pre-\/commit}} to automatically apply code formatting when committing changes to git. The hooks are listed in {\ttfamily .pre-\/commit-\/config.\+yaml}\+: C++ files are formatted by \href{https://clang.llvm.org/docs/ClangFormat.html}{\texttt{ Clang\+Format}} with a custom {\ttfamily .clang-\/format} configuration file (mostly based on Clang\+Format\textquotesingle{}s {\itshape Google} style), CMake files by \href{https://github.com/BlankSpruce/gersemi}{\texttt{ gersemi}}, and the license headers are added or updated by \href{https://reuse.software/}{\texttt{ reuse}}. pre-\/commit installs the pinned version of each tool itself, so the result does not depend on the tools installed on your system. {\bfseries{Make sure you have pre-\/commit set up and running properly}} before committing anything that will end up in a pull request against {\ttfamily ginkgo-\/project/ginkgo} repository.
+
+Configuring Ginkgo with {\ttfamily -\/DGINKGO\+\_\+\+DEVEL\+\_\+\+TOOLS=ON} runs {\ttfamily pre-\/commit install}, which installs the git hooks, and adds a {\ttfamily format} target that runs the hooks on the staged files. To format all changes of your branch, run
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{pre-\/commit\ run\ -\/-\/from-\/ref\ origin/develop\ -\/-\/to-\/ref\ HEAD}
+
+\end{DoxyCode}
+
+
+In addition, you should {\bfseries{never}} modify the {\ttfamily .clang-\/format} configuration file shipped with Ginkgo.
 
 Clang\+Format is the primary tool that helps us achieve a uniform look of Ginkgo\textquotesingle{}s codebase, while reducing the learning curve of potential contributors. However, Clang\+Format configuration is not expressive enough to incorporate the entire coding style, so there are several additional rules that all contributed code should follow.
 
-{\itshape Note}\+: To learn more about how Clang\+Format will format your code, see existing files in Ginkgo, {\ttfamily .clang-\/format} configuration file shipped with Ginkgo, and Clang\+Format\textquotesingle{}s documentation.\hypertarget{contributing_guidelines_autotoc_md30}{}\doxysubsection{Naming scheme}\label{contributing_guidelines_autotoc_md30}
-\hypertarget{contributing_guidelines_autotoc_md31}{}\doxysubsubsection{Filenames}\label{contributing_guidelines_autotoc_md31}
+{\itshape Note}\+: To learn more about how Clang\+Format will format your code, see existing files in Ginkgo, {\ttfamily .clang-\/format} configuration file shipped with Ginkgo, and Clang\+Format\textquotesingle{}s documentation.\hypertarget{contributing_guidelines_autotoc_md45}{}\doxysubsection{\texorpdfstring{Naming scheme}{Naming scheme}}\label{contributing_guidelines_autotoc_md45}
+\hypertarget{contributing_guidelines_autotoc_md46}{}\doxysubsubsection{\texorpdfstring{Filenames}{Filenames}}\label{contributing_guidelines_autotoc_md46}
 Filenames use {\ttfamily snake\+\_\+case} and use the following extensions\+:
 \begin{DoxyItemize}
 \item C++ source files\+: {\ttfamily .cpp}
 \item C++ header files\+: {\ttfamily .hpp}
-\item C\+U\+DA source files\+: {\ttfamily .cu}
-\item C\+U\+DA header files\+: {\ttfamily .cuh}
-\item H\+IP source files\+: {\ttfamily .hip.\+cpp}
-\item H\+IP header files\+: {\ttfamily .hip.\+hpp}
-\item Common source files used by both C\+U\+DA and H\+IP\+: {\ttfamily .hpp.\+inc}
-\item C\+Make utility files\+: {\ttfamily .cmake}
+\item CUDA source files\+: {\ttfamily .cu}
+\item CUDA header files\+: {\ttfamily .cuh}
+\item HIP source files\+: {\ttfamily .hip.\+cpp}
+\item HIP header files\+: {\ttfamily .hip.\+hpp}
+\item SYCL source files\+: {\ttfamily .dp.\+cpp}
+\item SYCL header files\+: {\ttfamily .dp.\+hpp}
+\item Source and header files in {\ttfamily common/cuda\+\_\+hip}, which are compiled for both CUDA and HIP\+: {\ttfamily .cpp} and {\ttfamily .hpp}
+\item Kernel templates and their explicit instantiations, which CMake can split into several files\+: {\ttfamily .template.\+cpp} and {\ttfamily .instantiate.\+cpp}
+\item CMake utility files\+: {\ttfamily .cmake}
 \item Shell scripts\+: {\ttfamily .sh}
 \end{DoxyItemize}
 
-{\itshape Note\+:} A C++ source/header file is considered a {\ttfamily C\+U\+DA} file if it contains C\+U\+DA code that is not guarded with {\ttfamily \#if} guards that disable this code in non-\/\+C\+U\+DA compilers. I.\+e. if a file can be compiled by a general C++ compiler, it is not considered a C\+U\+DA file.\hypertarget{contributing_guidelines_autotoc_md32}{}\doxysubsubsection{Macros}\label{contributing_guidelines_autotoc_md32}
-Macros (both object-\/like and function-\/like macros) use {\ttfamily C\+A\+P\+I\+T\+A\+L\+\_\+\+C\+A\+SE}. They have to start with {\ttfamily G\+K\+O\+\_\+} to avoid name clashes (even if they are {\ttfamily \#undef}-\/ed in the same file!).\hypertarget{contributing_guidelines_autotoc_md33}{}\doxysubsubsection{Variables}\label{contributing_guidelines_autotoc_md33}
-Variables use {\ttfamily snake\+\_\+case}.\hypertarget{contributing_guidelines_autotoc_md34}{}\doxysubsubsection{Constants}\label{contributing_guidelines_autotoc_md34}
-Constants use {\ttfamily snake\+\_\+case}.\hypertarget{contributing_guidelines_autotoc_md35}{}\doxysubsubsection{Functions}\label{contributing_guidelines_autotoc_md35}
-Functions use {\ttfamily snake\+\_\+case}.\hypertarget{contributing_guidelines_autotoc_md36}{}\doxysubsubsection{Structures and classes}\label{contributing_guidelines_autotoc_md36}
+{\itshape Note\+:} A C++ source/header file is considered a {\ttfamily CUDA} file if it contains CUDA code that is not guarded with {\ttfamily \#if} guards that disable this code in non-\/\+CUDA compilers. I.\+e. if a file can be compiled by a general C++ compiler, it is not considered a CUDA file.\hypertarget{contributing_guidelines_autotoc_md47}{}\doxysubsubsection{\texorpdfstring{Macros}{Macros}}\label{contributing_guidelines_autotoc_md47}
+Macros (both object-\/like and function-\/like macros) use {\ttfamily CAPITAL\+\_\+\+CASE}. They have to start with {\ttfamily GKO\+\_\+} to avoid name clashes (even if they are {\ttfamily \#undef}-\/ed in the same file!).\hypertarget{contributing_guidelines_autotoc_md48}{}\doxysubsubsection{\texorpdfstring{Variables}{Variables}}\label{contributing_guidelines_autotoc_md48}
+Variables use {\ttfamily snake\+\_\+case}.\hypertarget{contributing_guidelines_autotoc_md49}{}\doxysubsubsection{\texorpdfstring{Constants}{Constants}}\label{contributing_guidelines_autotoc_md49}
+Constants use {\ttfamily snake\+\_\+case}.\hypertarget{contributing_guidelines_autotoc_md50}{}\doxysubsubsection{\texorpdfstring{Functions}{Functions}}\label{contributing_guidelines_autotoc_md50}
+Functions use {\ttfamily snake\+\_\+case}.\hypertarget{contributing_guidelines_autotoc_md51}{}\doxysubsubsection{\texorpdfstring{Structures and classes}{Structures and classes}}\label{contributing_guidelines_autotoc_md51}
 Structures and classes which do not experience polymorphic behavior (i.\+e. do not contain virtual methods, nor members which experience polymorphic behavior) use {\ttfamily snake\+\_\+case}.
 
-All other structures and classes use {\ttfamily Camel\+Case}.\hypertarget{contributing_guidelines_autotoc_md37}{}\doxysubsubsection{Members}\label{contributing_guidelines_autotoc_md37}
+All other structures and classes use {\ttfamily Camel\+Case}.\hypertarget{contributing_guidelines_autotoc_md52}{}\doxysubsubsection{\texorpdfstring{Members}{Members}}\label{contributing_guidelines_autotoc_md52}
 All structure / class members use the same naming scheme as they would if they were not members\+:
 \begin{DoxyItemize}
 \item methods use the naming scheme for functions
@@ -135,13 +198,13 @@ All structure / class members use the same naming scheme as they would if they w
 \item type members for classes / structures
 \end{DoxyItemize}
 
-Additionally, non-\/public data members end with an underscore ({\ttfamily \+\_\+}).\hypertarget{contributing_guidelines_autotoc_md38}{}\doxysubsubsection{Namespaces}\label{contributing_guidelines_autotoc_md38}
-Namespaces use {\ttfamily snake\+\_\+case}.\hypertarget{contributing_guidelines_autotoc_md39}{}\doxysubsubsection{Template parameters}\label{contributing_guidelines_autotoc_md39}
+Additionally, non-\/public data members end with an underscore ({\ttfamily \+\_\+}).\hypertarget{contributing_guidelines_autotoc_md53}{}\doxysubsubsection{\texorpdfstring{Namespaces}{Namespaces}}\label{contributing_guidelines_autotoc_md53}
+Namespaces use {\ttfamily snake\+\_\+case}.\hypertarget{contributing_guidelines_autotoc_md54}{}\doxysubsubsection{\texorpdfstring{Template parameters}{Template parameters}}\label{contributing_guidelines_autotoc_md54}
 
 \begin{DoxyItemize}
 \item Type template parameters use {\ttfamily Camel\+Case}, for example {\ttfamily Value\+Type}.
 \item Non-\/type template parameters use {\ttfamily snake\+\_\+case}, for example {\ttfamily subwarp\+\_\+size}.
-\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md40}{}\doxysubsection{Whitespace}\label{contributing_guidelines_autotoc_md40}
+\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md55}{}\doxysubsection{\texorpdfstring{Whitespace}{Whitespace}}\label{contributing_guidelines_autotoc_md55}
 Spaces and tabs are handled by Clang\+Format, but blank lines are only partially handled (the current configuration doesn\textquotesingle{}t allow for more than 2 blank lines). Thus, contributors should be aware of the following rules for blank lines\+:
 
 
@@ -171,7 +234,7 @@ Spaces and tabs are handled by Clang\+Format, but blank lines are only partially
     ```
 
 2.  _exception_: in header files whose only purpose is to _declare_ a bunch
-    of functions (e.g. the `*_kernel.hpp` files) these declarations can be
+    of functions (e.g. the `*_kernels.hpp` files) these declarations can be
     separated by only 1 blank line (note: standard rules apply for all other
     statements that might be present in that file)
 3.  _exception_: "related" statement can have 1 blank line between them.
@@ -197,9 +260,9 @@ int \&get\+\_\+x() noexcept \{ return x\+\_\+; \}
 private\+: int x\+\_\+; \}; \`{}\`{}\`{}
 \end{DoxyEnumerate}
 \item Function bodies cannot have multiple consecutive blank lines, and a single blank line can only appear between two logical sections of the function.
-\item Unit tests should follow the \href{http://wiki.c2.com/?ArrangeActAssert}{\texttt{ A\+AA}} pattern, and a single blank line must appear between consecutive \char`\"{}\+A\char`\"{} sections. No other blank lines are allowed in unit tests.
+\item Unit tests should follow the \href{http://wiki.c2.com/?ArrangeActAssert}{\texttt{ AAA}} pattern, and a single blank line must appear between consecutive "{}\+A"{} sections. No other blank lines are allowed in unit tests.
 \item Enumeration definitions should have no blank lines between consecutive enumerators.
-\end{DoxyEnumerate}\hypertarget{contributing_guidelines_autotoc_md41}{}\doxysubsection{Include statement grouping}\label{contributing_guidelines_autotoc_md41}
+\end{DoxyEnumerate}\hypertarget{contributing_guidelines_autotoc_md56}{}\doxysubsection{\texorpdfstring{Include statement grouping}{Include statement grouping}}\label{contributing_guidelines_autotoc_md56}
 The concrete ordering will be done by {\ttfamily clang-\/format}. Here are the rules that {\ttfamily clang-\/format} will follow. In general, all include statements should be present on the top of the file, ordered in the following groups, with {\itshape one} blank lines between each group\+:
 
 
@@ -216,88 +279,95 @@ The concrete ordering will be done by {\ttfamily clang-\/format}. Here are the r
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{ \{c++\}}
-\DoxyCodeLine{\#include "ginkgo/core/base/my\_file.hpp"}
+\DoxyCodeLine{\ ++}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ "{}ginkgo/core/base/my\_file.hpp"{}}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\#include <algorithm>}
-\DoxyCodeLine{\#include <vector>}
-\DoxyCodeLine{\#include <tuple>}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <algorithm>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <tuple>}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\#include <omp.h>}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <omp.h>}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\#include <papi.h>}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <papi.h>}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\#include <third\_party/blas/cblas.hpp>}
-\DoxyCodeLine{\#include <third\_party/lapack/lapack.hpp>}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <third\_party/blas/cblas.hpp>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <third\_party/lapack/lapack.hpp>}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\#include <ginkgo/core/base/executor.hpp>}
-\DoxyCodeLine{\#include <ginkgo/core/base/lin\_op.hpp>}
-\DoxyCodeLine{\#include <ginkgo/core/base/types.hpp>}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <ginkgo/core/base/executor.hpp>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <ginkgo/core/base/lin\_op.hpp>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <ginkgo/core/base/types.hpp>}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\#include "core/base/my\_file\_kernels.hpp"}
-\end{DoxyCode}
-\hypertarget{contributing_guidelines_autotoc_md42}{}\doxysubsubsection{Main header}\label{contributing_guidelines_autotoc_md42}
-This section presents the handling of the main header attributed to a file. For a given file, the main header is the header that contains the declarations of the functions, classes, etc., which are implemented in this file. In the previous example, this would be {\ttfamily \#include \char`\"{}ginkgo/core/base/my\+\_\+file.\+hpp\char`\"{}}. The {\ttfamily clang-\/format} tool figures out the main header. The only intervention form a contributor is to {\itshape always} include the main header using {\ttfamily \char`\"{}...\char`\"{}}.
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ "{}core/base/my\_file\_kernels.hpp"{}}}
 
-Please note that this only applies to implementation files, so files ending in {\ttfamily .cpp} or {\ttfamily .cu}.\hypertarget{contributing_guidelines_autotoc_md43}{}\doxysubsubsection{Some general comments.}\label{contributing_guidelines_autotoc_md43}
+\end{DoxyCode}
+\hypertarget{contributing_guidelines_autotoc_md57}{}\doxysubsubsection{\texorpdfstring{Main header}{Main header}}\label{contributing_guidelines_autotoc_md57}
+This section presents the handling of the main header attributed to a file. For a given file, the main header is the header that contains the declarations of the functions, classes, etc., which are implemented in this file. In the previous example, this would be {\ttfamily \#include "{}ginkgo/core/base/my\+\_\+file.\+hpp"{}}. The {\ttfamily clang-\/format} tool figures out the main header. The only intervention form a contributor is to {\itshape always} include the main header using {\ttfamily "{}..."{}}.
+
+Please note that this only applies to implementation files, so files ending in {\ttfamily .cpp} or {\ttfamily .cu}.\hypertarget{contributing_guidelines_autotoc_md58}{}\doxysubsubsection{\texorpdfstring{Some general comments.}{Some general comments.}}\label{contributing_guidelines_autotoc_md58}
 
 \begin{DoxyEnumerate}
 \item Private headers of Ginkgo should not be included within the public Ginkgo header.
-\item It is a good idea to keep the headers self-\/sufficient, See \href{https://google.github.io/styleguide/cppguide.html\#Self_contained_Headers}{\texttt{ Google Style guide for reasoning}}. When compiling with {\ttfamily G\+I\+N\+K\+G\+O\+\_\+\+C\+H\+E\+C\+K\+\_\+\+C\+I\+R\+C\+U\+L\+A\+R\+\_\+\+D\+E\+PS} enabled, this property is explicitly checked.
+\item It is a good idea to keep the headers self-\/sufficient, See \href{https://google.github.io/styleguide/cppguide.html\#Self_contained_Headers}{\texttt{ Google Style guide for reasoning}}. When compiling with {\ttfamily GINKGO\+\_\+\+CHECK\+\_\+\+CIRCULAR\+\_\+\+DEPS} enabled, this property is explicitly checked.
 \item The recommendations of the {\ttfamily iwyu} (Include what you use) tool can be used to make sure that the headers are self-\/sufficient and that the compiled files ( {\ttfamily .cu}, {\ttfamily .cpp}, {\ttfamily .hip.\+cpp} ) include only what they use. Please be aware that this tool can be incorrect in some cases.
-\end{DoxyEnumerate}\hypertarget{contributing_guidelines_autotoc_md44}{}\doxysubsection{Other Code Formatting not handled by Clang\+Format}\label{contributing_guidelines_autotoc_md44}
-\hypertarget{contributing_guidelines_autotoc_md45}{}\doxysubsubsection{Control flow constructs}\label{contributing_guidelines_autotoc_md45}
-Single line statements should be avoided in all cases. Use of brackets is mandatory for all control flow constructs (e.\+g. {\ttfamily if}, {\ttfamily for}, {\ttfamily while}, ...).\hypertarget{contributing_guidelines_autotoc_md46}{}\doxysubsubsection{Variable declarations}\label{contributing_guidelines_autotoc_md46}
+\end{DoxyEnumerate}\hypertarget{contributing_guidelines_autotoc_md59}{}\doxysubsection{\texorpdfstring{Other Code Formatting not handled by Clang\+Format}{Other Code Formatting not handled by ClangFormat}}\label{contributing_guidelines_autotoc_md59}
+\hypertarget{contributing_guidelines_autotoc_md60}{}\doxysubsubsection{\texorpdfstring{Control flow constructs}{Control flow constructs}}\label{contributing_guidelines_autotoc_md60}
+Single line statements should be avoided in all cases. Use of brackets is mandatory for all control flow constructs (e.\+g. {\ttfamily if}, {\ttfamily for}, {\ttfamily while}, ...).\hypertarget{contributing_guidelines_autotoc_md61}{}\doxysubsubsection{\texorpdfstring{Variable declarations}{Variable declarations}}\label{contributing_guidelines_autotoc_md61}
 C++ supports declaring / defining multiple variables using a single {\itshape type-\/specifier}. However, this is often very confusing as references and pointers exhibit strange behavior\+:
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{ \{c++\}}
-\DoxyCodeLine{template <typename T> using pointer = T *;}
+\DoxyCodeLine{\ ++}
+\DoxyCodeLine{\textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ \textcolor{keyword}{using\ }pointer\ =\ T\ *;}
 \DoxyCodeLine{}
-\DoxyCodeLine{int *        x, y;  // x is a pointer, y is not}
-\DoxyCodeLine{pointer<int> x, y;  // both x and y are pointers}
+\DoxyCodeLine{\textcolor{keywordtype}{int}\ *\ \ \ \ \ \ \ \ x,\ y;\ \ \textcolor{comment}{//\ x\ is\ a\ pointer,\ y\ is\ not}}
+\DoxyCodeLine{pointer<int>\ x,\ y;\ \ \textcolor{comment}{//\ both\ x\ and\ y\ are\ pointers}}
+
 \end{DoxyCode}
 
 
-For this reason, {\bfseries{always}} declare each variable on a separate line, with its own {\itshape type-\/specifier}.\hypertarget{contributing_guidelines_autotoc_md47}{}\doxysubsection{C\+Make coding style}\label{contributing_guidelines_autotoc_md47}
-\hypertarget{contributing_guidelines_autotoc_md48}{}\doxysubsubsection{Whitespaces}\label{contributing_guidelines_autotoc_md48}
-All alignment in C\+Make files should use four spaces.\hypertarget{contributing_guidelines_autotoc_md49}{}\doxysubsubsection{Use of macros vs functions}\label{contributing_guidelines_autotoc_md49}
-Macros in C\+Make do not have a scope. This means that any variable set in this macro will be available to the whole project. In contrast, functions in C\+Make have local scope and therefore all set variables are local only. In general, wrap all piece of algorithms using temporary variables in a function and use macros to propagate variables to the whole project.\hypertarget{contributing_guidelines_autotoc_md50}{}\doxysubsubsection{Naming style}\label{contributing_guidelines_autotoc_md50}
-All Ginkgo specific variables should be prefixed with a {\ttfamily G\+I\+N\+K\+G\+O\+\_\+} and all functions by {\ttfamily ginkgo\+\_\+}.\hypertarget{contributing_guidelines_autotoc_md51}{}\doxysection{Helper scripts}\label{contributing_guidelines_autotoc_md51}
-To facilitate easy development within Ginkgo and to encourage coders and scientists who do not want get bogged down by the details of the Ginkgo library, but rather focus on writing the algorithms and the kernels, Ginkgo provides the developers with a few helper scripts.\hypertarget{contributing_guidelines_autotoc_md52}{}\doxysubsection{Create a new algorithm}\label{contributing_guidelines_autotoc_md52}
-A {\ttfamily create\+\_\+new\+\_\+algorithm.\+sh} script is available for developers to facilitate easy addition of new algorithms. The options it provides can be queried with
+For this reason, {\bfseries{always}} declare each variable on a separate line, with its own {\itshape type-\/specifier}.\hypertarget{contributing_guidelines_autotoc_md62}{}\doxysubsection{\texorpdfstring{CMake coding style}{CMake coding style}}\label{contributing_guidelines_autotoc_md62}
+\hypertarget{contributing_guidelines_autotoc_md63}{}\doxysubsubsection{\texorpdfstring{Whitespaces}{Whitespaces}}\label{contributing_guidelines_autotoc_md63}
+All alignment in CMake files should use four spaces. The gersemi pre-\/commit hook formats CMake files.\hypertarget{contributing_guidelines_autotoc_md64}{}\doxysubsubsection{\texorpdfstring{Use of macros vs functions}{Use of macros vs functions}}\label{contributing_guidelines_autotoc_md64}
+Macros in CMake do not have a scope. This means that any variable set in this macro will be available to the whole project. In contrast, functions in CMake have local scope and therefore all set variables are local only. In general, wrap all piece of algorithms using temporary variables in a function and use macros to propagate variables to the whole project.\hypertarget{contributing_guidelines_autotoc_md65}{}\doxysubsubsection{\texorpdfstring{Naming style}{Naming style}}\label{contributing_guidelines_autotoc_md65}
+All Ginkgo specific variables should be prefixed with a {\ttfamily GINKGO\+\_\+} and all functions by {\ttfamily ginkgo\+\_\+}.\hypertarget{contributing_guidelines_autotoc_md66}{}\doxysection{\texorpdfstring{Helper scripts}{Helper scripts}}\label{contributing_guidelines_autotoc_md66}
+To facilitate easy development within Ginkgo and to encourage coders and scientists who do not want get bogged down by the details of the Ginkgo library, but rather focus on writing the algorithms and the kernels, Ginkgo provides the developers with a few helper scripts.\hypertarget{contributing_guidelines_autotoc_md67}{}\doxysubsection{\texorpdfstring{Create a new algorithm}{Create a new algorithm}}\label{contributing_guidelines_autotoc_md67}
+A {\ttfamily create\+\_\+new\+\_\+algorithm.\+sh} script in {\ttfamily dev\+\_\+tools/scripts/} is available for developers to facilitate easy addition of new algorithms. The options it provides can be queried with
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{./create\_new\_algorithm.sh -\/-\/help}
+\DoxyCodeLine{dev\_tools/scripts/create\_new\_algorithm.sh\ -\/-\/help}
+
 \end{DoxyCode}
- The main objective of this script is to add files and boiler plate code for the new algorithm using a model and an instance of that model. For example, models can be any one of {\ttfamily factorization}, {\ttfamily matrix}, {\ttfamily preconditioner} or {\ttfamily solver}. For example to create a new solver named {\ttfamily my\+\_\+solver} similar to {\ttfamily gmres}, you would set the {\ttfamily Model\+Type} to {\ttfamily solver} and set the {\ttfamily Model\+Name} to {\ttfamily gmres}. This would duplicate the core algorithm and kernels of the {\ttfamily gmres} algorithm and replace the naming to {\ttfamily my\+\_\+solver}. Additionally, all the kernels of the new {\ttfamily my\+\_\+solver} are marked as {\ttfamily G\+K\+O\+\_\+\+N\+O\+T\+\_\+\+I\+M\+P\+L\+E\+M\+E\+N\+T\+ED}. For easy navigation and {\ttfamily .txt} file is created in the folder where the script is run, which lists all the T\+O\+DO\textquotesingle{}s. These T\+O\+DO\textquotesingle{}s can also be found in the corresponding files.\hypertarget{contributing_guidelines_autotoc_md53}{}\doxysubsection{Converting C\+U\+D\+A code to H\+I\+P code}\label{contributing_guidelines_autotoc_md53}
-We provide a {\ttfamily cuda2hip} script that converts {\ttfamily cuda} kernel code into {\ttfamily hip} kernel code. Internally, this script calls the \href{https://github.com/ROCm-Developer-Tools/HIPIFY}{\texttt{ {\ttfamily hipify} script}} provided by H\+IP, converting the C\+U\+DA syntax to H\+IP syntax. Additionally, it also automatically replaces the instances of C\+U\+DA with H\+IP as appropriate. Hence, this script can be called on a Ginkgo C\+U\+DA file. You can find this script in the {\ttfamily dev\+\_\+tools/scripts/} folder.\hypertarget{contributing_guidelines_autotoc_md54}{}\doxysection{Writing Tests}\label{contributing_guidelines_autotoc_md54}
-Ginkgo uses the \href{https://github.com/google/googletest}{\texttt{ G\+Test framework}} for the unit test framework within Ginkgo. Writing good tests are extremely important to verify the functionality of the new code and to make sure that none of the existing code has been broken.\hypertarget{contributing_guidelines_autotoc_md55}{}\doxysubsection{Testing know-\/how}\label{contributing_guidelines_autotoc_md55}
+ The main objective of this script is to add files and boiler plate code for the new algorithm using a model and an instance of that model. For example, models can be any one of {\ttfamily factorization}, {\ttfamily matrix}, {\ttfamily preconditioner} or {\ttfamily solver}. For example to create a new solver named {\ttfamily my\+\_\+solver} similar to {\ttfamily gmres}, you would set the {\ttfamily Model\+Type} to {\ttfamily solver} and set the {\ttfamily Model\+Name} to {\ttfamily gmres}. This would duplicate the core algorithm and kernels of the {\ttfamily gmres} algorithm and replace the naming to {\ttfamily my\+\_\+solver}. Additionally, all the kernels of the new {\ttfamily my\+\_\+solver} are marked as {\ttfamily GKO\+\_\+\+NOT\+\_\+\+IMPLEMENTED}. For easy navigation and {\ttfamily .txt} file is created in the folder where the script is run, which lists all the TODO\textquotesingle{}s. These TODO\textquotesingle{}s can also be found in the corresponding files.
+
+The script only copies the files of the model from {\ttfamily core}, {\ttfamily reference}, {\ttfamily omp}, {\ttfamily cuda}, {\ttfamily hip} and {\ttfamily dpcpp}. Kernels and tests in {\ttfamily common/} and {\ttfamily test/} (for {\ttfamily gmres}, {\ttfamily common/unified/solver/gmres\+\_\+kernels.\+cpp} and {\ttfamily test/solver/gmres\+\_\+kernels.\+cpp}) have to be copied by hand.\hypertarget{contributing_guidelines_autotoc_md68}{}\doxysubsection{\texorpdfstring{Converting CUDA code to HIP code}{Converting CUDA code to HIP code}}\label{contributing_guidelines_autotoc_md68}
+Most kernels for CUDA and HIP are shared in {\ttfamily common/cuda\+\_\+hip}, so they need no conversion. For the remaining CUDA-\/only code, we provide a {\ttfamily cuda2hip} script that converts {\ttfamily cuda} kernel code into {\ttfamily hip} kernel code. Internally, this script calls the \href{https://github.com/ROCm/HIPIFY}{\texttt{ {\ttfamily hipify} script}} provided by HIP, converting the CUDA syntax to HIP syntax. Additionally, it also automatically replaces the instances of CUDA with HIP as appropriate. Hence, this script can be called on a Ginkgo CUDA file. You can find this script in the {\ttfamily dev\+\_\+tools/scripts/} folder. It expects {\ttfamily hipify-\/perl} at {\ttfamily /opt/rocm/hip/bin/hipify-\/perl}; change {\ttfamily HIPIFY} at the top of the script if it is installed elsewhere.\hypertarget{contributing_guidelines_autotoc_md69}{}\doxysection{\texorpdfstring{Writing Tests}{Writing Tests}}\label{contributing_guidelines_autotoc_md69}
+Ginkgo uses the \href{https://github.com/google/googletest}{\texttt{ GTest framework}} for the unit test framework within Ginkgo. Writing good tests are extremely important to verify the functionality of the new code and to make sure that none of the existing code has been broken. TESTING.md describes how to run the tests.\hypertarget{contributing_guidelines_autotoc_md70}{}\doxysubsection{\texorpdfstring{Testing know-\/how}{Testing know-how}}\label{contributing_guidelines_autotoc_md70}
 
 \begin{DoxyItemize}
-\item G\+Test provides a \href{https://github.com/google/googletest/blob/master/googletest/docs/primer.md}{\texttt{ comprehensive documentation}} of the functionality available within Gtest.
-\item Reduce code duplication with \href{https://github.com/google/googletest/blob/master/googletest/docs/primer.md\#test-fixtures-using-the-same-data-configuration-for-multiple-tests-same-data-multiple-tests}{\texttt{ Testing Fixtures, {\ttfamily T\+E\+S\+T\+\_\+F}}}
-\item Write templated tests using \href{https://github.com/google/googletest/blob/master/googletest/docs/advanced.md\#typed-tests}{\texttt{ {\ttfamily T\+Y\+P\+E\+D\+\_\+\+T\+E\+ST}}}.
-\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md56}{}\doxysubsection{Some general rules.}\label{contributing_guidelines_autotoc_md56}
+\item GTest provides a \href{https://google.github.io/googletest/primer.html}{\texttt{ comprehensive documentation}} of the functionality available within Gtest.
+\item Reduce code duplication with \href{https://google.github.io/googletest/primer.html\#same-data-multiple-tests}{\texttt{ Testing Fixtures, {\ttfamily TEST\+\_\+F}}}
+\item Write templated tests using \href{https://google.github.io/googletest/advanced.html\#typed-tests}{\texttt{ {\ttfamily TYPED\+\_\+\+TEST}}}.
+\item {\ttfamily core/test/utils/assertions.\+hpp} has assertions for Ginkgo objects, such as {\ttfamily GKO\+\_\+\+ASSERT\+\_\+\+MTX\+\_\+\+NEAR}, {\ttfamily GKO\+\_\+\+ASSERT\+\_\+\+MTX\+\_\+\+EQ\+\_\+\+SPARSITY} and {\ttfamily GKO\+\_\+\+ASSERT\+\_\+\+ARRAY\+\_\+\+EQ}, and {\ttfamily core/test/utils/matrix\+\_\+generator.\+hpp} generates random matrices.
+\item In CMake, {\ttfamily ginkgo\+\_\+create\+\_\+test} adds a plain C++ test, as used in {\ttfamily core} and {\ttfamily reference}, and {\ttfamily ginkgo\+\_\+create\+\_\+common\+\_\+test} adds a test in {\ttfamily test/} for every backend that is built.
+\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md71}{}\doxysubsection{\texorpdfstring{Some general rules.}{Some general rules.}}\label{contributing_guidelines_autotoc_md71}
 
 \begin{DoxyItemize}
-\item Unit tests must follow the \href{https://en.wikipedia.org/wiki/KISS_principle}{\texttt{ K\+I\+SS principle}}.
-\item Unit tests must follow the \href{http://wiki.c2.com/?ArrangeActAssert}{\texttt{ A\+AA}} pattern, and a single blank line must appear between consecutive \char`\"{}\+A\char`\"{} sections.
-\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md57}{}\doxysubsection{Writing tests for kernels}\label{contributing_guidelines_autotoc_md57}
+\item Unit tests must follow the \href{https://en.wikipedia.org/wiki/KISS_principle}{\texttt{ KISS principle}}.
+\item Unit tests must follow the \href{http://wiki.c2.com/?ArrangeActAssert}{\texttt{ AAA}} pattern, and a single blank line must appear between consecutive "{}\+A"{} sections.
+\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md72}{}\doxysubsection{\texorpdfstring{Writing tests for kernels}{Writing tests for kernels}}\label{contributing_guidelines_autotoc_md72}
 
 \begin{DoxyItemize}
-\item Reference kernels, kernels on the {\ttfamily Reference\+Executor}, are meant to be single threaded reference implementations. Therefore, tests for reference kernels need to be performed with data that can be as small as possible. For example, matrices lesser than 5x5 are acceptable. This allows the reviewers to verify the results for exactness with tools such as M\+A\+T\+L\+AB.
-\item Open\+MP, C\+U\+DA, H\+IP and D\+P\+C++ kernels have to be tested against the reference kernels. Hence data for the tests of these kernels can be generated in the test files using helper functions or by using external files to be read through the standard input. In particular for C\+U\+DA, H\+IP and D\+P\+C++ the data size should be at least bigger than the architecture\textquotesingle{}s warp size to ensure there is no corner case in the kernels.
-\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md58}{}\doxysection{Documentation style}\label{contributing_guidelines_autotoc_md58}
-Documentation uses standard Doxygen.\hypertarget{contributing_guidelines_autotoc_md59}{}\doxysubsection{Command prefix\+: $<$tt$>$@$<$/tt$>$ for Doxygen, $<$tt$>$\textbackslash{}$<$/tt$>$ for math}\label{contributing_guidelines_autotoc_md59}
+\item Reference kernels, kernels on the {\ttfamily Reference\+Executor}, are meant to be single threaded reference implementations. Therefore, tests for reference kernels need to be performed with data that can be as small as possible. For example, matrices lesser than 5x5 are acceptable. This allows the reviewers to verify the results for exactness with tools such as MATLAB.
+\item Open\+MP, CUDA, HIP and DPC++ kernels have to be tested against the reference kernels. These tests live in {\ttfamily test/} and use the {\ttfamily Common\+Test\+Fixture} from {\ttfamily test/utils/common\+\_\+fixture.\+hpp}, which provides the reference executor and the executor of the backend. Data for the tests of these kernels can be generated in the test files using helper functions or read from the matrix files in {\ttfamily matrices/test} (through the {\ttfamily gko\+::matrices\+::location\+\_\+\texorpdfstring{$\ast$}{*}} paths). In particular for CUDA, HIP and DPC++ the data size should be at least bigger than the architecture\textquotesingle{}s warp size to ensure there is no corner case in the kernels.
+\end{DoxyItemize}\hypertarget{contributing_guidelines_autotoc_md73}{}\doxysection{\texorpdfstring{Documentation style}{Documentation style}}\label{contributing_guidelines_autotoc_md73}
+Documentation uses standard Doxygen.\hypertarget{contributing_guidelines_autotoc_md74}{}\doxysubsection{\texorpdfstring{Command prefix\+: $<$tt$>$@$<$/tt$>$ for Doxygen, $<$tt$>$\textbackslash{}$<$/tt$>$ for math}{Command prefix: <tt>@</tt> for Doxygen, <tt>\textbackslash{}</tt> for math}}\label{contributing_guidelines_autotoc_md74}
 Doxygen accepts both {\ttfamily \textbackslash{}cmd} and {\ttfamily @cmd} and treats them identically. Ginkgo uses the at-\/sign for all Doxygen commands ({\ttfamily @brief}, {\ttfamily @param}, {\ttfamily @tparam}, {\ttfamily @return}, {\ttfamily @note}, {\ttfamily @ingroup}, {\ttfamily @ref}, ...) and reserves the backslash for the La\+TeX formula delimiters {\ttfamily \textbackslash{}f\$ ... \textbackslash{}f\$} and {\ttfamily \textbackslash{}f\mbox{[} ... \textbackslash{}f\mbox{]}}.
 
-Keeping the two apart means that the prefix tells you what you are looking at\+: {\ttfamily @} introduces Doxygen structure, {\ttfamily \textbackslash{}} introduces La\+TeX. It also keeps a formula visually consistent with the math it contains, as in {\ttfamily \textbackslash{}f\$\textbackslash{}alpha \textbackslash{}frac\{a\}\{b\}\textbackslash{}f\$}.\hypertarget{contributing_guidelines_autotoc_md60}{}\doxysubsection{Developer targeted notes}\label{contributing_guidelines_autotoc_md60}
-Make use of {\ttfamily @internal} doxygen tag. This can be used for any comment which is not intended for users, but is useful to better understand a piece of code.\hypertarget{contributing_guidelines_autotoc_md61}{}\doxysubsection{Whitespaces}\label{contributing_guidelines_autotoc_md61}
-\hypertarget{contributing_guidelines_autotoc_md62}{}\doxysubsubsection{After named tags such as $<$tt$>$@param foo$<$/tt$>$}\label{contributing_guidelines_autotoc_md62}
-The documentation tags which use an additional name should be followed by two spaces in order to better distinguish the text from the doxygen tag. It is also possible to use a line break instead.\hypertarget{contributing_guidelines_autotoc_md63}{}\doxysubsection{Documenting examples}\label{contributing_guidelines_autotoc_md63}
+Keeping the two apart means that the prefix tells you what you are looking at\+: {\ttfamily @} introduces Doxygen structure, {\ttfamily \textbackslash{}} introduces La\+TeX. It also keeps a formula visually consistent with the math it contains, as in {\ttfamily \textbackslash{}f\$\textbackslash{}alpha \textbackslash{}frac\{a\}\{b\}\textbackslash{}f\$}.\hypertarget{contributing_guidelines_autotoc_md75}{}\doxysubsection{\texorpdfstring{Developer targeted notes}{Developer targeted notes}}\label{contributing_guidelines_autotoc_md75}
+Make use of {\ttfamily @internal} doxygen tag. This can be used for any comment which is not intended for users, but is useful to better understand a piece of code.\hypertarget{contributing_guidelines_autotoc_md76}{}\doxysubsection{\texorpdfstring{Whitespaces}{Whitespaces}}\label{contributing_guidelines_autotoc_md76}
+\hypertarget{contributing_guidelines_autotoc_md77}{}\doxysubsubsection{\texorpdfstring{After named tags such as $<$tt$>$@param foo$<$/tt$>$}{After named tags such as <tt>@param foo</tt>}}\label{contributing_guidelines_autotoc_md77}
+The documentation tags which use an additional name should be followed by two spaces in order to better distinguish the text from the doxygen tag. It is also possible to use a line break instead.\hypertarget{contributing_guidelines_autotoc_md78}{}\doxysubsection{\texorpdfstring{Documenting examples}{Documenting examples}}\label{contributing_guidelines_autotoc_md78}
 There are two main steps\+:
 
 
@@ -308,14 +378,15 @@ There are two main steps\+:
 \item In {\ttfamily tooltip}\+: A short description of the example.
 \item In {\ttfamily short-\/intro}\+: The name of the example.
 \item In {\ttfamily results.\+dox}\+: Run the example and write the output you get.
-\item In {\ttfamily kind}\+: The kind of the example. For different kinds see \href{https://ginkgo-project.github.io/ginkgo-generated-documentation/doc/develop/Examples.html}{\texttt{ the documentation}}. Examples can be of {\ttfamily basic}, {\ttfamily techniques}, {\ttfamily logging}, {\ttfamily stopping\+\_\+criteria} or {\ttfamily preconditioners}. If your example does not fit any of these categories, feel free to create one.
+\item In {\ttfamily kind}\+: The kind of the example. For different kinds see \href{https://gko-project.org/examples/}{\texttt{ the documentation}}. Examples can be of {\ttfamily basic}, {\ttfamily techniques}, {\ttfamily logging}, {\ttfamily stopping-\/criteria}, {\ttfamily preconditioners}, {\ttfamily mixed-\/precision}, {\ttfamily distributed} or {\ttfamily batched-\/functionality}. If your example does not fit any of these categories, feel free to create one.
 \item In {\ttfamily intro.\+dox}\+: You write an explanation of your code with some introduction similar to what you see in an existing example most relevant to you.
 \item In {\ttfamily builds-\/on}\+: You write the examples it builds on.
 \end{DoxyItemize}
 \begin{DoxyEnumerate}
 \item You also need to modify the \href{https://github.com/ginkgo-project/ginkgo/blob/develop/doc/examples/examples.hpp.in}{\texttt{ examples.\+hpp.\+in}} file. You add the name of the example in the main section and in the section that you specified in the {\ttfamily doc/kind} file in the example documentation.
-\end{DoxyEnumerate}\hypertarget{contributing_guidelines_autotoc_md64}{}\doxysection{Other programming comments}\label{contributing_guidelines_autotoc_md64}
-\hypertarget{contributing_guidelines_autotoc_md65}{}\doxysubsection{C++ standard stream objects}\label{contributing_guidelines_autotoc_md65}
-These are global objects and are shared inside the same translation unit. Therefore, whenever its state or formatting is changed (e.\+g. using {\ttfamily std\+::hex} or floating point formatting) inside library code, make sure to restore the state before returning the control to the user. See this \href{https://stackoverflow.com/questions/2273330/restore-the-state-of-stdcout-after-manipulating-it}{\texttt{ stackoverflow question}} for examples on how to do it correctly. This is extremely important for header files.\hypertarget{contributing_guidelines_autotoc_md66}{}\doxysubsection{Warnings}\label{contributing_guidelines_autotoc_md66}
-By default, the {\ttfamily -\/D\+C\+M\+A\+K\+E\+\_\+\+C\+X\+X\+\_\+\+F\+L\+A\+GS} should be set to {\ttfamily -\/Wpedantic} to emit pedantic warnings by default. The CI system additionally also has a step where it compiles for pedantic warnings to be errors.\hypertarget{contributing_guidelines_autotoc_md67}{}\doxysubsection{Avoiding circular dependencies}\label{contributing_guidelines_autotoc_md67}
-To facilitate finding circular dependencies issues (see \href{\#using-library-classes}{\texttt{ Using library classes}} for more details), a CI step {\ttfamily no-\/circular-\/deps} was created. For more details on its usage, see \href{https://gitlab.com/ginkgo-project/ginkgo-public-ci/pipelines/52941979}{\texttt{ this pipeline}}, where Ginkgo did not abide to this policy and \href{https://github.com/ginkgo-project/ginkgo/pull/278}{\texttt{ PR \#278}} which fixed this. Note that doing so is not enough to guarantee with 100\% accuracy that no circular dependency is present. For an example of such a case, take a look at \href{https://gitlab.com/ginkgo-project/ginkgo-public-ci/pipelines/53006772}{\texttt{ this pipeline}} where one of the compiler setups detected an incorrect dependency of the {\ttfamily cuda} module (due to jacobi) on the {\ttfamily core} module. 
+\item Add the example to {\ttfamily EXAMPLES\+\_\+\+LIST} in {\ttfamily examples/\+CMake\+Lists.\+txt}, or to {\ttfamily EXAMPLES\+\_\+\+EXEC\+\_\+\+LIST} if it runs without arguments. The examples in {\ttfamily EXAMPLES\+\_\+\+EXEC\+\_\+\+LIST} are also run as tests, which compare their output with the output in {\ttfamily results.\+dox}, ignoring all numbers.
+\end{DoxyEnumerate}\hypertarget{contributing_guidelines_autotoc_md79}{}\doxysection{\texorpdfstring{Other programming comments}{Other programming comments}}\label{contributing_guidelines_autotoc_md79}
+\hypertarget{contributing_guidelines_autotoc_md80}{}\doxysubsection{\texorpdfstring{C++ standard stream objects}{C++ standard stream objects}}\label{contributing_guidelines_autotoc_md80}
+These are global objects and are shared inside the same translation unit. Therefore, whenever its state or formatting is changed (e.\+g. using {\ttfamily std\+::hex} or floating point formatting) inside library code, make sure to restore the state before returning the control to the user. See this \href{https://stackoverflow.com/questions/2273330/restore-the-state-of-stdcout-after-manipulating-it}{\texttt{ stackoverflow question}} for examples on how to do it correctly. This is extremely important for header files.\hypertarget{contributing_guidelines_autotoc_md81}{}\doxysubsection{\texorpdfstring{Warnings}{Warnings}}\label{contributing_guidelines_autotoc_md81}
+Configure Ginkgo with {\ttfamily -\/DCMAKE\+\_\+\+CXX\+\_\+\+FLAGS=-\/Wpedantic} to see the pedantic warnings, as most CI jobs do, and avoid adding new warnings.\hypertarget{contributing_guidelines_autotoc_md82}{}\doxysubsection{\texorpdfstring{Avoiding circular dependencies}{Avoiding circular dependencies}}\label{contributing_guidelines_autotoc_md82}
+To facilitate finding circular dependencies issues (see Using library classes for more details), the Git\+Lab CI job {\ttfamily no-\/circular-\/deps} builds Ginkgo with {\ttfamily -\/DGINKGO\+\_\+\+CHECK\+\_\+\+CIRCULAR\+\_\+\+DEPS=ON}. Note that this is not enough to guarantee with 100\% accuracy that no circular dependency is present, as some incorrect dependencies only show up with specific compilers. 

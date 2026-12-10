@@ -1,24 +1,31 @@
-The distributed multigrid preconditioned solver with customized components example..
+\chapter{The distributed-\/multigrid-\/preconditioned-\/solver program}
+\hypertarget{distributed_multigrid_preconditioned_solver}{}\label{distributed_multigrid_preconditioned_solver}\index{The distributed-\/multigrid-\/preconditioned-\/solver program@{The distributed-\/multigrid-\/preconditioned-\/solver program}}
+The distributed multigrid preconditioned solver with customized components example.
 
 This example depends on distributed-\/solver.
 
- \label{_distributed_multigrid_preconditioned_solver_Intro}%
- \label{_distributed_multigrid_preconditioned_solver_Introduction}%
+ \label{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_Intro}%
+\Hypertarget{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_Intro}%
+ \label{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_Introduction}%
+\Hypertarget{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_Introduction}%
 \doxysection*{Introduction}
 
-This distributed multigrid preconditioned solver example should help you understand customizing Ginkgo multigrid in a distributed setting. The example will solve a simple 1D Laplace equation where the system can be distributed row-\/wise to multiple processes. Note. Because the stencil for the discretized Laplacian is configured with equal weight, the coarsening method does not perform well on this kind of problem. To run the solver with multiple processes, use {\ttfamily mpirun -\/n N\+U\+M\+\_\+\+P\+R\+O\+CS ./distributed-\/solver \mbox{[}executor\mbox{]} \mbox{[}num\+\_\+grid\+\_\+points\mbox{]} \mbox{[}num\+\_\+iterations\mbox{]}}.
+This distributed multigrid preconditioned solver example should help you understand customizing Ginkgo multigrid in a distributed setting. The example will solve a simple 1D Laplace equation where the system can be distributed row-\/wise to multiple processes. Note. Because the stencil for the discretized Laplacian is configured with equal weight, the coarsening method does not perform well on this kind of problem. To run the solver with multiple processes, use {\ttfamily mpirun -\/n NUM\+\_\+\+PROCS ./distributed-\/solver \mbox{[}executor\mbox{]} \mbox{[}num\+\_\+grid\+\_\+points\mbox{]} \mbox{[}num\+\_\+iterations\mbox{]}}.
 
-If you are using G\+PU devices, please make sure that you run this example with at most as many processes as you have G\+PU devices available. \label{_distributed_multigrid_preconditioned_solver_CommProg}%
+If you are using GPU devices, please make sure that you run this example with at most as many processes as you have GPU devices available. \label{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_CommProg}%
+\Hypertarget{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_CommProg}%
  \doxysection*{The commented program}
 
-\label{_distributed_multigrid_preconditioned_solver_Includefiles}%
+\label{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_Includefiles}%
+\Hypertarget{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_Includefiles}%
  \doxysubsubsection*{Include files}
 
 This is the main ginkgo header file.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <ginkgo/ginkgo.hpp>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <ginkgo/ginkgo.hpp>}}
+
 \end{DoxyCode}
 
 
@@ -26,15 +33,17 @@ Add the C++ iostream header to output information to the console.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <iostream>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <iostream>}}
+
 \end{DoxyCode}
 
 
-Add the S\+TL map header for the executor selection
+Add the STL map header for the executor selection
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <map>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <map>}}
+
 \end{DoxyCode}
 
 
@@ -42,34 +51,39 @@ Add the string manipulation header to handle strings.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <string>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <string>}}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keywordtype}{int} main(\textcolor{keywordtype}{int} argc, \textcolor{keywordtype}{char}* argv[])}
+\DoxyCodeLine{\textcolor{keywordtype}{int}\ main(\textcolor{keywordtype}{int}\ argc,\ \textcolor{keywordtype}{char}*\ argv[])}
 \DoxyCodeLine{\{}
+
 \end{DoxyCode}
 
 
-\label{_distributed_multigrid_preconditioned_solver_InitializetheMPIenvironment}%
- \doxysubsubsection*{Initialize the M\+PI environment}
+\label{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_InitializetheMPIenvironment}%
+\Hypertarget{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_InitializetheMPIenvironment}%
+ \doxysubsubsection*{Initialize the MPI environment}
 
-Since this is an M\+PI program, we need to initialize and finalize M\+PI at the begin and end respectively of our program. This can be easily done with the following helper construct that uses R\+A\+II to automate the initialization and finalization.
+Since this is an MPI program, we need to initialize and finalize MPI at the begin and end respectively of our program. This can be easily done with the following helper construct that uses RAII to automate the initialization and finalization.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1mpi_1_1environment}{gko::mpi::environment}} env(argc, argv);}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1environment}{gko::mpi::environment}}\ env(argc,\ argv);}
+
 \end{DoxyCode}
 
 
-\label{_distributed_multigrid_preconditioned_solver_TypeDefinitions}%
+\label{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_TypeDefinitions}%
+\Hypertarget{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_TypeDefinitions}%
  \doxysubsubsection*{Type Definitions}
 
 Define the needed types. In a parallel program we need to differentiate between global and local indices, thus we have two index types.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{using} GlobalIndexType = \mbox{\hyperlink{namespacegko_a6c57dbf3168b1ecad3ea133aaf2efbc1}{gko::int64}};}
-\DoxyCodeLine{\textcolor{keyword}{using} LocalIndexType = \mbox{\hyperlink{namespacegko_a1ec26caa2379a21a8d0cde611559fff6}{gko::int32}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }GlobalIndexType\ =\ \mbox{\hyperlink{namespacegko_a6c57dbf3168b1ecad3ea133aaf2efbc1}{gko::int64}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }LocalIndexType\ =\ \mbox{\hyperlink{namespacegko_a1ec26caa2379a21a8d0cde611559fff6}{gko::int32}};}
+
 \end{DoxyCode}
 
 
@@ -77,15 +91,17 @@ The underlying value type.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{using} ValueType = double;}
+\DoxyCodeLine{\textcolor{keyword}{using\ }ValueType\ =\ double;}
+
 \end{DoxyCode}
 
 
-As vector type we use the following, which implements a subset of \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko\+::matrix\+::\+Multi\+Vector}}.
+As vector type we use the following, which implements a subset of \doxylink{classgko_1_1matrix_1_1MultiVector}{gko\+::matrix\+::\+Multi\+Vector}.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{using} dist\_vec = \mbox{\hyperlink{classgko_1_1distributed_1_1Vector}{gko::distributed::Vector<ValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }dist\_vec\ =\ \mbox{\hyperlink{classgko_1_1distributed_1_1Vector}{gko::distributed::Vector<ValueType>}};}
+
 \end{DoxyCode}
 
 
@@ -93,8 +109,9 @@ As matrix type we simply use the following type, which can read distributed data
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{using} dist\_mtx =}
-\DoxyCodeLine{    \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{gko::distributed::Matrix<ValueType, LocalIndexType, GlobalIndexType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }dist\_mtx\ =}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{gko::distributed::Matrix<ValueType,\ LocalIndexType,\ GlobalIndexType>}};}
+
 \end{DoxyCode}
 
 
@@ -102,7 +119,8 @@ We still need a localized vector type to be used as scalars in the advanced appl
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }vec\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
+
 \end{DoxyCode}
 
 
@@ -110,8 +128,9 @@ The partition type describes how the rows of the matrices are distributed.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{using} part\_type =}
-\DoxyCodeLine{    \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{gko::distributed::Partition<LocalIndexType, GlobalIndexType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }part\_type\ =}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{gko::distributed::Partition<LocalIndexType,\ GlobalIndexType>}};}
+
 \end{DoxyCode}
 
 
@@ -119,7 +138,8 @@ We can use here the same solver type as you would use in a non-\/distributed pro
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{using} \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}} = \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<ValueType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}\ =\ \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<ValueType>}};}
+
 \end{DoxyCode}
 
 
@@ -127,10 +147,11 @@ We use the Schwarz preconditioner to extend non-\/distributed preconditioners, l
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{using} schwarz =}
-\DoxyCodeLine{    \mbox{\hyperlink{classgko_1_1distributed_1_1preconditioner_1_1Schwarz}{gko::distributed::preconditioner::Schwarz}}<ValueType, LocalIndexType,}
-\DoxyCodeLine{                                              GlobalIndexType>;}
-\DoxyCodeLine{\textcolor{keyword}{using} bj = \mbox{\hyperlink{classgko_1_1preconditioner_1_1Jacobi}{gko::preconditioner::Jacobi<ValueType, LocalIndexType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }schwarz\ =}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1preconditioner_1_1Schwarz}{gko::distributed::preconditioner::Schwarz}}<ValueType,\ LocalIndexType,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ GlobalIndexType>;}
+\DoxyCodeLine{\textcolor{keyword}{using\ }bj\ =\ \mbox{\hyperlink{classgko_1_1preconditioner_1_1Jacobi}{gko::preconditioner::Jacobi<ValueType,\ LocalIndexType>}};}
+
 \end{DoxyCode}
 
 
@@ -138,22 +159,25 @@ Multigrid and Pgm can accept the distributed matrix, so we still use the same ty
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{using} mg = \mbox{\hyperlink{classgko_1_1solver_1_1Multigrid}{gko::solver::Multigrid}};}
-\DoxyCodeLine{\textcolor{keyword}{using} pgm = \mbox{\hyperlink{classgko_1_1multigrid_1_1Pgm}{gko::multigrid::Pgm<ValueType, LocalIndexType>}};}
-\DoxyCodeLine{\textcolor{keyword}{using} uc = \mbox{\hyperlink{classgko_1_1multigrid_1_1UniformCoarsening}{gko::multigrid::UniformCoarsening<ValueType, LocalIndexType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }mg\ =\ \mbox{\hyperlink{classgko_1_1solver_1_1Multigrid}{gko::solver::Multigrid}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }pgm\ =\ \mbox{\hyperlink{classgko_1_1multigrid_1_1Pgm}{gko::multigrid::Pgm<ValueType,\ LocalIndexType>}};}
+\DoxyCodeLine{\textcolor{keyword}{using\ }uc\ =\ \mbox{\hyperlink{classgko_1_1multigrid_1_1UniformCoarsening}{gko::multigrid::UniformCoarsening<ValueType,\ LocalIndexType>}};}
+
 \end{DoxyCode}
 
 
-Create an M\+PI communicator get the rank of the calling process.
+Create an MPI communicator get the rank of the calling process.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keyword}{auto} comm = \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{gko::mpi::communicator}}(MPI\_COMM\_WORLD);}
-\DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keyword}{auto} rank = comm.rank();}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ comm\ =\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{gko::mpi::communicator}}(MPI\_COMM\_WORLD);}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ rank\ =\ comm.rank();}
+
 \end{DoxyCode}
 
 
-\label{_distributed_multigrid_preconditioned_solver_UserInputHandling}%
+\label{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_UserInputHandling}%
+\Hypertarget{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_UserInputHandling}%
  \doxysubsubsection*{User Input Handling}
 
 User input settings\+:
@@ -165,77 +189,80 @@ User input settings\+:
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keywordflow}{if} (argc == 2 \&\& (std::string(argv[1]) == \textcolor{stringliteral}{"-\/-\/help"})) \{}
-\DoxyCodeLine{    \textcolor{keywordflow}{if} (rank == 0) \{}
-\DoxyCodeLine{        std::cerr << \textcolor{stringliteral}{"Usage: "} << argv[0]}
-\DoxyCodeLine{                  << \textcolor{stringliteral}{" [executor] [grid\_side] [num\_iterations]"}}
-\DoxyCodeLine{                  << \textcolor{stringliteral}{" [mg\_type=pgm|uc-\/agg|uc-\/inj] [stencil=1d|2d]"}}
-\DoxyCodeLine{                  << std::endl;}
-\DoxyCodeLine{    \}}
-\DoxyCodeLine{    std::exit(-\/1);}
+\DoxyCodeLine{\textcolor{keywordflow}{if}\ (argc\ ==\ 2\ \&\&\ (std::string(argv[1])\ ==\ \textcolor{stringliteral}{"{}-\/-\/help"{}}))\ \{}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{if}\ (rank\ ==\ 0)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ std::cerr\ <<\ \textcolor{stringliteral}{"{}Usage:\ "{}}\ <<\ argv[0]}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ [executor]\ [grid\_side]\ [num\_iterations]"{}}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ [mg\_type=pgm|uc-\/agg|uc-\/inj]\ [stencil=1d|2d]"{}}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::endl;}
+\DoxyCodeLine{\ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ std::exit(-\/1);}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
-\DoxyCodeLine{ValueType t\_init = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
+\DoxyCodeLine{ValueType\ t\_init\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keyword}{auto} executor\_string = argc >= 2 ? argv[1] : \textcolor{stringliteral}{"reference"};}
-\DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keyword}{auto} grid\_dim =}
-\DoxyCodeLine{    static\_cast<gko::size\_type>(argc >= 3 ? std::atoi(argv[2]) : 100);}
-\DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keyword}{auto} num\_iters =}
-\DoxyCodeLine{    static\_cast<gko::size\_type>(argc >= 4 ? std::atoi(argv[3]) : 1000);}
-\DoxyCodeLine{\textcolor{keyword}{const} std::string mg\_type = argc >= 5 ? argv[4] : \textcolor{stringliteral}{"pgm"};}
-\DoxyCodeLine{\textcolor{keyword}{const} std::string stencil = argc >= 6 ? argv[5] : \textcolor{stringliteral}{"1d"};}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ executor\_string\ =\ argc\ >=\ 2\ ?\ argv[1]\ :\ \textcolor{stringliteral}{"{}reference"{}};}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ grid\_dim\ =}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{static\_cast<}\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\textcolor{keyword}{>}(argc\ >=\ 3\ ?\ std::atoi(argv[2])\ :\ 100);}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ num\_iters\ =}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{static\_cast<}\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\textcolor{keyword}{>}(argc\ >=\ 4\ ?\ std::atoi(argv[3])\ :\ 1000);}
+\DoxyCodeLine{\textcolor{keyword}{const}\ std::string\ mg\_type\ =\ argc\ >=\ 5\ ?\ argv[4]\ :\ \textcolor{stringliteral}{"{}pgm"{}};}
+\DoxyCodeLine{\textcolor{keyword}{const}\ std::string\ stencil\ =\ argc\ >=\ 6\ ?\ argv[5]\ :\ \textcolor{stringliteral}{"{}1d"{}};}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keyword}{const} std::map<std::string,}
-\DoxyCodeLine{               std::function<std::shared\_ptr<gko::Executor>(MPI\_Comm)>>}
-\DoxyCodeLine{    executor\_factory\_mpi\{}
-\DoxyCodeLine{        \{\textcolor{stringliteral}{"reference"},}
-\DoxyCodeLine{         [](MPI\_Comm) \{ \textcolor{keywordflow}{return} gko::ReferenceExecutor::create(); \}\},}
-\DoxyCodeLine{        \{\textcolor{stringliteral}{"omp"}, [](MPI\_Comm) \{ \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1OmpExecutor_a8930142a1913bcbcac4fb6c917f930d9}{gko::OmpExecutor::create}}(); \}\},}
-\DoxyCodeLine{        \{\textcolor{stringliteral}{"cuda"},}
-\DoxyCodeLine{         [](MPI\_Comm comm) \{}
-\DoxyCodeLine{             \textcolor{keywordtype}{int} device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
-\DoxyCodeLine{                 comm, \mbox{\hyperlink{classgko_1_1CudaExecutor_aef0258494d14de0e56149b920c5173e5}{gko::CudaExecutor::get\_num\_devices}}());}
-\DoxyCodeLine{             \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1CudaExecutor_a6c423656c7c0eb53810cb77bb4a66d15}{gko::CudaExecutor::create}}(}
-\DoxyCodeLine{                 device\_id, gko::ReferenceExecutor::create());}
-\DoxyCodeLine{         \}\},}
-\DoxyCodeLine{        \{\textcolor{stringliteral}{"hip"},}
-\DoxyCodeLine{         [](MPI\_Comm comm) \{}
-\DoxyCodeLine{             \textcolor{keywordtype}{int} device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
-\DoxyCodeLine{                 comm, \mbox{\hyperlink{classgko_1_1HipExecutor_a7b34cbd84692dafa2290e6630754aa97}{gko::HipExecutor::get\_num\_devices}}());}
-\DoxyCodeLine{             \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1HipExecutor_aa0701fe1303e03a8331da7e95008100d}{gko::HipExecutor::create}}(}
-\DoxyCodeLine{                 device\_id, gko::ReferenceExecutor::create());}
-\DoxyCodeLine{         \}\},}
-\DoxyCodeLine{        \{\textcolor{stringliteral}{"dpcpp"}, [](MPI\_Comm comm) \{}
-\DoxyCodeLine{             \textcolor{keywordtype}{int} device\_id = 0;}
-\DoxyCodeLine{             \textcolor{keywordflow}{if} (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"gpu"})) \{}
-\DoxyCodeLine{                 device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
-\DoxyCodeLine{                     comm, \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"gpu"}));}
-\DoxyCodeLine{             \} \textcolor{keywordflow}{else} \textcolor{keywordflow}{if} (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"cpu"})) \{}
-\DoxyCodeLine{                 device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
-\DoxyCodeLine{                     comm, \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"cpu"}));}
-\DoxyCodeLine{             \} \textcolor{keywordflow}{else} \{}
-\DoxyCodeLine{                 \textcolor{keywordflow}{throw} std::runtime\_error(\textcolor{stringliteral}{"No suitable DPC++ devices"});}
-\DoxyCodeLine{             \}}
-\DoxyCodeLine{             \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1DpcppExecutor_ae9b875dfe3af7f3f3f24071bfb2f895e}{gko::DpcppExecutor::create}}(}
-\DoxyCodeLine{                 device\_id, gko::ReferenceExecutor::create());}
-\DoxyCodeLine{         \}\}\};}
+\DoxyCodeLine{\textcolor{keyword}{const}\ std::map<std::string,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::function<std::shared\_ptr<gko::Executor>(MPI\_Comm)>>}
+\DoxyCodeLine{\ \ \ \ executor\_factory\_mpi\{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}reference"{}},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ [](MPI\_Comm)\ \{\ \textcolor{keywordflow}{return}\ gko::ReferenceExecutor::create();\ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}omp"{}},\ [](MPI\_Comm)\ \{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1OmpExecutor_af977cb680e0427ca4eb71eb7b1266211}{gko::OmpExecutor::create}}();\ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}cuda"{}},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ [](MPI\_Comm\ comm)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ device\_id\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1CudaExecutor_aef0258494d14de0e56149b920c5173e5}{gko::CudaExecutor::get\_num\_devices}}());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1CudaExecutor_a075a1957241de65c0cad59f9534430a2}{gko::CudaExecutor::create}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id,\ gko::ReferenceExecutor::create());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}hip"{}},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ [](MPI\_Comm\ comm)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ device\_id\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1HipExecutor_a7b34cbd84692dafa2290e6630754aa97}{gko::HipExecutor::get\_num\_devices}}());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1HipExecutor_a8afc5210bf8dd8aedfceab4b73f0047b}{gko::HipExecutor::create}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id,\ gko::ReferenceExecutor::create());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}dpcpp"{}},\ [](MPI\_Comm\ comm)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ device\_id\ =\ 0;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}gpu"{}}))\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}gpu"{}}));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}cpu"{}}))\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}cpu"{}}));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}No\ suitable\ DPC++\ devices"{}});}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_af69a356ee07f641010df5d2e9e518bb0}{gko::DpcppExecutor::create}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id,\ gko::ReferenceExecutor::create());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \}\}\};}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keyword}{auto} exec = executor\_factory\_mpi.at(executor\_string)(MPI\_COMM\_WORLD);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ exec\ =\ executor\_factory\_mpi.at(executor\_string)(MPI\_COMM\_WORLD);}
+
 \end{DoxyCode}
 
 
-\label{_distributed_multigrid_preconditioned_solver_CreatingtheDistributedMatrixandVectors}%
+\label{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_CreatingtheDistributedMatrixandVectors}%
+\Hypertarget{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_CreatingtheDistributedMatrixandVectors}%
  \doxysubsubsection*{Creating the Distributed Matrix and Vectors}
 
-As a first step, we create a partition of the rows. The partition consists of ranges of consecutive rows which are assigned a part-\/id. These part-\/ids will be used for the distributed data structures to determine which rows will be stored locally. In this example each rank has (nearly) the same number of rows, so we can use the following specialized constructor. See \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{gko\+::distributed\+::\+Partition}} for other modes of creating a partition.
+As a first step, we create a partition of the rows. The partition consists of ranges of consecutive rows which are assigned a part-\/id. These part-\/ids will be used for the distributed data structures to determine which rows will be stored locally. In this example each rank has (nearly) the same number of rows, so we can use the following specialized constructor. See \doxylink{classgko_1_1distributed_1_1Partition}{gko\+::distributed\+::\+Partition} for other modes of creating a partition.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keywordtype}{bool} is\_2d = (stencil == \textcolor{stringliteral}{"2d"});}
-\DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keyword}{auto} num\_rows = is\_2d ? grid\_dim * grid\_dim : grid\_dim;}
-\DoxyCodeLine{\textcolor{keyword}{auto} partition = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko::share}}(part\_type::build\_from\_global\_size\_uniform(}
-\DoxyCodeLine{    exec-\/>get\_master(), comm.size(),}
-\DoxyCodeLine{    static\_cast<GlobalIndexType>(num\_rows)));}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \textcolor{keywordtype}{bool}\ is\_2d\ =\ (stencil\ ==\ \textcolor{stringliteral}{"{}2d"{}});}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ num\_rows\ =\ is\_2d\ ?\ grid\_dim\ *\ grid\_dim\ :\ grid\_dim;}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ partition\ =\ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{gko::share}}(part\_type::build\_from\_global\_size\_uniform(}
+\DoxyCodeLine{\ \ \ \ exec-\/>get\_master(),\ comm.size(),}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{static\_cast<}GlobalIndexType\textcolor{keyword}{>}(num\_rows)));}
+
 \end{DoxyCode}
 
 
@@ -243,48 +270,49 @@ Assemble the matrix using either a 3-\/pt 1D Laplacian stencil or a 5-\/pt 2D La
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\mbox{\hyperlink{structgko_1_1matrix__data}{gko::matrix\_data<ValueType, GlobalIndexType>}} A\_data;}
-\DoxyCodeLine{\mbox{\hyperlink{structgko_1_1matrix__data}{gko::matrix\_data<ValueType, GlobalIndexType>}} b\_data;}
-\DoxyCodeLine{\mbox{\hyperlink{structgko_1_1matrix__data}{gko::matrix\_data<ValueType, GlobalIndexType>}} x\_data;}
-\DoxyCodeLine{A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a30716bd9e39a7beed52fc56d737fc07b}{size}} = \{num\_rows, num\_rows\};}
-\DoxyCodeLine{b\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a30716bd9e39a7beed52fc56d737fc07b}{size}} = \{num\_rows, 1\};}
-\DoxyCodeLine{x\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a30716bd9e39a7beed52fc56d737fc07b}{size}} = \{num\_rows, 1\};}
-\DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keyword}{auto} range\_start = partition-\/>get\_range\_bounds()[rank];}
-\DoxyCodeLine{\textcolor{keyword}{const} \textcolor{keyword}{auto} range\_end = partition-\/>get\_range\_bounds()[rank + 1];}
-\DoxyCodeLine{\textcolor{keywordflow}{if} (is\_2d) \{}
-\DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} N = static\_cast<GlobalIndexType>(grid\_dim);}
-\DoxyCodeLine{    \textcolor{keywordflow}{for} (GlobalIndexType i = range\_start; i < range\_end; i++) \{}
-\DoxyCodeLine{        \textcolor{keyword}{const} \textcolor{keyword}{auto} r = i / N;}
-\DoxyCodeLine{        \textcolor{keyword}{const} \textcolor{keyword}{auto} c = i \% N;}
-\DoxyCodeLine{        \textcolor{keywordflow}{if} (r > 0) \{}
-\DoxyCodeLine{            A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i -\/ N, -\/1);}
-\DoxyCodeLine{        \}}
-\DoxyCodeLine{        \textcolor{keywordflow}{if} (c > 0) \{}
-\DoxyCodeLine{            A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i -\/ 1, -\/1);}
-\DoxyCodeLine{        \}}
-\DoxyCodeLine{        A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i, 4);}
-\DoxyCodeLine{        \textcolor{keywordflow}{if} (c < N -\/ 1) \{}
-\DoxyCodeLine{            A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i + 1, -\/1);}
-\DoxyCodeLine{        \}}
-\DoxyCodeLine{        \textcolor{keywordflow}{if} (r < N -\/ 1) \{}
-\DoxyCodeLine{            A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i + N, -\/1);}
-\DoxyCodeLine{        \}}
-\DoxyCodeLine{        b\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, 0, std::sin(i * 0.01));}
-\DoxyCodeLine{        x\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, 0, gko::zero<ValueType>());}
-\DoxyCodeLine{    \}}
-\DoxyCodeLine{\} \textcolor{keywordflow}{else} \{}
-\DoxyCodeLine{    \textcolor{keywordflow}{for} (GlobalIndexType i = range\_start; i < range\_end; i++) \{}
-\DoxyCodeLine{        \textcolor{keywordflow}{if} (i > 0) \{}
-\DoxyCodeLine{            A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i -\/ 1, -\/1);}
-\DoxyCodeLine{        \}}
-\DoxyCodeLine{        A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i, 2);}
-\DoxyCodeLine{        \textcolor{keywordflow}{if} (i < static\_cast<GlobalIndexType>(grid\_dim) -\/ 1) \{}
-\DoxyCodeLine{            A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i + 1, -\/1);}
-\DoxyCodeLine{        \}}
-\DoxyCodeLine{        b\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, 0, std::sin(i * 0.01));}
-\DoxyCodeLine{        x\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, 0, gko::zero<ValueType>());}
-\DoxyCodeLine{    \}}
+\DoxyCodeLine{\mbox{\hyperlink{structgko_1_1matrix__data}{gko::matrix\_data<ValueType,\ GlobalIndexType>}}\ A\_data;}
+\DoxyCodeLine{\mbox{\hyperlink{structgko_1_1matrix__data}{gko::matrix\_data<ValueType,\ GlobalIndexType>}}\ b\_data;}
+\DoxyCodeLine{\mbox{\hyperlink{structgko_1_1matrix__data}{gko::matrix\_data<ValueType,\ GlobalIndexType>}}\ x\_data;}
+\DoxyCodeLine{A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a30716bd9e39a7beed52fc56d737fc07b}{size}}\ =\ \{num\_rows,\ num\_rows\};}
+\DoxyCodeLine{b\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a30716bd9e39a7beed52fc56d737fc07b}{size}}\ =\ \{num\_rows,\ 1\};}
+\DoxyCodeLine{x\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a30716bd9e39a7beed52fc56d737fc07b}{size}}\ =\ \{num\_rows,\ 1\};}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ range\_start\ =\ partition-\/>get\_range\_bounds()[rank];}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ range\_end\ =\ partition-\/>get\_range\_bounds()[rank\ +\ 1];}
+\DoxyCodeLine{\textcolor{keywordflow}{if}\ (is\_2d)\ \{}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ N\ =\ \textcolor{keyword}{static\_cast<}GlobalIndexType\textcolor{keyword}{>}(grid\_dim);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{for}\ (GlobalIndexType\ i\ =\ range\_start;\ i\ <\ range\_end;\ i++)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ r\ =\ i\ /\ N;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ c\ =\ i\ \%\ N;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (r\ >\ 0)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i\ -\/\ N,\ -\/1);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (c\ >\ 0)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i\ -\/\ 1,\ -\/1);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i,\ 4);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (c\ <\ N\ -\/\ 1)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i\ +\ 1,\ -\/1);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (r\ <\ N\ -\/\ 1)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i\ +\ N,\ -\/1);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ b\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ 0,\ std::sin(i\ *\ 0.01));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ x\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ 0,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::zero<ValueType>}}());}
+\DoxyCodeLine{\ \ \ \ \}}
+\DoxyCodeLine{\}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{for}\ (GlobalIndexType\ i\ =\ range\_start;\ i\ <\ range\_end;\ i++)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (i\ >\ 0)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i\ -\/\ 1,\ -\/1);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i,\ 2);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (i\ <\ \textcolor{keyword}{static\_cast<}GlobalIndexType\textcolor{keyword}{>}(grid\_dim)\ -\/\ 1)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i\ +\ 1,\ -\/1);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ b\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ 0,\ std::sin(i\ *\ 0.01));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ x\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ 0,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::zero<ValueType>}}());}
+\DoxyCodeLine{\ \ \ \ \}}
 \DoxyCodeLine{\}}
+
 \end{DoxyCode}
 
 
@@ -293,20 +321,22 @@ Take timings.
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{comm.synchronize();}
-\DoxyCodeLine{ValueType t\_init\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
+\DoxyCodeLine{ValueType\ t\_init\_end\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
+
 \end{DoxyCode}
 
 
-Read the matrix data, currently this is only supported on C\+PU executors. This will also set up the communication pattern needed for the distributed matrix-\/vector multiplication.
+Read the matrix data, currently this is only supported on CPU executors. This will also set up the communication pattern needed for the distributed matrix-\/vector multiplication.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} A\_host = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko::share}}(dist\_mtx::create(exec-\/>get\_master(), comm));}
-\DoxyCodeLine{\textcolor{keyword}{auto} x\_host = dist\_vec::create(exec-\/>get\_master(), comm);}
-\DoxyCodeLine{\textcolor{keyword}{auto} b\_host = dist\_vec::create(exec-\/>get\_master(), comm);}
-\DoxyCodeLine{A\_host-\/>read\_distributed(A\_data, partition);}
-\DoxyCodeLine{b\_host-\/>read\_distributed(b\_data, partition);}
-\DoxyCodeLine{x\_host-\/>read\_distributed(x\_data, partition);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ A\_host\ =\ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{gko::share}}(dist\_mtx::create(exec-\/>get\_master(),\ comm));}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ x\_host\ =\ dist\_vec::create(exec-\/>get\_master(),\ comm);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ b\_host\ =\ dist\_vec::create(exec-\/>get\_master(),\ comm);}
+\DoxyCodeLine{A\_host-\/>read\_distributed(A\_data,\ partition);}
+\DoxyCodeLine{b\_host-\/>read\_distributed(b\_data,\ partition);}
+\DoxyCodeLine{x\_host-\/>read\_distributed(x\_data,\ partition);}
+
 \end{DoxyCode}
 
 
@@ -314,12 +344,13 @@ After reading, the matrix and vector can be moved to the chosen executor, since 
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} A = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko::share}}(dist\_mtx::create(exec, comm));}
-\DoxyCodeLine{\textcolor{keyword}{auto} x = dist\_vec::create(exec, comm);}
-\DoxyCodeLine{\textcolor{keyword}{auto} b = dist\_vec::create(exec, comm);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ A\ =\ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{gko::share}}(dist\_mtx::create(exec,\ comm));}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ x\ =\ dist\_vec::create(exec,\ comm);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ b\ =\ dist\_vec::create(exec,\ comm);}
 \DoxyCodeLine{A-\/>copy\_from(A\_host);}
-\DoxyCodeLine{b-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a75137574f686bdcb5aacf0167062405b}{copy\_from}}(b\_host);}
-\DoxyCodeLine{x-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a75137574f686bdcb5aacf0167062405b}{copy\_from}}(x\_host);}
+\DoxyCodeLine{b-\/>copy\_from(b\_host);}
+\DoxyCodeLine{x-\/>copy\_from(x\_host);}
+
 \end{DoxyCode}
 
 
@@ -328,11 +359,13 @@ Take timings.
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{comm.synchronize();}
-\DoxyCodeLine{ValueType t\_read\_setup\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
+\DoxyCodeLine{ValueType\ t\_read\_setup\_end\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
+
 \end{DoxyCode}
 
 
-\label{_distributed_multigrid_preconditioned_solver_SolvetheDistributedSystem}%
+\label{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_SolvetheDistributedSystem}%
+\Hypertarget{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_SolvetheDistributedSystem}%
  \doxysubsubsection*{Solve the Distributed System}
 
 Generate the solver
@@ -341,10 +374,11 @@ Setup the multigrid factory with customized smoother and coarse solver Because B
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} schwarz\_bj\_factory =}
-\DoxyCodeLine{    \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko::share}}(schwarz::build().with\_local\_solver(bj::build()).on(exec));}
-\DoxyCodeLine{\textcolor{keyword}{auto} smoother\_factory = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko::share}}(\mbox{\hyperlink{namespacegko_1_1solver_ac565c4b95ad0c67492073d993a9170cc}{gko::solver::build\_smoother}}(}
-\DoxyCodeLine{    schwarz\_bj\_factory, 2u, static\_cast<ValueType>(0.9)));}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ schwarz\_bj\_factory\ =}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{gko::share}}(schwarz::build().with\_local\_solver(bj::build()).on(exec));}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ smoother\_factory\ =\ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{gko::share}}(\mbox{\hyperlink{namespacegko_1_1solver_ac565c4b95ad0c67492073d993a9170cc}{gko::solver::build\_smoother}}(}
+\DoxyCodeLine{\ \ \ \ schwarz\_bj\_factory,\ 2u,\ \textcolor{keyword}{static\_cast<}ValueType\textcolor{keyword}{>}(0.9)));}
+
 \end{DoxyCode}
 
 
@@ -352,39 +386,41 @@ Cg supports distributed matrix, so we can use it as we did in non-\/distributed 
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} coarsest\_factory = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko::share}}(}
-\DoxyCodeLine{    solver::build()}
-\DoxyCodeLine{        .with\_criteria(gko::stop::Iteration::build().with\_max\_iters(4u))}
-\DoxyCodeLine{        .on(exec));}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ coarsest\_factory\ =\ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{gko::share}}(}
+\DoxyCodeLine{\ \ \ \ solver::build()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ .with\_criteria(gko::stop::Iteration::build().with\_max\_iters(4u))}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ .on(exec));}
+
 \end{DoxyCode}
 
 
-The multigrid preconditioner uses the Schwarz Jacobi as smoother and Cg as coarse solver. The mg\+\_\+level can be P\+GM or Uniform\+Coarsening (aggregation-\/ or injection-\/style), selected by the C\+LI argument.
+The multigrid preconditioner uses the Schwarz Jacobi as smoother and Cg as coarse solver. The mg\+\_\+level can be PGM or Uniform\+Coarsening (aggregation-\/ or injection-\/style), selected by the CLI argument.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} make\_mg\_factory = [\&]() \{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} base = mg::build()}
-\DoxyCodeLine{                    .with\_pre\_smoother(smoother\_factory)}
-\DoxyCodeLine{                    .with\_coarsest\_solver(coarsest\_factory)}
-\DoxyCodeLine{                    .with\_criteria(}
-\DoxyCodeLine{                        gko::stop::Iteration::build().with\_max\_iters(1u));}
-\DoxyCodeLine{    \textcolor{keywordflow}{if} (mg\_type == \textcolor{stringliteral}{"uc-\/agg"}) \{}
-\DoxyCodeLine{        \textcolor{keywordflow}{return} base}
-\DoxyCodeLine{            .with\_mg\_level(}
-\DoxyCodeLine{                uc::build().with\_aggregation(\textcolor{keyword}{true}).with\_coarse\_skip(2))}
-\DoxyCodeLine{            .on(exec);}
-\DoxyCodeLine{    \} \textcolor{keywordflow}{else} \textcolor{keywordflow}{if} (mg\_type == \textcolor{stringliteral}{"uc-\/inj"}) \{}
-\DoxyCodeLine{        \textcolor{keywordflow}{return} base}
-\DoxyCodeLine{            .with\_mg\_level(}
-\DoxyCodeLine{                uc::build().with\_aggregation(\textcolor{keyword}{false}).with\_coarse\_skip(2))}
-\DoxyCodeLine{            .on(exec);}
-\DoxyCodeLine{    \} \textcolor{keywordflow}{else} \{}
-\DoxyCodeLine{        \textcolor{keywordflow}{return} base.with\_mg\_level(pgm::build().with\_deterministic(\textcolor{keyword}{true}))}
-\DoxyCodeLine{            .on(exec);}
-\DoxyCodeLine{    \}}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ make\_mg\_factory\ =\ [\&]()\ \{}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ base\ =\ mg::build()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_pre\_smoother(smoother\_factory)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_coarsest\_solver(coarsest\_factory)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_criteria(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ gko::stop::Iteration::build().with\_max\_iters(1u));}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{if}\ (mg\_type\ ==\ \textcolor{stringliteral}{"{}uc-\/agg"{}})\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ base}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ .with\_mg\_level(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uc::build().with\_aggregation(\textcolor{keyword}{true}).with\_coarse\_skip(2))}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ .on(exec);}
+\DoxyCodeLine{\ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (mg\_type\ ==\ \textcolor{stringliteral}{"{}uc-\/inj"{}})\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ base}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ .with\_mg\_level(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uc::build().with\_aggregation(\textcolor{keyword}{false}).with\_coarse\_skip(2))}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ .on(exec);}
+\DoxyCodeLine{\ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ base.with\_mg\_level(pgm::build().with\_deterministic(\textcolor{keyword}{true}))}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ .on(exec);}
+\DoxyCodeLine{\ \ \ \ \}}
 \DoxyCodeLine{\};}
-\DoxyCodeLine{\textcolor{keyword}{auto} mg\_factory = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko::share}}(make\_mg\_factory());}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ mg\_factory\ =\ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{gko::share}}(make\_mg\_factory());}
+
 \end{DoxyCode}
 
 
@@ -392,17 +428,18 @@ Setup the stopping criterion and logger
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{const} \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}} reduction\_factor\{1e-\/8\};}
-\DoxyCodeLine{std::shared\_ptr<const gko::log::Convergence<ValueType>> logger =}
-\DoxyCodeLine{    \mbox{\hyperlink{classgko_1_1log_1_1Convergence_aa67955ea9d1d18f15f0330d12b93d330}{gko::log::Convergence<ValueType>::create}}();}
-\DoxyCodeLine{\textcolor{keyword}{auto} Ainv = solver::build()}
-\DoxyCodeLine{                .with\_preconditioner(mg\_factory)}
-\DoxyCodeLine{                .with\_criteria(}
-\DoxyCodeLine{                    gko::stop::Iteration::build().with\_max\_iters(num\_iters),}
-\DoxyCodeLine{                    \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{gko::stop::ResidualNorm<ValueType>::build}}()}
-\DoxyCodeLine{                        .with\_reduction\_factor(reduction\_factor))}
-\DoxyCodeLine{                .on(exec)}
-\DoxyCodeLine{                -\/>generate(A);}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}}\ reduction\_factor\{1e-\/8\};}
+\DoxyCodeLine{std::shared\_ptr<const\ gko::log::Convergence<ValueType>>\ logger\ =}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{classgko_1_1log_1_1Convergence_ab0ec7b5f1f08c7237e2181e71cf7d5ed}{gko::log::Convergence<ValueType>::create}}();}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ Ainv\ =\ solver::build()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_preconditioner(mg\_factory)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_criteria(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ gko::stop::Iteration::build().with\_max\_iters(num\_iters),}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{gko::stop::ResidualNorm<ValueType>::build}}()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_reduction\_factor(reduction\_factor))}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .on(exec)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ -\/>generate(A);}
+
 \end{DoxyCode}
 
 
@@ -411,6 +448,7 @@ Add logger to the generated solver to log the iteration count and residual norm
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{Ainv-\/>add\_logger(logger);}
+
 \end{DoxyCode}
 
 
@@ -419,7 +457,8 @@ Take timings.
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{comm.synchronize();}
-\DoxyCodeLine{ValueType t\_solver\_generate\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
+\DoxyCodeLine{ValueType\ t\_solver\_generate\_end\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
+
 \end{DoxyCode}
 
 
@@ -427,7 +466,8 @@ Apply the distributed solver, this is the same as in the non-\/distributed case.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{Ainv-\/>apply(b, x);}
+\DoxyCodeLine{Ainv-\/>apply(b,\ x);}
+
 \end{DoxyCode}
 
 
@@ -436,7 +476,8 @@ Take timings.
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{comm.synchronize();}
-\DoxyCodeLine{ValueType t\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
+\DoxyCodeLine{ValueType\ t\_end\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
+
 \end{DoxyCode}
 
 
@@ -444,19 +485,22 @@ Get the residual.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} res\_norm = \mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(exec-\/>get\_master(),}
-\DoxyCodeLine{                           gko::as<vec>(logger-\/>get\_residual\_norm()));}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ res\_norm\ =\ \mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(exec-\/>get\_master(),}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::as<vec>}}(logger-\/>get\_residual\_norm()));}
+
 \end{DoxyCode}
 
 
-\label{_distributed_multigrid_preconditioned_solver_PrintingResults}%
+\label{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_PrintingResults}%
+\Hypertarget{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_PrintingResults}%
  \doxysubsubsection*{Printing Results}
 
 Print the achieved residual norm and timings on rank 0.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keywordflow}{if} (comm.rank() == 0) \{}
+\DoxyCodeLine{\textcolor{keywordflow}{if}\ (comm.rank()\ ==\ 0)\ \{}
+
 \end{DoxyCode}
 
 
@@ -464,16 +508,17 @@ clang-\/format off
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{std::cout << \textcolor{stringliteral}{"\(\backslash\)nNum rows in matrix: "} << num\_rows}
-\DoxyCodeLine{          << \textcolor{stringliteral}{"\(\backslash\)nNum ranks: "} << comm.size()}
-\DoxyCodeLine{          << \textcolor{stringliteral}{"\(\backslash\)nFinal Res norm: "} << res\_norm-\/>at(0, 0)}
-\DoxyCodeLine{          << \textcolor{stringliteral}{"\(\backslash\)nIteration count: "} << logger-\/>get\_num\_iterations()}
-\DoxyCodeLine{          << \textcolor{stringliteral}{"\(\backslash\)nInit time: "} << t\_init\_end -\/ t\_init}
-\DoxyCodeLine{          << \textcolor{stringliteral}{"\(\backslash\)nRead time: "} << t\_read\_setup\_end -\/ t\_init}
-\DoxyCodeLine{          << \textcolor{stringliteral}{"\(\backslash\)nSolver generate time: "} << t\_solver\_generate\_end -\/ t\_read\_setup\_end}
-\DoxyCodeLine{          << \textcolor{stringliteral}{"\(\backslash\)nSolver apply time: "} << t\_end -\/ t\_solver\_generate\_end}
-\DoxyCodeLine{          << \textcolor{stringliteral}{"\(\backslash\)nTotal time: "} << t\_end -\/ t\_init}
-\DoxyCodeLine{          << std::endl;}
+\DoxyCodeLine{std::cout\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nNum\ rows\ in\ matrix:\ "{}}\ <<\ num\_rows}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nNum\ ranks:\ "{}}\ <<\ comm.size()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nFinal\ Res\ norm:\ "{}}\ <<\ res\_norm-\/>at(0,\ 0)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nIteration\ count:\ "{}}\ <<\ logger-\/>get\_num\_iterations()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nInit\ time:\ "{}}\ <<\ t\_init\_end\ -\/\ t\_init}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nRead\ time:\ "{}}\ <<\ t\_read\_setup\_end\ -\/\ t\_init}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nSolver\ generate\ time:\ "{}}\ <<\ t\_solver\_generate\_end\ -\/\ t\_read\_setup\_end}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nSolver\ apply\ time:\ "{}}\ <<\ t\_end\ -\/\ t\_solver\_generate\_end}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nTotal\ time:\ "{}}\ <<\ t\_end\ -\/\ t\_init}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ std::endl;}
+
 \end{DoxyCode}
 
 
@@ -481,260 +526,265 @@ clang-\/format on
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    \}}
+\DoxyCodeLine{\ \ \ \ \}}
 \DoxyCodeLine{\}}
+
 \end{DoxyCode}
- \label{_distributed_multigrid_preconditioned_solver_Results}%
+ \label{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_Results}%
+\Hypertarget{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_Results}%
 \doxysection*{Results}
 
 This is the expected output for {\ttfamily mpirun -\/n 4 ./distributed-\/multigrid-\/preconditioned-\/solver}\+:
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{Num \mbox{\hyperlink{namespacegko_1_1matrix_ade1f3cdbf05032c2d681fa151de02972adf347a373b8f92aa0ae3dd920a5ec2f6}{rows}} in matrix: 100}
-\DoxyCodeLine{Num ranks: 4}
-\DoxyCodeLine{Final Res norm: 1.61045e-\/08}
-\DoxyCodeLine{Iteration count: 18}
-\DoxyCodeLine{Init time: 0.000117699}
-\DoxyCodeLine{Read time: 0.000522518}
-\DoxyCodeLine{Solver generate time: 0.000430548}
-\DoxyCodeLine{Solver apply time: 0.00183804}
-\DoxyCodeLine{Total time: 0.00279111}
+\DoxyCodeLine{Num\ \mbox{\hyperlink{namespacegko_1_1matrix_ade1f3cdbf05032c2d681fa151de02972adf347a373b8f92aa0ae3dd920a5ec2f6}{rows}}\ in\ matrix:\ 100}
+\DoxyCodeLine{Num\ ranks:\ 4}
+\DoxyCodeLine{Final\ Res\ norm:\ 1.61045e-\/08}
+\DoxyCodeLine{Iteration\ count:\ 18}
+\DoxyCodeLine{Init\ time:\ 0.000117699}
+\DoxyCodeLine{Read\ time:\ 0.000522518}
+\DoxyCodeLine{Solver\ generate\ time:\ 0.000430548}
+\DoxyCodeLine{Solver\ apply\ time:\ 0.00183804}
+\DoxyCodeLine{Total\ time:\ 0.00279111}
+
 \end{DoxyCode}
 
 
-The timings may vary depending on the machine. \label{_distributed_multigrid_preconditioned_solver_PlainProg}%
+The timings may vary depending on the machine. \label{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_PlainProg}%
+\Hypertarget{distributed_multigrid_preconditioned_solver_distributed_multigrid_preconditioned_solver_PlainProg}%
  \doxysection*{The plain program}
 
 
 \begin{DoxyCodeInclude}{0}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <ginkgo/ginkgo.hpp>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <ginkgo/ginkgo.hpp>}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <iostream>}}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <map>}}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <string>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <map>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <string>}}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keywordtype}{int} main(\textcolor{keywordtype}{int} argc, \textcolor{keywordtype}{char}* argv[])}
+\DoxyCodeLine{\textcolor{keywordtype}{int}\ main(\textcolor{keywordtype}{int}\ argc,\ \textcolor{keywordtype}{char}*\ argv[])}
 \DoxyCodeLine{\{}
-\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1mpi_1_1environment}{gko::mpi::environment}} env(argc, argv);}
-\DoxyCodeLine{    \textcolor{keyword}{using} GlobalIndexType = \mbox{\hyperlink{namespacegko_a6c57dbf3168b1ecad3ea133aaf2efbc1}{gko::int64}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} LocalIndexType = \mbox{\hyperlink{namespacegko_a1ec26caa2379a21a8d0cde611559fff6}{gko::int32}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} ValueType = double;}
-\DoxyCodeLine{    \textcolor{keyword}{using} dist\_vec = \mbox{\hyperlink{classgko_1_1distributed_1_1Vector}{gko::distributed::Vector<ValueType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} dist\_mtx =}
-\DoxyCodeLine{        \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{gko::distributed::Matrix<ValueType, LocalIndexType, GlobalIndexType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} vec = \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} part\_type =}
-\DoxyCodeLine{        \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{gko::distributed::Partition<LocalIndexType, GlobalIndexType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} \mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}} = \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<ValueType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} schwarz =}
-\DoxyCodeLine{        \mbox{\hyperlink{classgko_1_1distributed_1_1preconditioner_1_1Schwarz}{gko::distributed::preconditioner::Schwarz}}<ValueType, LocalIndexType,}
-\DoxyCodeLine{                                                  GlobalIndexType>;}
-\DoxyCodeLine{    \textcolor{keyword}{using} bj = \mbox{\hyperlink{classgko_1_1preconditioner_1_1Jacobi}{gko::preconditioner::Jacobi<ValueType, LocalIndexType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} mg = \mbox{\hyperlink{classgko_1_1solver_1_1Multigrid}{gko::solver::Multigrid}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} pgm = \mbox{\hyperlink{classgko_1_1multigrid_1_1Pgm}{gko::multigrid::Pgm<ValueType, LocalIndexType>}};}
-\DoxyCodeLine{    \textcolor{keyword}{using} uc = \mbox{\hyperlink{classgko_1_1multigrid_1_1UniformCoarsening}{gko::multigrid::UniformCoarsening<ValueType, LocalIndexType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1mpi_1_1environment}{gko::mpi::environment}}\ env(argc,\ argv);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }GlobalIndexType\ =\ \mbox{\hyperlink{namespacegko_a6c57dbf3168b1ecad3ea133aaf2efbc1}{gko::int64}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }LocalIndexType\ =\ \mbox{\hyperlink{namespacegko_a1ec26caa2379a21a8d0cde611559fff6}{gko::int32}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }ValueType\ =\ double;}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }dist\_vec\ =\ \mbox{\hyperlink{classgko_1_1distributed_1_1Vector}{gko::distributed::Vector<ValueType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }dist\_mtx\ =}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{gko::distributed::Matrix<ValueType,\ LocalIndexType,\ GlobalIndexType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }vec\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }part\_type\ =}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{gko::distributed::Partition<LocalIndexType,\ GlobalIndexType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}\ =\ \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<ValueType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }schwarz\ =}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1preconditioner_1_1Schwarz}{gko::distributed::preconditioner::Schwarz}}<ValueType,\ LocalIndexType,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ GlobalIndexType>;}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }bj\ =\ \mbox{\hyperlink{classgko_1_1preconditioner_1_1Jacobi}{gko::preconditioner::Jacobi<ValueType,\ LocalIndexType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }mg\ =\ \mbox{\hyperlink{classgko_1_1solver_1_1Multigrid}{gko::solver::Multigrid}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }pgm\ =\ \mbox{\hyperlink{classgko_1_1multigrid_1_1Pgm}{gko::multigrid::Pgm<ValueType,\ LocalIndexType>}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }uc\ =\ \mbox{\hyperlink{classgko_1_1multigrid_1_1UniformCoarsening}{gko::multigrid::UniformCoarsening<ValueType,\ LocalIndexType>}};}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} comm = \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{gko::mpi::communicator}}(MPI\_COMM\_WORLD);}
-\DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} rank = comm.rank();}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ comm\ =\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{gko::mpi::communicator}}(MPI\_COMM\_WORLD);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ rank\ =\ comm.rank();}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keywordflow}{if} (argc == 2 \&\& (std::string(argv[1]) == \textcolor{stringliteral}{"-\/-\/help"})) \{}
-\DoxyCodeLine{        \textcolor{keywordflow}{if} (rank == 0) \{}
-\DoxyCodeLine{            std::cerr << \textcolor{stringliteral}{"Usage: "} << argv[0]}
-\DoxyCodeLine{                      << \textcolor{stringliteral}{" [executor] [grid\_side] [num\_iterations]"}}
-\DoxyCodeLine{                      << \textcolor{stringliteral}{" [mg\_type=pgm|uc-\/agg|uc-\/inj] [stencil=1d|2d]"}}
-\DoxyCodeLine{                      << std::endl;}
-\DoxyCodeLine{        \}}
-\DoxyCodeLine{        std::exit(-\/1);}
-\DoxyCodeLine{    \}}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{if}\ (argc\ ==\ 2\ \&\&\ (std::string(argv[1])\ ==\ \textcolor{stringliteral}{"{}-\/-\/help"{}}))\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (rank\ ==\ 0)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ std::cerr\ <<\ \textcolor{stringliteral}{"{}Usage:\ "{}}\ <<\ argv[0]}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ [executor]\ [grid\_side]\ [num\_iterations]"{}}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ [mg\_type=pgm|uc-\/agg|uc-\/inj]\ [stencil=1d|2d]"{}}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::endl;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ std::exit(-\/1);}
+\DoxyCodeLine{\ \ \ \ \}}
 \DoxyCodeLine{}
-\DoxyCodeLine{    ValueType t\_init = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
+\DoxyCodeLine{\ \ \ \ ValueType\ t\_init\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} executor\_string = argc >= 2 ? argv[1] : \textcolor{stringliteral}{"reference"};}
-\DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} grid\_dim =}
-\DoxyCodeLine{        static\_cast<gko::size\_type>(argc >= 3 ? std::atoi(argv[2]) : 100);}
-\DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} num\_iters =}
-\DoxyCodeLine{        static\_cast<gko::size\_type>(argc >= 4 ? std::atoi(argv[3]) : 1000);}
-\DoxyCodeLine{    \textcolor{keyword}{const} std::string mg\_type = argc >= 5 ? argv[4] : \textcolor{stringliteral}{"pgm"};}
-\DoxyCodeLine{    \textcolor{keyword}{const} std::string stencil = argc >= 6 ? argv[5] : \textcolor{stringliteral}{"1d"};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ executor\_string\ =\ argc\ >=\ 2\ ?\ argv[1]\ :\ \textcolor{stringliteral}{"{}reference"{}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ grid\_dim\ =}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{static\_cast<}\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\textcolor{keyword}{>}(argc\ >=\ 3\ ?\ std::atoi(argv[2])\ :\ 100);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ num\_iters\ =}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{static\_cast<}\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\textcolor{keyword}{>}(argc\ >=\ 4\ ?\ std::atoi(argv[3])\ :\ 1000);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ std::string\ mg\_type\ =\ argc\ >=\ 5\ ?\ argv[4]\ :\ \textcolor{stringliteral}{"{}pgm"{}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ std::string\ stencil\ =\ argc\ >=\ 6\ ?\ argv[5]\ :\ \textcolor{stringliteral}{"{}1d"{}};}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{const} std::map<std::string,}
-\DoxyCodeLine{                   std::function<std::shared\_ptr<gko::Executor>(MPI\_Comm)>>}
-\DoxyCodeLine{        executor\_factory\_mpi\{}
-\DoxyCodeLine{            \{\textcolor{stringliteral}{"reference"},}
-\DoxyCodeLine{             [](MPI\_Comm) \{ \textcolor{keywordflow}{return} gko::ReferenceExecutor::create(); \}\},}
-\DoxyCodeLine{            \{\textcolor{stringliteral}{"omp"}, [](MPI\_Comm) \{ \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1OmpExecutor_a8930142a1913bcbcac4fb6c917f930d9}{gko::OmpExecutor::create}}(); \}\},}
-\DoxyCodeLine{            \{\textcolor{stringliteral}{"cuda"},}
-\DoxyCodeLine{             [](MPI\_Comm comm) \{}
-\DoxyCodeLine{                 \textcolor{keywordtype}{int} device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
-\DoxyCodeLine{                     comm, \mbox{\hyperlink{classgko_1_1CudaExecutor_aef0258494d14de0e56149b920c5173e5}{gko::CudaExecutor::get\_num\_devices}}());}
-\DoxyCodeLine{                 \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1CudaExecutor_a6c423656c7c0eb53810cb77bb4a66d15}{gko::CudaExecutor::create}}(}
-\DoxyCodeLine{                     device\_id, gko::ReferenceExecutor::create());}
-\DoxyCodeLine{             \}\},}
-\DoxyCodeLine{            \{\textcolor{stringliteral}{"hip"},}
-\DoxyCodeLine{             [](MPI\_Comm comm) \{}
-\DoxyCodeLine{                 \textcolor{keywordtype}{int} device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
-\DoxyCodeLine{                     comm, \mbox{\hyperlink{classgko_1_1HipExecutor_a7b34cbd84692dafa2290e6630754aa97}{gko::HipExecutor::get\_num\_devices}}());}
-\DoxyCodeLine{                 \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1HipExecutor_aa0701fe1303e03a8331da7e95008100d}{gko::HipExecutor::create}}(}
-\DoxyCodeLine{                     device\_id, gko::ReferenceExecutor::create());}
-\DoxyCodeLine{             \}\},}
-\DoxyCodeLine{            \{\textcolor{stringliteral}{"dpcpp"}, [](MPI\_Comm comm) \{}
-\DoxyCodeLine{                 \textcolor{keywordtype}{int} device\_id = 0;}
-\DoxyCodeLine{                 \textcolor{keywordflow}{if} (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"gpu"})) \{}
-\DoxyCodeLine{                     device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
-\DoxyCodeLine{                         comm, \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"gpu"}));}
-\DoxyCodeLine{                 \} \textcolor{keywordflow}{else} \textcolor{keywordflow}{if} (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"cpu"})) \{}
-\DoxyCodeLine{                     device\_id = \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
-\DoxyCodeLine{                         comm, \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"cpu"}));}
-\DoxyCodeLine{                 \} \textcolor{keywordflow}{else} \{}
-\DoxyCodeLine{                     \textcolor{keywordflow}{throw} std::runtime\_error(\textcolor{stringliteral}{"No suitable DPC++ devices"});}
-\DoxyCodeLine{                 \}}
-\DoxyCodeLine{                 \textcolor{keywordflow}{return} \mbox{\hyperlink{classgko_1_1DpcppExecutor_ae9b875dfe3af7f3f3f24071bfb2f895e}{gko::DpcppExecutor::create}}(}
-\DoxyCodeLine{                     device\_id, gko::ReferenceExecutor::create());}
-\DoxyCodeLine{             \}\}\};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ std::map<std::string,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::function<std::shared\_ptr<gko::Executor>(MPI\_Comm)>>}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ executor\_factory\_mpi\{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}reference"{}},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ [](MPI\_Comm)\ \{\ \textcolor{keywordflow}{return}\ gko::ReferenceExecutor::create();\ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}omp"{}},\ [](MPI\_Comm)\ \{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1OmpExecutor_af977cb680e0427ca4eb71eb7b1266211}{gko::OmpExecutor::create}}();\ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}cuda"{}},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ [](MPI\_Comm\ comm)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ device\_id\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1CudaExecutor_aef0258494d14de0e56149b920c5173e5}{gko::CudaExecutor::get\_num\_devices}}());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1CudaExecutor_a075a1957241de65c0cad59f9534430a2}{gko::CudaExecutor::create}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id,\ gko::ReferenceExecutor::create());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}hip"{}},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ [](MPI\_Comm\ comm)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ device\_id\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1HipExecutor_a7b34cbd84692dafa2290e6630754aa97}{gko::HipExecutor::get\_num\_devices}}());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1HipExecutor_a8afc5210bf8dd8aedfceab4b73f0047b}{gko::HipExecutor::create}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id,\ gko::ReferenceExecutor::create());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \}\},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}dpcpp"{}},\ [](MPI\_Comm\ comm)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ device\_id\ =\ 0;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}gpu"{}}))\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}gpu"{}}));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}cpu"{}}))\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}cpu"{}}));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}No\ suitable\ DPC++\ devices"{}});}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_af69a356ee07f641010df5d2e9e518bb0}{gko::DpcppExecutor::create}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id,\ gko::ReferenceExecutor::create());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \}\}\};}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} exec = executor\_factory\_mpi.at(executor\_string)(MPI\_COMM\_WORLD);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ exec\ =\ executor\_factory\_mpi.at(executor\_string)(MPI\_COMM\_WORLD);}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keywordtype}{bool} is\_2d = (stencil == \textcolor{stringliteral}{"2d"});}
-\DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} num\_rows = is\_2d ? grid\_dim * grid\_dim : grid\_dim;}
-\DoxyCodeLine{    \textcolor{keyword}{auto} partition = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko::share}}(part\_type::build\_from\_global\_size\_uniform(}
-\DoxyCodeLine{        exec-\/>get\_master(), comm.size(),}
-\DoxyCodeLine{        static\_cast<GlobalIndexType>(num\_rows)));}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{bool}\ is\_2d\ =\ (stencil\ ==\ \textcolor{stringliteral}{"{}2d"{}});}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ num\_rows\ =\ is\_2d\ ?\ grid\_dim\ *\ grid\_dim\ :\ grid\_dim;}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ partition\ =\ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{gko::share}}(part\_type::build\_from\_global\_size\_uniform(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ exec-\/>get\_master(),\ comm.size(),}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{static\_cast<}GlobalIndexType\textcolor{keyword}{>}(num\_rows)));}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \mbox{\hyperlink{structgko_1_1matrix__data}{gko::matrix\_data<ValueType, GlobalIndexType>}} A\_data;}
-\DoxyCodeLine{    \mbox{\hyperlink{structgko_1_1matrix__data}{gko::matrix\_data<ValueType, GlobalIndexType>}} b\_data;}
-\DoxyCodeLine{    \mbox{\hyperlink{structgko_1_1matrix__data}{gko::matrix\_data<ValueType, GlobalIndexType>}} x\_data;}
-\DoxyCodeLine{    A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a30716bd9e39a7beed52fc56d737fc07b}{size}} = \{num\_rows, num\_rows\};}
-\DoxyCodeLine{    b\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a30716bd9e39a7beed52fc56d737fc07b}{size}} = \{num\_rows, 1\};}
-\DoxyCodeLine{    x\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a30716bd9e39a7beed52fc56d737fc07b}{size}} = \{num\_rows, 1\};}
-\DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} range\_start = partition-\/>get\_range\_bounds()[rank];}
-\DoxyCodeLine{    \textcolor{keyword}{const} \textcolor{keyword}{auto} range\_end = partition-\/>get\_range\_bounds()[rank + 1];}
-\DoxyCodeLine{    \textcolor{keywordflow}{if} (is\_2d) \{}
-\DoxyCodeLine{        \textcolor{keyword}{const} \textcolor{keyword}{auto} N = static\_cast<GlobalIndexType>(grid\_dim);}
-\DoxyCodeLine{        \textcolor{keywordflow}{for} (GlobalIndexType i = range\_start; i < range\_end; i++) \{}
-\DoxyCodeLine{            \textcolor{keyword}{const} \textcolor{keyword}{auto} r = i / N;}
-\DoxyCodeLine{            \textcolor{keyword}{const} \textcolor{keyword}{auto} c = i \% N;}
-\DoxyCodeLine{            \textcolor{keywordflow}{if} (r > 0) \{}
-\DoxyCodeLine{                A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i -\/ N, -\/1);}
-\DoxyCodeLine{            \}}
-\DoxyCodeLine{            \textcolor{keywordflow}{if} (c > 0) \{}
-\DoxyCodeLine{                A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i -\/ 1, -\/1);}
-\DoxyCodeLine{            \}}
-\DoxyCodeLine{            A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i, 4);}
-\DoxyCodeLine{            \textcolor{keywordflow}{if} (c < N -\/ 1) \{}
-\DoxyCodeLine{                A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i + 1, -\/1);}
-\DoxyCodeLine{            \}}
-\DoxyCodeLine{            \textcolor{keywordflow}{if} (r < N -\/ 1) \{}
-\DoxyCodeLine{                A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i + N, -\/1);}
-\DoxyCodeLine{            \}}
-\DoxyCodeLine{            b\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, 0, std::sin(i * 0.01));}
-\DoxyCodeLine{            x\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, 0, gko::zero<ValueType>());}
-\DoxyCodeLine{        \}}
-\DoxyCodeLine{    \} \textcolor{keywordflow}{else} \{}
-\DoxyCodeLine{        \textcolor{keywordflow}{for} (GlobalIndexType i = range\_start; i < range\_end; i++) \{}
-\DoxyCodeLine{            \textcolor{keywordflow}{if} (i > 0) \{}
-\DoxyCodeLine{                A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i -\/ 1, -\/1);}
-\DoxyCodeLine{            \}}
-\DoxyCodeLine{            A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i, 2);}
-\DoxyCodeLine{            \textcolor{keywordflow}{if} (i < static\_cast<GlobalIndexType>(grid\_dim) -\/ 1) \{}
-\DoxyCodeLine{                A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, i + 1, -\/1);}
-\DoxyCodeLine{            \}}
-\DoxyCodeLine{            b\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, 0, std::sin(i * 0.01));}
-\DoxyCodeLine{            x\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i, 0, gko::zero<ValueType>());}
-\DoxyCodeLine{        \}}
-\DoxyCodeLine{    \}}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{structgko_1_1matrix__data}{gko::matrix\_data<ValueType,\ GlobalIndexType>}}\ A\_data;}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{structgko_1_1matrix__data}{gko::matrix\_data<ValueType,\ GlobalIndexType>}}\ b\_data;}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{structgko_1_1matrix__data}{gko::matrix\_data<ValueType,\ GlobalIndexType>}}\ x\_data;}
+\DoxyCodeLine{\ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a30716bd9e39a7beed52fc56d737fc07b}{size}}\ =\ \{num\_rows,\ num\_rows\};}
+\DoxyCodeLine{\ \ \ \ b\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a30716bd9e39a7beed52fc56d737fc07b}{size}}\ =\ \{num\_rows,\ 1\};}
+\DoxyCodeLine{\ \ \ \ x\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a30716bd9e39a7beed52fc56d737fc07b}{size}}\ =\ \{num\_rows,\ 1\};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ range\_start\ =\ partition-\/>get\_range\_bounds()[rank];}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ range\_end\ =\ partition-\/>get\_range\_bounds()[rank\ +\ 1];}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{if}\ (is\_2d)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ N\ =\ \textcolor{keyword}{static\_cast<}GlobalIndexType\textcolor{keyword}{>}(grid\_dim);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (GlobalIndexType\ i\ =\ range\_start;\ i\ <\ range\_end;\ i++)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ r\ =\ i\ /\ N;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ c\ =\ i\ \%\ N;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (r\ >\ 0)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i\ -\/\ N,\ -\/1);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (c\ >\ 0)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i\ -\/\ 1,\ -\/1);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i,\ 4);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (c\ <\ N\ -\/\ 1)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i\ +\ 1,\ -\/1);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (r\ <\ N\ -\/\ 1)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i\ +\ N,\ -\/1);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ b\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ 0,\ std::sin(i\ *\ 0.01));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ x\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ 0,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::zero<ValueType>}}());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (GlobalIndexType\ i\ =\ range\_start;\ i\ <\ range\_end;\ i++)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (i\ >\ 0)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i\ -\/\ 1,\ -\/1);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i,\ 2);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (i\ <\ \textcolor{keyword}{static\_cast<}GlobalIndexType\textcolor{keyword}{>}(grid\_dim)\ -\/\ 1)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ A\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ i\ +\ 1,\ -\/1);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ b\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ 0,\ std::sin(i\ *\ 0.01));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ x\_data.\mbox{\hyperlink{structgko_1_1matrix__data_a4f6be92270fa96bccdc502c83d248dc0}{nonzeros}}.emplace\_back(i,\ 0,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::zero<ValueType>}}());}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \}}
 \DoxyCodeLine{}
-\DoxyCodeLine{    comm.synchronize();}
-\DoxyCodeLine{    ValueType t\_init\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
+\DoxyCodeLine{\ \ \ \ comm.synchronize();}
+\DoxyCodeLine{\ \ \ \ ValueType\ t\_init\_end\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} A\_host = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko::share}}(dist\_mtx::create(exec-\/>get\_master(), comm));}
-\DoxyCodeLine{    \textcolor{keyword}{auto} x\_host = dist\_vec::create(exec-\/>get\_master(), comm);}
-\DoxyCodeLine{    \textcolor{keyword}{auto} b\_host = dist\_vec::create(exec-\/>get\_master(), comm);}
-\DoxyCodeLine{    A\_host-\/>read\_distributed(A\_data, partition);}
-\DoxyCodeLine{    b\_host-\/>read\_distributed(b\_data, partition);}
-\DoxyCodeLine{    x\_host-\/>read\_distributed(x\_data, partition);}
-\DoxyCodeLine{    \textcolor{keyword}{auto} A = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko::share}}(dist\_mtx::create(exec, comm));}
-\DoxyCodeLine{    \textcolor{keyword}{auto} x = dist\_vec::create(exec, comm);}
-\DoxyCodeLine{    \textcolor{keyword}{auto} b = dist\_vec::create(exec, comm);}
-\DoxyCodeLine{    A-\/>copy\_from(A\_host);}
-\DoxyCodeLine{    b-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a75137574f686bdcb5aacf0167062405b}{copy\_from}}(b\_host);}
-\DoxyCodeLine{    x-\/>\mbox{\hyperlink{classgko_1_1AbstractMultiVector_a75137574f686bdcb5aacf0167062405b}{copy\_from}}(x\_host);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ A\_host\ =\ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{gko::share}}(dist\_mtx::create(exec-\/>get\_master(),\ comm));}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ x\_host\ =\ dist\_vec::create(exec-\/>get\_master(),\ comm);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ b\_host\ =\ dist\_vec::create(exec-\/>get\_master(),\ comm);}
+\DoxyCodeLine{\ \ \ \ A\_host-\/>read\_distributed(A\_data,\ partition);}
+\DoxyCodeLine{\ \ \ \ b\_host-\/>read\_distributed(b\_data,\ partition);}
+\DoxyCodeLine{\ \ \ \ x\_host-\/>read\_distributed(x\_data,\ partition);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ A\ =\ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{gko::share}}(dist\_mtx::create(exec,\ comm));}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ x\ =\ dist\_vec::create(exec,\ comm);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ b\ =\ dist\_vec::create(exec,\ comm);}
+\DoxyCodeLine{\ \ \ \ A-\/>copy\_from(A\_host);}
+\DoxyCodeLine{\ \ \ \ b-\/>copy\_from(b\_host);}
+\DoxyCodeLine{\ \ \ \ x-\/>copy\_from(x\_host);}
 \DoxyCodeLine{}
-\DoxyCodeLine{    comm.synchronize();}
-\DoxyCodeLine{    ValueType t\_read\_setup\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
+\DoxyCodeLine{\ \ \ \ comm.synchronize();}
+\DoxyCodeLine{\ \ \ \ ValueType\ t\_read\_setup\_end\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} schwarz\_bj\_factory =}
-\DoxyCodeLine{        \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko::share}}(schwarz::build().with\_local\_solver(bj::build()).on(exec));}
-\DoxyCodeLine{    \textcolor{keyword}{auto} smoother\_factory = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko::share}}(\mbox{\hyperlink{namespacegko_1_1solver_ac565c4b95ad0c67492073d993a9170cc}{gko::solver::build\_smoother}}(}
-\DoxyCodeLine{        schwarz\_bj\_factory, 2u, static\_cast<ValueType>(0.9)));}
-\DoxyCodeLine{    \textcolor{keyword}{auto} coarsest\_factory = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko::share}}(}
-\DoxyCodeLine{        solver::build()}
-\DoxyCodeLine{            .with\_criteria(gko::stop::Iteration::build().with\_max\_iters(4u))}
-\DoxyCodeLine{            .on(exec));}
-\DoxyCodeLine{    \textcolor{keyword}{auto} make\_mg\_factory = [\&]() \{}
-\DoxyCodeLine{        \textcolor{keyword}{auto} base = mg::build()}
-\DoxyCodeLine{                        .with\_pre\_smoother(smoother\_factory)}
-\DoxyCodeLine{                        .with\_coarsest\_solver(coarsest\_factory)}
-\DoxyCodeLine{                        .with\_criteria(}
-\DoxyCodeLine{                            gko::stop::Iteration::build().with\_max\_iters(1u));}
-\DoxyCodeLine{        \textcolor{keywordflow}{if} (mg\_type == \textcolor{stringliteral}{"uc-\/agg"}) \{}
-\DoxyCodeLine{            \textcolor{keywordflow}{return} base}
-\DoxyCodeLine{                .with\_mg\_level(}
-\DoxyCodeLine{                    uc::build().with\_aggregation(\textcolor{keyword}{true}).with\_coarse\_skip(2))}
-\DoxyCodeLine{                .on(exec);}
-\DoxyCodeLine{        \} \textcolor{keywordflow}{else} \textcolor{keywordflow}{if} (mg\_type == \textcolor{stringliteral}{"uc-\/inj"}) \{}
-\DoxyCodeLine{            \textcolor{keywordflow}{return} base}
-\DoxyCodeLine{                .with\_mg\_level(}
-\DoxyCodeLine{                    uc::build().with\_aggregation(\textcolor{keyword}{false}).with\_coarse\_skip(2))}
-\DoxyCodeLine{                .on(exec);}
-\DoxyCodeLine{        \} \textcolor{keywordflow}{else} \{}
-\DoxyCodeLine{            \textcolor{keywordflow}{return} base.with\_mg\_level(pgm::build().with\_deterministic(\textcolor{keyword}{true}))}
-\DoxyCodeLine{                .on(exec);}
-\DoxyCodeLine{        \}}
-\DoxyCodeLine{    \};}
-\DoxyCodeLine{    \textcolor{keyword}{auto} mg\_factory = \mbox{\hyperlink{namespacegko_a3ce296f73db0ff398bdea6009a3a5c58}{gko::share}}(make\_mg\_factory());}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ schwarz\_bj\_factory\ =}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{gko::share}}(schwarz::build().with\_local\_solver(bj::build()).on(exec));}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ smoother\_factory\ =\ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{gko::share}}(\mbox{\hyperlink{namespacegko_1_1solver_ac565c4b95ad0c67492073d993a9170cc}{gko::solver::build\_smoother}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ schwarz\_bj\_factory,\ 2u,\ \textcolor{keyword}{static\_cast<}ValueType\textcolor{keyword}{>}(0.9)));}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ coarsest\_factory\ =\ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{gko::share}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ solver::build()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ .with\_criteria(gko::stop::Iteration::build().with\_max\_iters(4u))}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ .on(exec));}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ make\_mg\_factory\ =\ [\&]()\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ base\ =\ mg::build()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_pre\_smoother(smoother\_factory)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_coarsest\_solver(coarsest\_factory)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_criteria(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ gko::stop::Iteration::build().with\_max\_iters(1u));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (mg\_type\ ==\ \textcolor{stringliteral}{"{}uc-\/agg"{}})\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ base}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_mg\_level(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uc::build().with\_aggregation(\textcolor{keyword}{true}).with\_coarse\_skip(2))}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .on(exec);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (mg\_type\ ==\ \textcolor{stringliteral}{"{}uc-\/inj"{}})\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ base}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_mg\_level(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uc::build().with\_aggregation(\textcolor{keyword}{false}).with\_coarse\_skip(2))}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .on(exec);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ base.with\_mg\_level(pgm::build().with\_deterministic(\textcolor{keyword}{true}))}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .on(exec);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ mg\_factory\ =\ \mbox{\hyperlink{namespacegko_ae99fdd8bfa5ac694adcb7297d432967e}{gko::share}}(make\_mg\_factory());}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{const} \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}} reduction\_factor\{1e-\/8\};}
-\DoxyCodeLine{    std::shared\_ptr<const gko::log::Convergence<ValueType>> logger =}
-\DoxyCodeLine{        \mbox{\hyperlink{classgko_1_1log_1_1Convergence_aa67955ea9d1d18f15f0330d12b93d330}{gko::log::Convergence<ValueType>::create}}();}
-\DoxyCodeLine{    \textcolor{keyword}{auto} Ainv = solver::build()}
-\DoxyCodeLine{                    .with\_preconditioner(mg\_factory)}
-\DoxyCodeLine{                    .with\_criteria(}
-\DoxyCodeLine{                        gko::stop::Iteration::build().with\_max\_iters(num\_iters),}
-\DoxyCodeLine{                        \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{gko::stop::ResidualNorm<ValueType>::build}}()}
-\DoxyCodeLine{                            .with\_reduction\_factor(reduction\_factor))}
-\DoxyCodeLine{                    .on(exec)}
-\DoxyCodeLine{                    -\/>generate(A);}
-\DoxyCodeLine{    Ainv-\/>add\_logger(logger);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{gko::remove\_complex<ValueType>}}\ reduction\_factor\{1e-\/8\};}
+\DoxyCodeLine{\ \ \ \ std::shared\_ptr<const\ gko::log::Convergence<ValueType>>\ logger\ =}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1log_1_1Convergence_ab0ec7b5f1f08c7237e2181e71cf7d5ed}{gko::log::Convergence<ValueType>::create}}();}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ Ainv\ =\ solver::build()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_preconditioner(mg\_factory)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_criteria(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ gko::stop::Iteration::build().with\_max\_iters(num\_iters),}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{gko::stop::ResidualNorm<ValueType>::build}}()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .with\_reduction\_factor(reduction\_factor))}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .on(exec)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ -\/>generate(A);}
+\DoxyCodeLine{\ \ \ \ Ainv-\/>add\_logger(logger);}
 \DoxyCodeLine{}
-\DoxyCodeLine{    comm.synchronize();}
-\DoxyCodeLine{    ValueType t\_solver\_generate\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
+\DoxyCodeLine{\ \ \ \ comm.synchronize();}
+\DoxyCodeLine{\ \ \ \ ValueType\ t\_solver\_generate\_end\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \DoxyCodeLine{}
-\DoxyCodeLine{    Ainv-\/>apply(b, x);}
+\DoxyCodeLine{\ \ \ \ Ainv-\/>apply(b,\ x);}
 \DoxyCodeLine{}
-\DoxyCodeLine{    comm.synchronize();}
-\DoxyCodeLine{    ValueType t\_end = \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
+\DoxyCodeLine{\ \ \ \ comm.synchronize();}
+\DoxyCodeLine{\ \ \ \ ValueType\ t\_end\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_ac2a3ae1d54d68ff66fe2bf91472b62cd}{gko::mpi::get\_walltime}}();}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} res\_norm = \mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(exec-\/>get\_master(),}
-\DoxyCodeLine{                               gko::as<vec>(logger-\/>get\_residual\_norm()));}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ res\_norm\ =\ \mbox{\hyperlink{namespacegko_adc9a73d088d88d5dfdaf63aff9e96012}{gko::clone}}(exec-\/>get\_master(),}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{gko::as<vec>}}(logger-\/>get\_residual\_norm()));}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keywordflow}{if} (comm.rank() == 0) \{}
-\DoxyCodeLine{        std::cout << \textcolor{stringliteral}{"\(\backslash\)nNum rows in matrix: "} << num\_rows}
-\DoxyCodeLine{                  << \textcolor{stringliteral}{"\(\backslash\)nNum ranks: "} << comm.size()}
-\DoxyCodeLine{                  << \textcolor{stringliteral}{"\(\backslash\)nFinal Res norm: "} << res\_norm-\/>at(0, 0)}
-\DoxyCodeLine{                  << \textcolor{stringliteral}{"\(\backslash\)nIteration count: "} << logger-\/>get\_num\_iterations()}
-\DoxyCodeLine{                  << \textcolor{stringliteral}{"\(\backslash\)nInit time: "} << t\_init\_end -\/ t\_init}
-\DoxyCodeLine{                  << \textcolor{stringliteral}{"\(\backslash\)nRead time: "} << t\_read\_setup\_end -\/ t\_init}
-\DoxyCodeLine{                  << \textcolor{stringliteral}{"\(\backslash\)nSolver generate time: "} << t\_solver\_generate\_end -\/ t\_read\_setup\_end}
-\DoxyCodeLine{                  << \textcolor{stringliteral}{"\(\backslash\)nSolver apply time: "} << t\_end -\/ t\_solver\_generate\_end}
-\DoxyCodeLine{                  << \textcolor{stringliteral}{"\(\backslash\)nTotal time: "} << t\_end -\/ t\_init}
-\DoxyCodeLine{                  << std::endl;}
-\DoxyCodeLine{    \}}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{if}\ (comm.rank()\ ==\ 0)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nNum\ rows\ in\ matrix:\ "{}}\ <<\ num\_rows}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nNum\ ranks:\ "{}}\ <<\ comm.size()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nFinal\ Res\ norm:\ "{}}\ <<\ res\_norm-\/>at(0,\ 0)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nIteration\ count:\ "{}}\ <<\ logger-\/>get\_num\_iterations()}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nInit\ time:\ "{}}\ <<\ t\_init\_end\ -\/\ t\_init}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nRead\ time:\ "{}}\ <<\ t\_read\_setup\_end\ -\/\ t\_init}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nSolver\ generate\ time:\ "{}}\ <<\ t\_solver\_generate\_end\ -\/\ t\_read\_setup\_end}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nSolver\ apply\ time:\ "{}}\ <<\ t\_end\ -\/\ t\_solver\_generate\_end}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)nTotal\ time:\ "{}}\ <<\ t\_end\ -\/\ t\_init}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::endl;}
+\DoxyCodeLine{\ \ \ \ \}}
 \DoxyCodeLine{\}}
+
 \end{DoxyCodeInclude}
  

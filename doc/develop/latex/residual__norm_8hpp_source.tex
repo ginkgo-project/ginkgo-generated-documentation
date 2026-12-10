@@ -1,0 +1,305 @@
+\doxysection{residual\+\_\+norm.\+hpp}
+\hypertarget{residual__norm_8hpp_source}{}\label{residual__norm_8hpp_source}\index{ginkgo/core/stop/residual\_norm.hpp@{ginkgo/core/stop/residual\_norm.hpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//\ SPDX-\/FileCopyrightText:\ 2017\ -\/\ 2026\ The\ Ginkgo\ authors}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ SPDX-\/License-\/Identifier:\ BSD-\/3-\/Clause}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ GKO\_PUBLIC\_CORE\_STOP\_RESIDUAL\_NORM\_HPP\_}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ GKO\_PUBLIC\_CORE\_STOP\_RESIDUAL\_NORM\_HPP\_}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <limits>}}
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/array.hpp>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/math.hpp>}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/types.hpp>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/utils.hpp>}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <ginkgo/core/matrix/multivector.hpp>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <ginkgo/core/stop/criterion.hpp>}}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko}{gko}}\ \{}
+\DoxyCodeLine{00020\ \textcolor{keyword}{namespace\ }stop\ \{}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00037\ \textcolor{keyword}{enum\ class}\ \mbox{\hyperlink{group__stop_ga5fe97c4263e876f68b5d4a21f0e615b9}{mode}}\ \{\ absolute,\ initial\_resnorm,\ rhs\_norm\ \};}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00049\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType>}
+\DoxyCodeLine{00050\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1stop_1_1Criterion}{Criterion}}\ \{}
+\DoxyCodeLine{00051\ \ \ \ \ GKO\_ASSERT\_SUPPORTED\_VALUE\_TYPE;}
+\DoxyCodeLine{00052\ }
+\DoxyCodeLine{00053\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00054\ \ \ \ \ \textcolor{keyword}{using\ }absolute\_type\ =\ \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{remove\_complex<ValueType>}};}
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{Vector}}\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{00056\ \ \ \ \ \textcolor{keyword}{using\ }NormVector\ =\ \textcolor{keyword}{typename}\ Vector::norm\_type;}
+\DoxyCodeLine{00057\ \ \ \ \ \mbox{\hyperlink{structgko_1_1stopping__indicators}{stopping\_indicators}}\ check\_impl(\mbox{\hyperlink{namespacegko_a3950fc3732811a8563484e5098c31531}{uint8}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stoppingId}},\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{setFinalized}},}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1array}{array<stopping\_status>}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stop\_status}},}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1stop_1_1Criterion_1_1Updater}{Criterion::Updater}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{updater}})\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}(std::shared\_ptr<const\ gko::Executor>\ exec)}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{classgko_1_1stop_1_1Criterion}{Criterion}}(exec),\ device\_storage\_\{exec,\ 1\}}
+\DoxyCodeLine{00063\ \ \ \ \ \{\}}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}(std::shared\_ptr<const\ gko::Executor>\ exec,}
+\DoxyCodeLine{00066\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structgko_1_1stop_1_1CriterionArgs}{CriterionArgs}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{args}},}
+\DoxyCodeLine{00067\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ absolute\_type\ reduction\_factor,\ \mbox{\hyperlink{group__stop_ga5fe97c4263e876f68b5d4a21f0e615b9}{mode}}\ baseline);}
+\DoxyCodeLine{00068\ }
+\DoxyCodeLine{00069\ \ \ \ \ \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{remove\_complex<ValueType>}}\ reduction\_factor\_\{\};}
+\DoxyCodeLine{00070\ \ \ \ \ std::unique\_ptr<NormVector>\ starting\_tau\_\{\};}
+\DoxyCodeLine{00071\ \ \ \ \ std::unique\_ptr<NormVector>\ u\_dense\_tau\_\{\};}
+\DoxyCodeLine{00072\ \ \ \ \ \textcolor{comment}{/*\ Contains\ device\ side:\ all\_converged\ and\ one\_changed\ booleans\ */}}
+\DoxyCodeLine{00073\ \ \ \ \ \mbox{\hyperlink{classgko_1_1array}{array<stopping\_indicators>}}\ device\_storage\_;}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00076\ \ \ \ \ \mbox{\hyperlink{group__stop_ga5fe97c4263e876f68b5d4a21f0e615b9}{mode}}\ baseline\_\{mode::rhs\_norm\};}
+\DoxyCodeLine{00077\ \ \ \ \ std::shared\_ptr<const\ LinOp>\ system\_matrix\_\{\};}
+\DoxyCodeLine{00078\ \ \ \ \ std::shared\_ptr<const\ AbstractMultiVector>\ b\_\{\};}
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{comment}{/*\ one/neg\_one\ for\ residual\ computation\ */}}
+\DoxyCodeLine{00080\ \ \ \ \ std::shared\_ptr<const\ Vector>\ one\_\{\};}
+\DoxyCodeLine{00081\ \ \ \ \ std::shared\_ptr<const\ Vector>\ neg\_one\_\{\};}
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{comment}{//\ workspace\ for\ reduction}}
+\DoxyCodeLine{00083\ \ \ \ \ \textcolor{keyword}{mutable}\ \mbox{\hyperlink{classgko_1_1array}{gko::array<char>}}\ reduction\_tmp\_;}
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{comment}{//\ workspace\ for\ the\ residual\ b\ -\/\ A\ x}}
+\DoxyCodeLine{00085\ \ \ \ \ std::unique\_ptr<AbstractMultiVector>\ residual\_\{\};}
+\DoxyCodeLine{00086\ \};}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00088\ }
+\DoxyCodeLine{00126\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType\ =\ default\_precision>}
+\DoxyCodeLine{00127\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{ResidualNorm}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}<ValueType>\ \{}
+\DoxyCodeLine{00128\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00129\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{Vector}}\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{00130\ \ \ \ \ \textcolor{keyword}{using\ }NormVector\ =\ \textcolor{keyword}{typename}\ Vector::norm\_type;}
+\DoxyCodeLine{00131\ }
+\DoxyCodeLine{00132\ \ \ \ \ \mbox{\hyperlink{group__LinOp_ga1fc8e9d8be0c9ad2d72bc1ddfc6d8358}{GKO\_CREATE\_FACTORY\_PARAMETERS}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{parameters}},\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm_1_1Factory}{Factory}})}
+\DoxyCodeLine{00133\ \ \ \ \ \{}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{remove\_complex<ValueType>}}\ reduction\_factor\{}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \ \ \ \ 5\ *\ std\ ::numeric\_limits<remove\_complex<ValueType>>::epsilon()\};}
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1stop_1_1ResidualNorm_1_1parameters__type}{parameters\_type}}\&\ with\_reduction\_factor(\mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{remove\_complex<ValueType>}}\ value)}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>reduction\_factor\ =\ value;}
+\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00145\ }
+\DoxyCodeLine{00150\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{group__stop_ga5fe97c4263e876f68b5d4a21f0e615b9}{mode}}\ \mbox{\hyperlink{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450}{GKO\_FACTORY\_PARAMETER\_SCALAR}}(baseline,\ mode::rhs\_norm);}
+\DoxyCodeLine{00151\ \ \ \ \ \};}
+\DoxyCodeLine{00152\ \ \ \ \ GKO\_ENABLE\_CRITERION\_FACTORY(\mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{ResidualNorm<ValueType>}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{parameters}},\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm_1_1Factory}{Factory}});}
+\DoxyCodeLine{00153\ \ \ \ \ \mbox{\hyperlink{group__LinOp_ga521f65604cc4cf427dcb2ecfa49b757c}{GKO\_ENABLE\_BUILD\_METHOD}}(\mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm_1_1Factory}{Factory}});}
+\DoxyCodeLine{00154\ }
+\DoxyCodeLine{00155\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00156\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{ResidualNorm}}(std::shared\_ptr<const\ gko::Executor>\ exec)}
+\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}}>(exec)}
+\DoxyCodeLine{00158\ \ \ \ \ \{\}}
+\DoxyCodeLine{00159\ }
+\DoxyCodeLine{00160\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm}{ResidualNorm}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNorm_1_1Factory}{Factory}}*\ factory,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structgko_1_1stop_1_1CriterionArgs}{CriterionArgs}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{args}})}
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}}>(}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ factory-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_a89f50e50860bb1ab04b1615b2447ad38}{get\_executor}}(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{args}},}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ factory-\/>get\_parameters().reduction\_factor,}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ factory-\/>get\_parameters().baseline),}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \ \ parameters\_\{factory-\/>get\_parameters()\}}
+\DoxyCodeLine{00166\ \ \ \ \ \{\}}
+\DoxyCodeLine{00167\ \};}
+\DoxyCodeLine{00168\ }
+\DoxyCodeLine{00169\ }
+\DoxyCodeLine{00207\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType\ =\ default\_precision>}
+\DoxyCodeLine{00208\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1stop_1_1ImplicitResidualNorm}{ImplicitResidualNorm}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}<ValueType>\ \{}
+\DoxyCodeLine{00209\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00210\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{Vector}}\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{00211\ \ \ \ \ \textcolor{keyword}{using\ }NormVector\ =\ \textcolor{keyword}{typename}\ Vector::norm\_type;}
+\DoxyCodeLine{00212\ }
+\DoxyCodeLine{00213\ \ \ \ \ \mbox{\hyperlink{group__LinOp_ga1fc8e9d8be0c9ad2d72bc1ddfc6d8358}{GKO\_CREATE\_FACTORY\_PARAMETERS}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{parameters}},\ \mbox{\hyperlink{classgko_1_1stop_1_1ImplicitResidualNorm_1_1Factory}{Factory}})}
+\DoxyCodeLine{00214\ \ \ \ \ \{}
+\DoxyCodeLine{00218\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{remove\_complex<ValueType>}}\ reduction\_factor\{}
+\DoxyCodeLine{00219\ \ \ \ \ \ \ \ \ \ \ \ \ 5\ *\ std\ ::numeric\_limits<remove\_complex<ValueType>>::epsilon()\};}
+\DoxyCodeLine{00220\ }
+\DoxyCodeLine{00221\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1stop_1_1ImplicitResidualNorm_1_1parameters__type}{parameters\_type}}\&\ with\_reduction\_factor(\mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{remove\_complex<ValueType>}}\ value)}
+\DoxyCodeLine{00222\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00223\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>reduction\_factor\ =\ value;}
+\DoxyCodeLine{00224\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00225\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00226\ }
+\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{group__stop_ga5fe97c4263e876f68b5d4a21f0e615b9}{mode}}\ \mbox{\hyperlink{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450}{GKO\_FACTORY\_PARAMETER\_SCALAR}}(baseline,\ mode::rhs\_norm);}
+\DoxyCodeLine{00232\ \ \ \ \ \};}
+\DoxyCodeLine{00233\ \ \ \ \ GKO\_ENABLE\_CRITERION\_FACTORY(\mbox{\hyperlink{classgko_1_1stop_1_1ImplicitResidualNorm}{ImplicitResidualNorm<ValueType>}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{parameters}},}
+\DoxyCodeLine{00234\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1stop_1_1ImplicitResidualNorm_1_1Factory}{Factory}});}
+\DoxyCodeLine{00235\ \ \ \ \ \mbox{\hyperlink{group__LinOp_ga521f65604cc4cf427dcb2ecfa49b757c}{GKO\_ENABLE\_BUILD\_METHOD}}(\mbox{\hyperlink{classgko_1_1stop_1_1ImplicitResidualNorm_1_1Factory}{Factory}});}
+\DoxyCodeLine{00236\ }
+\DoxyCodeLine{00237\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00238\ \ \ \ \ \textcolor{comment}{//\ check\_impl\ needs\ to\ be\ overwritten\ again\ since\ we\ focus\ on\ the\ implicit}}
+\DoxyCodeLine{00239\ \ \ \ \ \textcolor{comment}{//\ residual\ here}}
+\DoxyCodeLine{00240\ \ \ \ \ \mbox{\hyperlink{structgko_1_1stopping__indicators}{stopping\_indicators}}\ check\_impl(\mbox{\hyperlink{namespacegko_a3950fc3732811a8563484e5098c31531}{uint8}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stoppingId}},\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{setFinalized}},}
+\DoxyCodeLine{00241\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1array}{array<stopping\_status>}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stop\_status}},}
+\DoxyCodeLine{00242\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1stop_1_1Criterion_1_1Updater}{Criterion::Updater}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{updater}})\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00243\ }
+\DoxyCodeLine{00244\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1stop_1_1ImplicitResidualNorm}{ImplicitResidualNorm}}(std::shared\_ptr<const\ gko::Executor>\ exec)}
+\DoxyCodeLine{00245\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}}>(exec)}
+\DoxyCodeLine{00246\ \ \ \ \ \{\}}
+\DoxyCodeLine{00247\ }
+\DoxyCodeLine{00248\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1stop_1_1ImplicitResidualNorm}{ImplicitResidualNorm}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1stop_1_1ImplicitResidualNorm_1_1Factory}{Factory}}*\ factory,}
+\DoxyCodeLine{00249\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structgko_1_1stop_1_1CriterionArgs}{CriterionArgs}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{args}})}
+\DoxyCodeLine{00250\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}}>(}
+\DoxyCodeLine{00251\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ factory-\/>\mbox{\hyperlink{classgko_1_1PolymorphicObject_a89f50e50860bb1ab04b1615b2447ad38}{get\_executor}}(),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{args}},}
+\DoxyCodeLine{00252\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ factory-\/>get\_parameters().reduction\_factor,}
+\DoxyCodeLine{00253\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ factory-\/>get\_parameters().baseline),}
+\DoxyCodeLine{00254\ \ \ \ \ \ \ \ \ \ \ parameters\_\{factory-\/>get\_parameters()\}}
+\DoxyCodeLine{00255\ \ \ \ \ \{\}}
+\DoxyCodeLine{00256\ \};}
+\DoxyCodeLine{00257\ }
+\DoxyCodeLine{00258\ }
+\DoxyCodeLine{00291\ \mbox{\hyperlink{classgko_1_1deferred__factory__parameter}{deferred\_factory\_parameter<CriterionFactory>}}\ \mbox{\hyperlink{namespacegko_1_1stop_a5e90fb5418a710c24f84b3549c595bdb}{absolute\_residual\_norm}}(}
+\DoxyCodeLine{00292\ \ \ \ \ \textcolor{keywordtype}{double}\ tolerance);}
+\DoxyCodeLine{00293\ }
+\DoxyCodeLine{00295\ \mbox{\hyperlink{classgko_1_1deferred__factory__parameter}{deferred\_factory\_parameter<CriterionFactory>}}\ \mbox{\hyperlink{namespacegko_1_1stop_ac3dfd41b00d908406465d3fb6bf0f2a0}{relative\_residual\_norm}}(}
+\DoxyCodeLine{00296\ \ \ \ \ \textcolor{keywordtype}{double}\ tolerance);}
+\DoxyCodeLine{00297\ }
+\DoxyCodeLine{00299\ \mbox{\hyperlink{classgko_1_1deferred__factory__parameter}{deferred\_factory\_parameter<CriterionFactory>}}\ \mbox{\hyperlink{namespacegko_1_1stop_a0a8578c2a5e8facd4774cc59aeb1b370}{initial\_residual\_norm}}(}
+\DoxyCodeLine{00300\ \ \ \ \ \textcolor{keywordtype}{double}\ tolerance);}
+\DoxyCodeLine{00301\ }
+\DoxyCodeLine{00303\ \mbox{\hyperlink{classgko_1_1deferred__factory__parameter}{deferred\_factory\_parameter<CriterionFactory>}}\ \mbox{\hyperlink{namespacegko_1_1stop_acb88bc74fe93c515e8e56e017544d95c}{absolute\_implicit\_residual\_norm}}(}
+\DoxyCodeLine{00304\ \ \ \ \ \textcolor{keywordtype}{double}\ tolerance);}
+\DoxyCodeLine{00305\ }
+\DoxyCodeLine{00307\ \mbox{\hyperlink{classgko_1_1deferred__factory__parameter}{deferred\_factory\_parameter<CriterionFactory>}}\ \mbox{\hyperlink{namespacegko_1_1stop_afa8f9b2ed79905ff27661a27149fcf29}{relative\_implicit\_residual\_norm}}(}
+\DoxyCodeLine{00308\ \ \ \ \ \textcolor{keywordtype}{double}\ tolerance);}
+\DoxyCodeLine{00309\ }
+\DoxyCodeLine{00311\ \mbox{\hyperlink{classgko_1_1deferred__factory__parameter}{deferred\_factory\_parameter<CriterionFactory>}}\ \mbox{\hyperlink{namespacegko_1_1stop_a8ebd1b86ced35aaa23aa25db524271a3}{initial\_implicit\_residual\_norm}}(}
+\DoxyCodeLine{00312\ \ \ \ \ \textcolor{keywordtype}{double}\ tolerance);}
+\DoxyCodeLine{00313\ }
+\DoxyCodeLine{00314\ }
+\DoxyCodeLine{00315\ \textcolor{comment}{//\ The\ following\ classes\ are\ deprecated,\ but\ they\ internally\ reference}}
+\DoxyCodeLine{00316\ \textcolor{comment}{//\ themselves.\ To\ reduce\ unnecessary\ warnings,\ we\ disable\ deprecation\ warnings}}
+\DoxyCodeLine{00317\ \textcolor{comment}{//\ for\ the\ definition\ of\ these\ classes.}}
+\DoxyCodeLine{00318\ GKO\_BEGIN\_DISABLE\_DEPRECATION\_WARNINGS}
+\DoxyCodeLine{00319\ }
+\DoxyCodeLine{00320\ }
+\DoxyCodeLine{00340\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType\ =\ default\_precision>}
+\DoxyCodeLine{00341\ \textcolor{keyword}{class\ }GKO\_DEPRECATED(}
+\DoxyCodeLine{00342\ \ \ \ \ \textcolor{stringliteral}{"{}Please\ use\ the\ class\ ResidualNorm\ with\ the\ factory\ parameter\ baseline\ =\ "{}}}
+\DoxyCodeLine{00343\ \ \ \ \ \textcolor{stringliteral}{"{}mode::initial\_resnorm"{}})\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormReduction}{ResidualNormReduction}}}
+\DoxyCodeLine{00344\ \ \ \ \ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}<ValueType>\ \{}
+\DoxyCodeLine{00345\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00346\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{Vector}}\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{00347\ \ \ \ \ \textcolor{keyword}{using\ }NormVector\ =\ \textcolor{keyword}{typename}\ Vector::norm\_type;}
+\DoxyCodeLine{00348\ }
+\DoxyCodeLine{00349\ \ \ \ \ \mbox{\hyperlink{group__LinOp_ga1fc8e9d8be0c9ad2d72bc1ddfc6d8358}{GKO\_CREATE\_FACTORY\_PARAMETERS}}(parameters,\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormReduction_1_1Factory}{Factory}})}
+\DoxyCodeLine{00350\ \ \ \ \ \{}
+\DoxyCodeLine{00354\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{remove\_complex<ValueType>}}\ reduction\_factor\{}
+\DoxyCodeLine{00355\ \ \ \ \ \ \ \ \ \ \ \ \ 5\ *\ std\ ::numeric\_limits<remove\_complex<ValueType>>::epsilon()\};}
+\DoxyCodeLine{00356\ }
+\DoxyCodeLine{00357\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1stop_1_1ResidualNormReduction_1_1parameters__type}{parameters\_type}}\&\ with\_reduction\_factor(\mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{remove\_complex<ValueType>}}\ value)}
+\DoxyCodeLine{00358\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00359\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>reduction\_factor\ =\ value;}
+\DoxyCodeLine{00360\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00361\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00362\ \ \ \ \ \};}
+\DoxyCodeLine{00363\ \ \ \ \ GKO\_ENABLE\_CRITERION\_FACTORY(ResidualNormReduction<ValueType>,\ parameters,}
+\DoxyCodeLine{00364\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormReduction_1_1Factory}{Factory}});}
+\DoxyCodeLine{00365\ \ \ \ \ \mbox{\hyperlink{group__LinOp_ga521f65604cc4cf427dcb2ecfa49b757c}{GKO\_ENABLE\_BUILD\_METHOD}}(\mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormReduction_1_1Factory}{Factory}});}
+\DoxyCodeLine{00366\ }
+\DoxyCodeLine{00367\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00368\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormReduction}{ResidualNormReduction}}(std::shared\_ptr<const\ gko::Executor>\ exec)}
+\DoxyCodeLine{00369\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}<ValueType>(exec)}
+\DoxyCodeLine{00370\ \ \ \ \ \{\}}
+\DoxyCodeLine{00371\ }
+\DoxyCodeLine{00372\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormReduction}{ResidualNormReduction}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormReduction_1_1Factory}{Factory}}*\ factory,}
+\DoxyCodeLine{00373\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structgko_1_1stop_1_1CriterionArgs}{CriterionArgs}}\&\ args)}
+\DoxyCodeLine{00374\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}<ValueType>(}
+\DoxyCodeLine{00375\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ factory-\/>get\_executor(),\ args,}
+\DoxyCodeLine{00376\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ factory-\/>get\_parameters().reduction\_factor,}
+\DoxyCodeLine{00377\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{group__stop_ga5fe97c4263e876f68b5d4a21f0e615b9}{mode}}::initial\_resnorm),}
+\DoxyCodeLine{00378\ \ \ \ \ \ \ \ \ \ \ parameters\_\{factory-\/>get\_parameters()\}}
+\DoxyCodeLine{00379\ \ \ \ \ \{\}}
+\DoxyCodeLine{00380\ \};}
+\DoxyCodeLine{00381\ }
+\DoxyCodeLine{00382\ }
+\DoxyCodeLine{00401\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType\ =\ default\_precision>}
+\DoxyCodeLine{00402\ \textcolor{keyword}{class\ }GKO\_DEPRECATED(}
+\DoxyCodeLine{00403\ \ \ \ \ \textcolor{stringliteral}{"{}Please\ use\ the\ class\ ResidualNorm\ with\ the\ factory\ parameter\ baseline\ =\ "{}}}
+\DoxyCodeLine{00404\ \ \ \ \ \textcolor{stringliteral}{"{}mode::rhs\_norm"{}})\ \mbox{\hyperlink{classgko_1_1stop_1_1RelativeResidualNorm}{RelativeResidualNorm}}}
+\DoxyCodeLine{00405\ \ \ \ \ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}<ValueType>\ \{}
+\DoxyCodeLine{00406\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00407\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{Vector}}\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{00408\ \ \ \ \ \textcolor{keyword}{using\ }NormVector\ =\ \textcolor{keyword}{typename}\ Vector::norm\_type;}
+\DoxyCodeLine{00409\ }
+\DoxyCodeLine{00410\ \ \ \ \ \mbox{\hyperlink{group__LinOp_ga1fc8e9d8be0c9ad2d72bc1ddfc6d8358}{GKO\_CREATE\_FACTORY\_PARAMETERS}}(parameters,\ \mbox{\hyperlink{classgko_1_1stop_1_1RelativeResidualNorm_1_1Factory}{Factory}})}
+\DoxyCodeLine{00411\ \ \ \ \ \{}
+\DoxyCodeLine{00415\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{remove\_complex<ValueType>}}\ tolerance\{}
+\DoxyCodeLine{00416\ \ \ \ \ \ \ \ \ \ \ \ \ 5\ *\ std\ ::numeric\_limits<remove\_complex<ValueType>>::epsilon()\};}
+\DoxyCodeLine{00417\ }
+\DoxyCodeLine{00418\ }
+\DoxyCodeLine{00419\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1stop_1_1RelativeResidualNorm_1_1parameters__type}{parameters\_type}}\&\ with\_tolerance(\mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{remove\_complex<ValueType>}}\ value)}
+\DoxyCodeLine{00420\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00421\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>tolerance\ =\ value;}
+\DoxyCodeLine{00422\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00423\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00424\ \ \ \ \ \};}
+\DoxyCodeLine{00425\ \ \ \ \ GKO\_ENABLE\_CRITERION\_FACTORY(RelativeResidualNorm<ValueType>,\ parameters,}
+\DoxyCodeLine{00426\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1stop_1_1RelativeResidualNorm_1_1Factory}{Factory}});}
+\DoxyCodeLine{00427\ \ \ \ \ \mbox{\hyperlink{group__LinOp_ga521f65604cc4cf427dcb2ecfa49b757c}{GKO\_ENABLE\_BUILD\_METHOD}}(\mbox{\hyperlink{classgko_1_1stop_1_1RelativeResidualNorm_1_1Factory}{Factory}});}
+\DoxyCodeLine{00428\ }
+\DoxyCodeLine{00429\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00430\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1stop_1_1RelativeResidualNorm}{RelativeResidualNorm}}(std::shared\_ptr<const\ gko::Executor>\ exec)}
+\DoxyCodeLine{00431\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}<ValueType>(exec)}
+\DoxyCodeLine{00432\ \ \ \ \ \{\}}
+\DoxyCodeLine{00433\ }
+\DoxyCodeLine{00434\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1stop_1_1RelativeResidualNorm}{RelativeResidualNorm}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1stop_1_1RelativeResidualNorm_1_1Factory}{Factory}}*\ factory,}
+\DoxyCodeLine{00435\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structgko_1_1stop_1_1CriterionArgs}{CriterionArgs}}\&\ args)}
+\DoxyCodeLine{00436\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}<ValueType>(factory-\/>get\_executor(),\ args,}
+\DoxyCodeLine{00437\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ factory-\/>get\_parameters().tolerance,}
+\DoxyCodeLine{00438\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{group__stop_ga5fe97c4263e876f68b5d4a21f0e615b9}{mode}}::rhs\_norm),}
+\DoxyCodeLine{00439\ \ \ \ \ \ \ \ \ \ \ parameters\_\{factory-\/>get\_parameters()\}}
+\DoxyCodeLine{00440\ \ \ \ \ \{\}}
+\DoxyCodeLine{00441\ \};}
+\DoxyCodeLine{00442\ }
+\DoxyCodeLine{00443\ }
+\DoxyCodeLine{00461\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType\ =\ default\_precision>}
+\DoxyCodeLine{00462\ \textcolor{keyword}{class\ }GKO\_DEPRECATED(}
+\DoxyCodeLine{00463\ \ \ \ \ \textcolor{stringliteral}{"{}Please\ use\ the\ class\ ResidualNorm\ with\ the\ factory\ parameter\ baseline\ =\ "{}}}
+\DoxyCodeLine{00464\ \ \ \ \ \textcolor{stringliteral}{"{}mode::absolute"{}})\ \mbox{\hyperlink{classgko_1_1stop_1_1AbsoluteResidualNorm}{AbsoluteResidualNorm}}}
+\DoxyCodeLine{00465\ \ \ \ \ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}<ValueType>\ \{}
+\DoxyCodeLine{00466\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00467\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{Vector}}\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{matrix::MultiVector<ValueType>}};}
+\DoxyCodeLine{00468\ \ \ \ \ \textcolor{keyword}{using\ }NormVector\ =\ \textcolor{keyword}{typename}\ Vector::norm\_type;}
+\DoxyCodeLine{00469\ }
+\DoxyCodeLine{00470\ \ \ \ \ \mbox{\hyperlink{group__LinOp_ga1fc8e9d8be0c9ad2d72bc1ddfc6d8358}{GKO\_CREATE\_FACTORY\_PARAMETERS}}(parameters,\ \mbox{\hyperlink{classgko_1_1stop_1_1AbsoluteResidualNorm_1_1Factory}{Factory}})}
+\DoxyCodeLine{00471\ \ \ \ \ \{}
+\DoxyCodeLine{00475\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{remove\_complex<ValueType>}}\ tolerance\{}
+\DoxyCodeLine{00476\ \ \ \ \ \ \ \ \ \ \ \ \ 5\ *\ std\ ::numeric\_limits<remove\_complex<ValueType>>::epsilon()\};}
+\DoxyCodeLine{00477\ }
+\DoxyCodeLine{00478\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structgko_1_1stop_1_1AbsoluteResidualNorm_1_1parameters__type}{parameters\_type}}\&\ with\_tolerance(\mbox{\hyperlink{namespacegko_afd46d554050c4ae90e84ea4fcd9a41f3}{remove\_complex<ValueType>}}\ value)}
+\DoxyCodeLine{00479\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00480\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>tolerance\ =\ value;}
+\DoxyCodeLine{00481\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00482\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00483\ \ \ \ \ \};}
+\DoxyCodeLine{00484\ \ \ \ \ GKO\_ENABLE\_CRITERION\_FACTORY(AbsoluteResidualNorm<ValueType>,\ parameters,}
+\DoxyCodeLine{00485\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1stop_1_1AbsoluteResidualNorm_1_1Factory}{Factory}});}
+\DoxyCodeLine{00486\ \ \ \ \ \mbox{\hyperlink{group__LinOp_ga521f65604cc4cf427dcb2ecfa49b757c}{GKO\_ENABLE\_BUILD\_METHOD}}(\mbox{\hyperlink{classgko_1_1stop_1_1AbsoluteResidualNorm_1_1Factory}{Factory}});}
+\DoxyCodeLine{00487\ }
+\DoxyCodeLine{00488\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00489\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1stop_1_1AbsoluteResidualNorm}{AbsoluteResidualNorm}}(std::shared\_ptr<const\ gko::Executor>\ exec)}
+\DoxyCodeLine{00490\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}<ValueType>(exec)}
+\DoxyCodeLine{00491\ \ \ \ \ \{\}}
+\DoxyCodeLine{00492\ }
+\DoxyCodeLine{00493\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1stop_1_1AbsoluteResidualNorm}{AbsoluteResidualNorm}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1stop_1_1AbsoluteResidualNorm_1_1Factory}{Factory}}*\ factory,}
+\DoxyCodeLine{00494\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structgko_1_1stop_1_1CriterionArgs}{CriterionArgs}}\&\ args)}
+\DoxyCodeLine{00495\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{classgko_1_1stop_1_1ResidualNormBase}{ResidualNormBase}}<ValueType>(factory-\/>get\_executor(),\ args,}
+\DoxyCodeLine{00496\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ factory-\/>get\_parameters().tolerance,}
+\DoxyCodeLine{00497\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{group__stop_ga5fe97c4263e876f68b5d4a21f0e615b9}{mode}}::absolute),}
+\DoxyCodeLine{00498\ \ \ \ \ \ \ \ \ \ \ parameters\_\{factory-\/>get\_parameters()\}}
+\DoxyCodeLine{00499\ \ \ \ \ \{\}}
+\DoxyCodeLine{00500\ \};}
+\DoxyCodeLine{00501\ }
+\DoxyCodeLine{00502\ }
+\DoxyCodeLine{00503\ GKO\_END\_DISABLE\_DEPRECATION\_WARNINGS}
+\DoxyCodeLine{00504\ }
+\DoxyCodeLine{00505\ }
+\DoxyCodeLine{00506\ \}\ \ \textcolor{comment}{//\ namespace\ stop}}
+\DoxyCodeLine{00507\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
+\DoxyCodeLine{00508\ }
+\DoxyCodeLine{00509\ }
+\DoxyCodeLine{00510\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_PUBLIC\_CORE\_STOP\_RESIDUAL\_NORM\_HPP\_}}
+
+\end{DoxyCode}

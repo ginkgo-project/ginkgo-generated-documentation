@@ -1,0 +1,196 @@
+\doxysection{precision.\+hpp}
+\hypertarget{precision_8hpp_source}{}\label{precision_8hpp_source}\index{ginkgo/core/base/precision.hpp@{ginkgo/core/base/precision.hpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//\ SPDX-\/FileCopyrightText:\ 2026\ The\ Ginkgo\ authors}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ SPDX-\/License-\/Identifier:\ BSD-\/3-\/Clause}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00006\ }
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ <complex>}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ <variant>}}
+\DoxyCodeLine{00009\ }
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <ginkgo/config.hpp>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/types.hpp>}}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00013\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko}{gko}}\ \{}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00019\ \textcolor{keyword}{enum\ class}\ \mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ :\ std::uint16\_t\ \{}
+\DoxyCodeLine{00020\ \ \ \ \ fp32\ =\ 1u\ <<\ 0u,}
+\DoxyCodeLine{00021\ \ \ \ \ complex\_fp32\ =\ 1u\ <<\ 1u,}
+\DoxyCodeLine{00022\ \ \ \ \ fp64\ =\ 1u\ <<\ 2u,}
+\DoxyCodeLine{00023\ \ \ \ \ complex\_fp64\ =\ 1u\ <<\ 3u,}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_HALF}}
+\DoxyCodeLine{00025\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{fp16}}\ =\ 1u\ <<\ 4u,}
+\DoxyCodeLine{00026\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{complex\_fp16}}\ =\ 1u\ <<\ 5u,}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_BFLOAT16}}
+\DoxyCodeLine{00029\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{bf16}}\ =\ 1u\ <<\ 6u,}
+\DoxyCodeLine{00030\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{complex\_bf16}}\ =\ 1u\ <<\ 7u,}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00032\ \};}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ \textcolor{comment}{//\ Returns\ the\ string\ representation\ of\ a\ precision}}
+\DoxyCodeLine{00036\ std::string\ to\_string(\mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ p);}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{bool}\ operator==(\mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{a}},\ \mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ b)}
+\DoxyCodeLine{00040\ \{}
+\DoxyCodeLine{00041\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}std::uint16\_t\textcolor{keyword}{>}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{a}})\ ==\ \textcolor{keyword}{static\_cast<}std::uint16\_t\textcolor{keyword}{>}(b);}
+\DoxyCodeLine{00042\ \}}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{bool}\ operator!=(\mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{a}},\ \mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ b)\ \{\ \textcolor{keywordflow}{return}\ !(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{a}}\ ==\ b);\ \}}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ \textcolor{keyword}{namespace\ }detail\ \{}
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00050\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00051\ \textcolor{keyword}{struct\ }precision\_value;}
+\DoxyCodeLine{00052\ }
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \textcolor{preprocessor}{\#define\ GKO\_INSTANTIATE\_PRECISION\_VALUE(\_type,\ \_value)\ \(\backslash\)}}
+\DoxyCodeLine{00055\ \textcolor{preprocessor}{\ \ \ \ template\ <>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00056\ \textcolor{preprocessor}{\ \ \ \ struct\ precision\_value<\_type>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00057\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ :\ std::integral\_constant<precision,\ precision::\_value>\ \{\}}}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ GKO\_INSTANTIATE\_PRECISION\_VALUE(\textcolor{keywordtype}{float},\ fp32);}
+\DoxyCodeLine{00060\ GKO\_INSTANTIATE\_PRECISION\_VALUE(std::complex<float>,\ complex\_fp32);}
+\DoxyCodeLine{00061\ GKO\_INSTANTIATE\_PRECISION\_VALUE(\textcolor{keywordtype}{double},\ fp64);}
+\DoxyCodeLine{00062\ GKO\_INSTANTIATE\_PRECISION\_VALUE(std::complex<double>,\ complex\_fp64);}
+\DoxyCodeLine{00063\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_HALF}}
+\DoxyCodeLine{00064\ GKO\_INSTANTIATE\_PRECISION\_VALUE(half,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{fp16}});}
+\DoxyCodeLine{00065\ GKO\_INSTANTIATE\_PRECISION\_VALUE(std::complex<half>,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{complex\_fp16}});}
+\DoxyCodeLine{00066\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00067\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_BFLOAT16}}
+\DoxyCodeLine{00068\ GKO\_INSTANTIATE\_PRECISION\_VALUE(bfloat16,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{bf16}});}
+\DoxyCodeLine{00069\ GKO\_INSTANTIATE\_PRECISION\_VALUE(std::complex<bfloat16>,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{complex\_bf16}});}
+\DoxyCodeLine{00070\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00072\ \textcolor{preprocessor}{\#undef\ GKO\_INSTANTIATE\_PRECISION\_VALUE}}
+\DoxyCodeLine{00073\ }
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \}\ \ \textcolor{comment}{//\ namespace\ detail}}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00082\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00083\ \textcolor{keyword}{inline}\ \textcolor{keyword}{constexpr}\ \mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ \mbox{\hyperlink{namespacegko_ac741db229135517eeb72e3948fd9bd73}{precision\_v}}\ =\ detail::precision\_value<T>::value;}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ }
+\DoxyCodeLine{00086\ \textcolor{comment}{//\ True\ if\ the\ precision\ is\ complex}}
+\DoxyCodeLine{00087\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{namespacegko_a9b3e79911bb6145d7ba865dbe436b915}{is\_complex}}(\mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ p)}
+\DoxyCodeLine{00088\ \{}
+\DoxyCodeLine{00089\ \ \ \ \ \textcolor{keywordflow}{return}}
+\DoxyCodeLine{00090\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_HALF}}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ p\ ==\ precision::complex\_fp16\ ||}
+\DoxyCodeLine{00092\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00093\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_BFLOAT16}}
+\DoxyCodeLine{00094\ \ \ \ \ \ \ \ \ p\ ==\ precision::complex\_bf16\ ||}
+\DoxyCodeLine{00095\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ p\ ==\ precision::complex\_fp32\ ||\ p\ ==\ precision::complex\_fp64;}
+\DoxyCodeLine{00097\ \}}
+\DoxyCodeLine{00098\ }
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \textcolor{comment}{//\ True\ if\ the\ precision\ is\ real}}
+\DoxyCodeLine{00101\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{bool}\ is\_real(\mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ p)\ \{\ \textcolor{keywordflow}{return}\ !\mbox{\hyperlink{namespacegko_a9b3e79911bb6145d7ba865dbe436b915}{is\_complex}}(p);\ \}}
+\DoxyCodeLine{00102\ }
+\DoxyCodeLine{00103\ }
+\DoxyCodeLine{00104\ \textcolor{keyword}{namespace\ }detail\ \{}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ }
+\DoxyCodeLine{00113\ [[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noreturn}}]]\ \textcolor{keywordtype}{void}\ throw\_unsupported\_precision(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{file}},\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{line}},}
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{func}});}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00116\ }
+\DoxyCodeLine{00117\ \}\ \ \textcolor{comment}{//\ namespace\ detail}}
+\DoxyCodeLine{00118\ }
+\DoxyCodeLine{00119\ }
+\DoxyCodeLine{00129\ \textcolor{keyword}{constexpr}\ \mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ \mbox{\hyperlink{namespacegko_a745047b189ddb6b420493fc14c844606}{as\_real}}(\mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ p)}
+\DoxyCodeLine{00130\ \{}
+\DoxyCodeLine{00131\ \ \ \ \ \textcolor{keywordflow}{if}\ (is\_real(p))\ \{}
+\DoxyCodeLine{00132\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ p;}
+\DoxyCodeLine{00133\ \ \ \ \ \}}
+\DoxyCodeLine{00134\ \ \ \ \ \textcolor{keywordflow}{switch}\ (p)\ \{}
+\DoxyCodeLine{00135\ \ \ \ \ \textcolor{keywordflow}{case}\ precision::complex\_fp32:}
+\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ precision::fp32;}
+\DoxyCodeLine{00137\ \ \ \ \ \textcolor{keywordflow}{case}\ precision::complex\_fp64:}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ precision::fp64;}
+\DoxyCodeLine{00139\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_HALF}}
+\DoxyCodeLine{00140\ \ \ \ \ \textcolor{keywordflow}{case}\ precision::complex\_fp16:}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ precision::fp16;}
+\DoxyCodeLine{00142\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00143\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_BFLOAT16}}
+\DoxyCodeLine{00144\ \ \ \ \ \textcolor{keywordflow}{case}\ precision::complex\_bf16:}
+\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ precision::bf16;}
+\DoxyCodeLine{00146\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00147\ \ \ \ \ \textcolor{keywordflow}{default}:}
+\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ detail::throw\_unsupported\_precision(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{\_\_FILE\_\_}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{\_\_LINE\_\_}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{\_\_func\_\_}});}
+\DoxyCodeLine{00149\ \ \ \ \ \}}
+\DoxyCodeLine{00150\ \}}
+\DoxyCodeLine{00151\ }
+\DoxyCodeLine{00152\ }
+\DoxyCodeLine{00162\ \textcolor{keyword}{constexpr}\ \mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ \mbox{\hyperlink{namespacegko_a1faebc324fb4292f26a6f602d82c04dc}{as\_complex}}(\mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ p)}
+\DoxyCodeLine{00163\ \{}
+\DoxyCodeLine{00164\ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{namespacegko_a9b3e79911bb6145d7ba865dbe436b915}{is\_complex}}(p))\ \{}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ p;}
+\DoxyCodeLine{00166\ \ \ \ \ \}}
+\DoxyCodeLine{00167\ \ \ \ \ \textcolor{keywordflow}{switch}\ (p)\ \{}
+\DoxyCodeLine{00168\ \ \ \ \ \textcolor{keywordflow}{case}\ precision::fp32:}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ precision::complex\_fp32;}
+\DoxyCodeLine{00170\ \ \ \ \ \textcolor{keywordflow}{case}\ precision::fp64:}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ precision::complex\_fp64;}
+\DoxyCodeLine{00172\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_HALF}}
+\DoxyCodeLine{00173\ \ \ \ \ \textcolor{keywordflow}{case}\ precision::fp16:}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ precision::complex\_fp16;}
+\DoxyCodeLine{00175\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00176\ \textcolor{preprocessor}{\#if\ GINKGO\_ENABLE\_BFLOAT16}}
+\DoxyCodeLine{00177\ \ \ \ \ \textcolor{keywordflow}{case}\ precision::bf16:}
+\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ precision::complex\_bf16;}
+\DoxyCodeLine{00179\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00180\ \ \ \ \ \textcolor{keywordflow}{default}:}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ detail::throw\_unsupported\_precision(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{\_\_FILE\_\_}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{\_\_LINE\_\_}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{\_\_func\_\_}});}
+\DoxyCodeLine{00182\ \ \ \ \ \}}
+\DoxyCodeLine{00183\ \}}
+\DoxyCodeLine{00184\ }
+\DoxyCodeLine{00185\ }
+\DoxyCodeLine{00199\ syn::variant\_from\_list<supported\_value\_types>\ \mbox{\hyperlink{namespacegko_a24ecd3e16ba65df5890c8fc9a54ca31b}{precision\_to\_variant}}(\mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ p);}
+\DoxyCodeLine{00200\ }
+\DoxyCodeLine{00201\ }
+\DoxyCodeLine{00202\ \textcolor{keyword}{namespace\ }detail\ \{}
+\DoxyCodeLine{00203\ }
+\DoxyCodeLine{00204\ }
+\DoxyCodeLine{00205\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ResultVariant,\ \textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00206\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ResultVariant}}\ precision\_to\_variant\_impl(\mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ p)}
+\DoxyCodeLine{00207\ \{}
+\DoxyCodeLine{00208\ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{precision\_v<T>}}\ !=\ p)\ \{}
+\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ throw\_unsupported\_precision(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{\_\_FILE\_\_}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{\_\_LINE\_\_}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{\_\_func\_\_}});}
+\DoxyCodeLine{00210\ \ \ \ \ \}}
+\DoxyCodeLine{00211\ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{T}}\{\};}
+\DoxyCodeLine{00212\ \}}
+\DoxyCodeLine{00213\ }
+\DoxyCodeLine{00214\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ResultVariant}},\ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{T}},\ \textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{U}},\ \textcolor{keyword}{typename}...\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{Ts}}>}
+\DoxyCodeLine{00215\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ResultVariant}}\ precision\_to\_variant\_impl(\mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ p)}
+\DoxyCodeLine{00216\ \{}
+\DoxyCodeLine{00217\ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{precision\_v<T>}}\ ==\ p)\ \{}
+\DoxyCodeLine{00218\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{T}}\{\};}
+\DoxyCodeLine{00219\ \ \ \ \ \}}
+\DoxyCodeLine{00220\ \ \ \ \ \textcolor{keywordflow}{return}\ precision\_to\_variant\_impl<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ResultVariant}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{U}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{Ts}}...>(p);}
+\DoxyCodeLine{00221\ \}}
+\DoxyCodeLine{00222\ }
+\DoxyCodeLine{00223\ }
+\DoxyCodeLine{00224\ \}\ \ \textcolor{comment}{//\ namespace\ detail}}
+\DoxyCodeLine{00225\ }
+\DoxyCodeLine{00226\ }
+\DoxyCodeLine{00239\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{T}},\ \textcolor{keyword}{typename}...\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{Ts}}>}
+\DoxyCodeLine{00240\ std::variant<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{T}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{Ts}}...>\ \mbox{\hyperlink{namespacegko_a24ecd3e16ba65df5890c8fc9a54ca31b}{precision\_to\_variant}}(\mbox{\hyperlink{namespacegko_ae0fe73d3f6fc2ac26b29d090022b43ec}{precision}}\ p)}
+\DoxyCodeLine{00241\ \{}
+\DoxyCodeLine{00242\ \ \ \ \ \textcolor{keywordflow}{return}\ detail::precision\_to\_variant\_impl<std::variant<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{T}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{Ts}}...>,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{T}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{Ts}}...>(}
+\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ p);}
+\DoxyCodeLine{00244\ \}}
+\DoxyCodeLine{00245\ }
+\DoxyCodeLine{00246\ }
+\DoxyCodeLine{00247\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
+
+\end{DoxyCode}

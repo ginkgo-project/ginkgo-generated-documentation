@@ -1,58 +1,92 @@
-\hypertarget{testing_ginkgo_autotoc_md7}{}\doxysubsection{Running the unit tests}\label{testing_ginkgo_autotoc_md7}
-You need to compile ginkgo with {\ttfamily -\/D\+G\+I\+N\+K\+G\+O\+\_\+\+B\+U\+I\+L\+D\+\_\+\+T\+E\+S\+TS=ON} option to be able to run the tests.\hypertarget{testing_ginkgo_autotoc_md8}{}\doxysubsubsection{Using make test}\label{testing_ginkgo_autotoc_md8}
-After configuring Ginkgo, use the following command inside the build folder to run all tests\+:
+\chapter{Testing Instructions}
+\hypertarget{testing_ginkgo}{}\label{testing_ginkgo}\index{Testing Instructions@{Testing Instructions}}
+\hypertarget{testing_ginkgo_autotoc_md17}{}\doxysubsection{\texorpdfstring{Building the tests}{Building the tests}}\label{testing_ginkgo_autotoc_md17}
+The tests are built by default, with {\ttfamily -\/DGINKGO\+\_\+\+BUILD\+\_\+\+TESTS=ON}. Two options change how they are built\+:
+
+
+\begin{DoxyItemize}
+\item {\ttfamily -\/DGINKGO\+\_\+\+FAST\+\_\+\+TESTS=ON} reduces the input sizes of a few slow tests.
+\item {\ttfamily -\/DGINKGO\+\_\+\+TEST\+\_\+\+NONDEFAULT\+\_\+\+STREAM=ON} runs the CUDA and HIP tests on a non-\/default stream and fails a test if it still uses the default stream.
+\end{DoxyItemize}\hypertarget{testing_ginkgo_autotoc_md18}{}\doxysubsection{\texorpdfstring{Running the tests}{Running the tests}}\label{testing_ginkgo_autotoc_md18}
+Run all tests from the build directory with CTest\+:
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{make test}
+\DoxyCodeLine{ctest\ -\/-\/output-\/on-\/failure}
+
 \end{DoxyCode}
 
 
-The output should contain several lines of the form\+:
+From the source directory, use {\ttfamily ctest -\/-\/test-\/dir build -\/-\/output-\/on-\/failure}. With the Makefile generator, {\ttfamily make test} does the same.
+
+Each test is named after the path of its executable in the build directory, for example {\ttfamily core/test/base/executor} or {\ttfamily test/matrix/csr\+\_\+kernels\+\_\+omp}. Tests in {\ttfamily test/} are built once per backend, with the backend in the name. To select tests, pass a regular expression to {\ttfamily -\/R} (run) or {\ttfamily -\/E} (exclude)\+:
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    Start  1: path/to/test}
-\DoxyCodeLine{1/13 Test  \#1: path/to/test .............................   Passed    0.01 sec}
+\DoxyCodeLine{ctest\ -\/R\ 'core/test/matrix'\ -\/-\/output-\/on-\/failure}
+
 \end{DoxyCode}
 
 
-To run only a specific test and see more details results (e.\+g. if a test failed) run the following from the build folder\+:
+The {\ttfamily quick\+\_\+test} target runs only the core and reference tests (`ctest -\/R \textquotesingle{}core\texorpdfstring{$\vert$}{|}reference'\`{}). These do not use GPU features except for a few device property queries, so they may still fail if Ginkgo was compiled with GPU support, but no such GPU is available.
+
+Every test is a Google\+Test executable that can also be run directly, which accepts the usual Google\+Test options such as {\ttfamily -\/-\/gtest\+\_\+filter}\+:
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{./path/to/test}
+\DoxyCodeLine{./core/test/matrix/csr\ -\/-\/gtest\_filter='*CanBeCopied*'}
+
 \end{DoxyCode}
-
-
-where {\ttfamily path/to/test} is the path returned by {\ttfamily make test}.\hypertarget{testing_ginkgo_autotoc_md9}{}\doxysubsubsection{Using make quick\+\_\+test}\label{testing_ginkgo_autotoc_md9}
-After compiling Ginkgo, use the following command inside the build folder to run a small subset of tests that should execute quickly\+:
+\hypertarget{testing_ginkgo_autotoc_md19}{}\doxysubsection{\texorpdfstring{Running the tests in parallel}{Running the tests in parallel}}\label{testing_ginkgo_autotoc_md19}
+Open\+MP tests use several threads, and GPU tests use a whole device, so running many of them at once with {\ttfamily ctest -\/j} oversubscribes the machine. CTest resource allocation avoids this. Generate a resource file listing the CPU threads and GPUs of the machine and pass it to CTest\+:
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{make quick\_test}
+\DoxyCodeLine{./test/tools/resource\_file\_generator\ >\ resources.json}
+\DoxyCodeLine{ctest\ -\/j\ 16\ -\/-\/resource-\/spec-\/file\ resources.json\ -\/-\/output-\/on-\/failure}
+
 \end{DoxyCode}
 
 
-These tests do not use G\+PU features except for a few device property queries, so they may still fail if Ginkgo was compiled with G\+PU support, but no such G\+PU is available. The output is equivalent to {\ttfamily make test}.\hypertarget{testing_ginkgo_autotoc_md10}{}\doxysubsubsection{Using C\+Test}\label{testing_ginkgo_autotoc_md10}
-The tests can also be ran through C\+Test from the command line, for example when in a configured build directory\+:
+The generator counts as many CPU slots as Open\+MP would use threads, so {\ttfamily OMP\+\_\+\+NUM\+\_\+\+THREADS} limits them. Each Open\+MP test then reserves {\ttfamily GINKGO\+\_\+\+CI\+\_\+\+TEST\+\_\+\+OMP\+\_\+\+PARALLELISM} threads (4 by default), and each CUDA, HIP or SYCL test reserves one GPU.\hypertarget{testing_ginkgo_autotoc_md20}{}\doxysubsection{\texorpdfstring{MPI tests}{MPI tests}}\label{testing_ginkgo_autotoc_md20}
+Tests that use MPI carry the {\ttfamily distributed} label and start several processes through {\ttfamily mpiexec}. Run them separately from the other tests, one at a time, with few enough Open\+MP threads that all ranks fit on the machine\+:
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{ctest -\/T start -\/T build -\/T test -\/T submit}
+\DoxyCodeLine{ctest\ -\/j\ 16\ -\/-\/resource-\/spec-\/file\ resources.json\ -\/-\/label-\/exclude\ distributed\ -\/-\/output-\/on-\/failure}
+\DoxyCodeLine{OMP\_NUM\_THREADS=1\ ctest\ -\/-\/label-\/regex\ distributed\ -\/-\/output-\/on-\/failure}
+
 \end{DoxyCode}
 
 
-Will start a new test campaign (usually in {\ttfamily Experimental} mode), build Ginkgo with the set configuration, run the tests and submit the results to our C\+Dash dashboard.
+The Git\+Lab CI runs the tests this way through {\ttfamily .gitlab/run-\/ctest.\+sh}.\hypertarget{testing_ginkgo_autotoc_md21}{}\doxysubsection{\texorpdfstring{Testing the installation}{Testing the installation}}\label{testing_ginkgo_autotoc_md21}
+These targets build a small program against Ginkgo and run it\+:
 
-Another option is to use Ginkgo\textquotesingle{}s C\+Test script which is configured to build Ginkgo with default settings, runs the tests and submits the test to our C\+Dash dashboard automatically.
 
-To run the script, use the following command\+:
+\begin{DoxyItemize}
+\item {\ttfamily test\+\_\+install} uses the Ginkgo installed in {\ttfamily CMAKE\+\_\+\+INSTALL\+\_\+\+PREFIX}, so run {\ttfamily cmake -\/-\/install build} first.
+\item {\ttfamily test\+\_\+exportbuild} uses the build directory, without installing.
+\item {\ttfamily test\+\_\+pkgconfig} uses the installed {\ttfamily ginkgo.\+pc} file through pkg-\/config. It does not exist for static builds with HIP.
+\end{DoxyItemize}
+
+For example, {\ttfamily cmake -\/-\/build build -\/-\/target test\+\_\+install}.\hypertarget{testing_ginkgo_autotoc_md22}{}\doxysubsection{\texorpdfstring{Submitting results to CDash}{Submitting results to CDash}}\label{testing_ginkgo_autotoc_md22}
+From a configured build directory, the following command builds Ginkgo, runs the tests and submits the results as an {\ttfamily Experimental} run to Ginkgo\textquotesingle{}s \href{https://my.cdash.org/index.php?project=Ginkgo+Project}{\texttt{ CDash dashboard}}\+:
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{ctest -\/S cmake/CTestScript.cmake}
+\DoxyCodeLine{ctest\ -\/T\ start\ -\/T\ build\ -\/T\ test\ -\/T\ submit}
+
 \end{DoxyCode}
 
 
-The default settings are for our own CI system. Feel free to configure the script before launching it through variables or by directly changing its values. A documentation can be found in the script itself. 
+{\ttfamily cmake/\+CTest\+Script.\+cmake} also configures Ginkgo before it builds, tests and submits. It supports coverage, valgrind and sanitizer runs, and the CI uses it for the sanitizer jobs. Run it from the source directory; it builds in {\ttfamily ./build}\+:
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{ctest\ -\/S\ cmake/CTestScript.cmake\ -\/DCTEST\_BUILD\_CONFIGURATION=ASAN\ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \ \ -\/DCTEST\_MEMORYCHECK\_TYPE=AddressSanitizer}
+
+\end{DoxyCode}
+
+
+The comment at the top of the script lists all settings. 

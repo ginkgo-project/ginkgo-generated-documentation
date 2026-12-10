@@ -1,21 +1,28 @@
-The ranges and accessor example..
+\chapter{The ginkgo-\/ranges program}
+\hypertarget{ginkgo_ranges}{}\label{ginkgo_ranges}\index{The ginkgo-\/ranges program@{The ginkgo-\/ranges program}}
+The ranges and accessor example.
 
- \label{_ginkgo_ranges_Intro}%
- \label{_ginkgo_ranges_Introduction}%
+ \label{ginkgo_ranges_ginkgo_ranges_Intro}%
+\Hypertarget{ginkgo_ranges_ginkgo_ranges_Intro}%
+ \label{ginkgo_ranges_ginkgo_ranges_Introduction}%
+\Hypertarget{ginkgo_ranges_ginkgo_ranges_Introduction}%
 \doxysection*{Introduction}
 
-\label{_ginkgo_ranges_Abouttheexample}%
+\label{ginkgo_ranges_ginkgo_ranges_Abouttheexample}%
+\Hypertarget{ginkgo_ranges_ginkgo_ranges_Abouttheexample}%
 \doxysubsubsection*{About the example }
 
-\label{_ginkgo_ranges_CommProg}%
+\label{ginkgo_ranges_ginkgo_ranges_CommProg}%
+\Hypertarget{ginkgo_ranges_ginkgo_ranges_CommProg}%
  \doxysection*{The commented program}
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <iomanip>}}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <iostream>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <iomanip>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <iostream>}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <ginkgo/ginkgo.hpp>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <ginkgo/ginkgo.hpp>}}
+
 \end{DoxyCode}
 
 
@@ -23,8 +30,9 @@ LU factorization implementation using Ginkgo ranges For simplicity, we only cons
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} Accessor>}
-\DoxyCodeLine{\textcolor{keywordtype}{void} factorize(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1range}{gko::range<Accessor>}}\& A)}
+\DoxyCodeLine{\textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Accessor>}
+\DoxyCodeLine{\textcolor{keywordtype}{void}\ factorize(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1range}{gko::range<Accessor>}}\&\ A)}
+
 \end{DoxyCode}
 
 
@@ -33,10 +41,11 @@ note\+: const means that the range (i.\+e. the data handler) is constant, not th
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{\{}
-\DoxyCodeLine{    \textcolor{keyword}{using} \mbox{\hyperlink{structgko_1_1span}{gko::span}};}
-\DoxyCodeLine{    assert(A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0) == A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(1));}
-\DoxyCodeLine{    \textcolor{keywordflow}{for} (\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}} i = 0; i < A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0) -\/ 1; ++i) \{}
-\DoxyCodeLine{        \textcolor{keyword}{const} \textcolor{keyword}{auto} trail = span\{i + 1, A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0)\};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{structgko_1_1span}{gko::span}};}
+\DoxyCodeLine{\ \ \ \ assert(A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0)\ ==\ A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(1));}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{for}\ (\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\ i\ =\ 0;\ i\ <\ A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0)\ -\/\ 1;\ ++i)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ trail\ =\ span\{i\ +\ 1,\ A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0)\};}
+
 \end{DoxyCode}
 
 
@@ -44,17 +53,19 @@ note\+: neither of the lines below need additional memory to store intermediate 
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{A(trail, i) = A(trail, i) / A(i, i);}
+\DoxyCodeLine{A(trail,\ i)\ =\ A(trail,\ i)\ /\ A(i,\ i);}
+
 \end{DoxyCode}
 
 
-caveat\+: operator $\ast$ is element-\/wise multiplication, mmul is matrix multiplication
+caveat\+: operator \texorpdfstring{$\ast$}{*} is element-\/wise multiplication, mmul is matrix multiplication
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{        A(trail, trail) = A(trail, trail) -\/ mmul(A(trail, i), A(i, trail));}
-\DoxyCodeLine{    \}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ A(trail,\ trail)\ =\ A(trail,\ trail)\ -\/\ mmul(A(trail,\ i),\ A(i,\ trail));}
+\DoxyCodeLine{\ \ \ \ \}}
 \DoxyCodeLine{\}}
+
 \end{DoxyCode}
 
 
@@ -62,31 +73,32 @@ a utility function for printing the factorization on screen
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} Accessor>}
-\DoxyCodeLine{\textcolor{keywordtype}{void} print\_lu(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1range}{gko::range<Accessor>}}\& A)}
+\DoxyCodeLine{\textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Accessor>}
+\DoxyCodeLine{\textcolor{keywordtype}{void}\ print\_lu(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1range}{gko::range<Accessor>}}\&\ A)}
 \DoxyCodeLine{\{}
-\DoxyCodeLine{    std::cout << std::setprecision(2) << std::fixed;}
-\DoxyCodeLine{    std::cout << \textcolor{stringliteral}{"L = ["};}
-\DoxyCodeLine{    \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} i = 0; i < A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0); ++i) \{}
-\DoxyCodeLine{        std::cout << \textcolor{stringliteral}{"\(\backslash\)n  "};}
-\DoxyCodeLine{        \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} j = 0; j < A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(1); ++j) \{}
-\DoxyCodeLine{            std::cout << (i > j ? A(i, j) : (i == j) * 1.) << \textcolor{stringliteral}{" "};}
-\DoxyCodeLine{        \}}
-\DoxyCodeLine{    \}}
-\DoxyCodeLine{    std::cout << \textcolor{stringliteral}{"\(\backslash\)n]\(\backslash\)n\(\backslash\)nU = ["};}
-\DoxyCodeLine{    \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} i = 0; i < A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0); ++i) \{}
-\DoxyCodeLine{        std::cout << \textcolor{stringliteral}{"\(\backslash\)n  "};}
-\DoxyCodeLine{        \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} j = 0; j < A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(1); ++j) \{}
-\DoxyCodeLine{            std::cout << (i <= j ? A(i, j) : 0.) << \textcolor{stringliteral}{" "};}
-\DoxyCodeLine{        \}}
-\DoxyCodeLine{    \}}
-\DoxyCodeLine{    std::cout << \textcolor{stringliteral}{"\(\backslash\)n]"} << std::endl;}
+\DoxyCodeLine{\ \ \ \ std::cout\ <<\ std::setprecision(2)\ <<\ std::fixed;}
+\DoxyCodeLine{\ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}L\ =\ ["{}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0);\ ++i)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n\ \ "{}};}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(1);\ ++j)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ std::cout\ <<\ (i\ >\ j\ ?\ A(i,\ j)\ :\ (i\ ==\ j)\ *\ 1.)\ <<\ \textcolor{stringliteral}{"{}\ "{}};}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n]\(\backslash\)n\(\backslash\)nU\ =\ ["{}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0);\ ++i)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n\ \ "{}};}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(1);\ ++j)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ std::cout\ <<\ (i\ <=\ j\ ?\ A(i,\ j)\ :\ 0.)\ <<\ \textcolor{stringliteral}{"{}\ "{}};}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n]"{}}\ <<\ std::endl;}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keywordtype}{int} main(\textcolor{keywordtype}{int} argc, \textcolor{keywordtype}{char}* argv[])}
+\DoxyCodeLine{\textcolor{keywordtype}{int}\ main(\textcolor{keywordtype}{int}\ argc,\ \textcolor{keywordtype}{char}*\ argv[])}
 \DoxyCodeLine{\{}
-\DoxyCodeLine{    \textcolor{keyword}{using} ValueType = double;}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }ValueType\ =\ double;}
+
 \end{DoxyCode}
 
 
@@ -94,7 +106,8 @@ Print version information
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{std::cout << \mbox{\hyperlink{classgko_1_1version__info_a6daeb8a087cfb57fa055526fc133d8eb}{gko::version\_info::get}}() << std::endl;}
+\DoxyCodeLine{std::cout\ <<\ \mbox{\hyperlink{classgko_1_1version__info_ab13efac1405dd90951d2d9485acc4f30}{gko::version\_info::get}}()\ <<\ std::endl;}
+
 \end{DoxyCode}
 
 
@@ -102,22 +115,24 @@ Create some test data, add some padding just to demonstrate how to use it with r
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{ValueType data[] = \{}
-\DoxyCodeLine{    2.,  4.,  5., -\/1.0,}
-\DoxyCodeLine{    4., 11., 12., -\/1.0,}
-\DoxyCodeLine{    6., 24., 24., -\/1.0}
+\DoxyCodeLine{ValueType\ data[]\ =\ \{}
+\DoxyCodeLine{\ \ \ \ 2.,\ \ 4.,\ \ 5.,\ -\/1.0,}
+\DoxyCodeLine{\ \ \ \ 4.,\ 11.,\ 12.,\ -\/1.0,}
+\DoxyCodeLine{\ \ \ \ 6.,\ 24.,\ 24.,\ -\/1.0}
 \DoxyCodeLine{\};}
+
 \end{DoxyCode}
 
 
 clang-\/format on
 
-Create a 3-\/by-\/3 range, with a 2D row-\/major accessor using data as the underlying storage. Set the stride (a.\+k.\+a. \char`\"{}\+L\+D\+A\char`\"{}) to 4.
+Create a 3-\/by-\/3 range, with a 2D row-\/major accessor using data as the underlying storage. Set the stride (a.\+k.\+a. "{}\+LDA"{}) to 4.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\textcolor{keyword}{auto} A =}
-\DoxyCodeLine{    \mbox{\hyperlink{classgko_1_1range}{gko::range<gko::accessor::row\_major<ValueType, 2>}}>(data, 3u, 3u, 4u);}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ A\ =}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{classgko_1_1range}{gko::range<gko::accessor::row\_major<ValueType,\ 2>}}>(data,\ 3u,\ 3u,\ 4u);}
+
 \end{DoxyCode}
 
 
@@ -126,6 +141,7 @@ use the LU factorization routine defined above to factorize the matrix
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{factorize(A);}
+
 \end{DoxyCode}
 
 
@@ -133,98 +149,104 @@ print the factorization on screen
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{    print\_lu(A);}
+\DoxyCodeLine{\ \ \ \ print\_lu(A);}
 \DoxyCodeLine{\}}
+
 \end{DoxyCode}
- \label{_ginkgo_ranges_Results}%
+ \label{ginkgo_ranges_ginkgo_ranges_Results}%
+\Hypertarget{ginkgo_ranges_ginkgo_ranges_Results}%
 \doxysection*{Results}
 
 This is the expected output\+:
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{L = [}
-\DoxyCodeLine{  1.00 0.00 0.00}
-\DoxyCodeLine{  2.00 1.00 0.00}
-\DoxyCodeLine{  3.00 4.00 1.00}
+\DoxyCodeLine{L\ =\ [}
+\DoxyCodeLine{\ \ 1.00\ 0.00\ 0.00}
+\DoxyCodeLine{\ \ 2.00\ 1.00\ 0.00}
+\DoxyCodeLine{\ \ 3.00\ 4.00\ 1.00}
 \DoxyCodeLine{]}
 \DoxyCodeLine{}
-\DoxyCodeLine{U = [}
-\DoxyCodeLine{  2.00 4.00 5.00}
-\DoxyCodeLine{  0.00 3.00 2.00}
-\DoxyCodeLine{  0.00 0.00 1.00}
+\DoxyCodeLine{U\ =\ [}
+\DoxyCodeLine{\ \ 2.00\ 4.00\ 5.00}
+\DoxyCodeLine{\ \ 0.00\ 3.00\ 2.00}
+\DoxyCodeLine{\ \ 0.00\ 0.00\ 1.00}
 \DoxyCodeLine{]}
+
 \end{DoxyCode}
 
 
-\label{_ginkgo_ranges_Commentsaboutprogramminganddebugging}%
+\label{ginkgo_ranges_ginkgo_ranges_Commentsaboutprogramminganddebugging}%
+\Hypertarget{ginkgo_ranges_ginkgo_ranges_Commentsaboutprogramminganddebugging}%
 \doxysubsubsection*{Comments about programming and debugging }
 
-\label{_ginkgo_ranges_PlainProg}%
+\label{ginkgo_ranges_ginkgo_ranges_PlainProg}%
+\Hypertarget{ginkgo_ranges_ginkgo_ranges_PlainProg}%
  \doxysection*{The plain program}
 
 
 \begin{DoxyCodeInclude}{0}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <iomanip>}}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <iostream>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <iomanip>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <iostream>}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include <ginkgo/ginkgo.hpp>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <ginkgo/ginkgo.hpp>}}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} Accessor>}
-\DoxyCodeLine{\textcolor{keywordtype}{void} factorize(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1range}{gko::range<Accessor>}}\& A)}
+\DoxyCodeLine{\textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Accessor>}
+\DoxyCodeLine{\textcolor{keywordtype}{void}\ factorize(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1range}{gko::range<Accessor>}}\&\ A)}
 \DoxyCodeLine{\{}
-\DoxyCodeLine{    \textcolor{keyword}{using} \mbox{\hyperlink{structgko_1_1span}{gko::span}};}
-\DoxyCodeLine{    assert(A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0) == A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(1));}
-\DoxyCodeLine{    \textcolor{keywordflow}{for} (\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}} i = 0; i < A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0) -\/ 1; ++i) \{}
-\DoxyCodeLine{        \textcolor{keyword}{const} \textcolor{keyword}{auto} trail = span\{i + 1, A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0)\};}
-\DoxyCodeLine{        A(trail, i) = A(trail, i) / A(i, i);}
-\DoxyCodeLine{        A(trail, trail) = A(trail, trail) -\/ mmul(A(trail, i), A(i, trail));}
-\DoxyCodeLine{    \}}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{structgko_1_1span}{gko::span}};}
+\DoxyCodeLine{\ \ \ \ assert(A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0)\ ==\ A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(1));}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{for}\ (\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{gko::size\_type}}\ i\ =\ 0;\ i\ <\ A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0)\ -\/\ 1;\ ++i)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ trail\ =\ span\{i\ +\ 1,\ A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0)\};}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ A(trail,\ i)\ =\ A(trail,\ i)\ /\ A(i,\ i);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ A(trail,\ trail)\ =\ A(trail,\ trail)\ -\/\ mmul(A(trail,\ i),\ A(i,\ trail));}
+\DoxyCodeLine{\ \ \ \ \}}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keyword}{template} <\textcolor{keyword}{typename} Accessor>}
-\DoxyCodeLine{\textcolor{keywordtype}{void} print\_lu(\textcolor{keyword}{const} \mbox{\hyperlink{classgko_1_1range}{gko::range<Accessor>}}\& A)}
+\DoxyCodeLine{\textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Accessor>}
+\DoxyCodeLine{\textcolor{keywordtype}{void}\ print\_lu(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1range}{gko::range<Accessor>}}\&\ A)}
 \DoxyCodeLine{\{}
-\DoxyCodeLine{    std::cout << std::setprecision(2) << std::fixed;}
-\DoxyCodeLine{    std::cout << \textcolor{stringliteral}{"L = ["};}
-\DoxyCodeLine{    \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} i = 0; i < A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0); ++i) \{}
-\DoxyCodeLine{        std::cout << \textcolor{stringliteral}{"\(\backslash\)n  "};}
-\DoxyCodeLine{        \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} j = 0; j < A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(1); ++j) \{}
-\DoxyCodeLine{            std::cout << (i > j ? A(i, j) : (i == j) * 1.) << \textcolor{stringliteral}{" "};}
-\DoxyCodeLine{        \}}
-\DoxyCodeLine{    \}}
-\DoxyCodeLine{    std::cout << \textcolor{stringliteral}{"\(\backslash\)n]\(\backslash\)n\(\backslash\)nU = ["};}
-\DoxyCodeLine{    \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} i = 0; i < A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0); ++i) \{}
-\DoxyCodeLine{        std::cout << \textcolor{stringliteral}{"\(\backslash\)n  "};}
-\DoxyCodeLine{        \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} j = 0; j < A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(1); ++j) \{}
-\DoxyCodeLine{            std::cout << (i <= j ? A(i, j) : 0.) << \textcolor{stringliteral}{" "};}
-\DoxyCodeLine{        \}}
-\DoxyCodeLine{    \}}
-\DoxyCodeLine{    std::cout << \textcolor{stringliteral}{"\(\backslash\)n]"} << std::endl;}
+\DoxyCodeLine{\ \ \ \ std::cout\ <<\ std::setprecision(2)\ <<\ std::fixed;}
+\DoxyCodeLine{\ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}L\ =\ ["{}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0);\ ++i)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n\ \ "{}};}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(1);\ ++j)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ std::cout\ <<\ (i\ >\ j\ ?\ A(i,\ j)\ :\ (i\ ==\ j)\ *\ 1.)\ <<\ \textcolor{stringliteral}{"{}\ "{}};}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n]\(\backslash\)n\(\backslash\)nU\ =\ ["{}};}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(0);\ ++i)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n\ \ "{}};}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ A.\mbox{\hyperlink{classgko_1_1range_a3ac8b238c377da9cc05d7c728efabfc8}{length}}(1);\ ++j)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ std::cout\ <<\ (i\ <=\ j\ ?\ A(i,\ j)\ :\ 0.)\ <<\ \textcolor{stringliteral}{"{}\ "{}};}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n]"{}}\ <<\ std::endl;}
 \DoxyCodeLine{\}}
 \DoxyCodeLine{}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keywordtype}{int} main(\textcolor{keywordtype}{int} argc, \textcolor{keywordtype}{char}* argv[])}
+\DoxyCodeLine{\textcolor{keywordtype}{int}\ main(\textcolor{keywordtype}{int}\ argc,\ \textcolor{keywordtype}{char}*\ argv[])}
 \DoxyCodeLine{\{}
-\DoxyCodeLine{    \textcolor{keyword}{using} ValueType = double;}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }ValueType\ =\ double;}
 \DoxyCodeLine{}
-\DoxyCodeLine{    std::cout << \mbox{\hyperlink{classgko_1_1version__info_a6daeb8a087cfb57fa055526fc133d8eb}{gko::version\_info::get}}() << std::endl;}
+\DoxyCodeLine{\ \ \ \ std::cout\ <<\ \mbox{\hyperlink{classgko_1_1version__info_ab13efac1405dd90951d2d9485acc4f30}{gko::version\_info::get}}()\ <<\ std::endl;}
 \DoxyCodeLine{}
-\DoxyCodeLine{    ValueType data[] = \{}
-\DoxyCodeLine{        2.,  4.,  5., -\/1.0,}
-\DoxyCodeLine{        4., 11., 12., -\/1.0,}
-\DoxyCodeLine{        6., 24., 24., -\/1.0}
-\DoxyCodeLine{    \};}
+\DoxyCodeLine{\ \ \ \ ValueType\ data[]\ =\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ 2.,\ \ 4.,\ \ 5.,\ -\/1.0,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ 4.,\ 11.,\ 12.,\ -\/1.0,}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ 6.,\ 24.,\ 24.,\ -\/1.0}
+\DoxyCodeLine{\ \ \ \ \};}
 \DoxyCodeLine{}
-\DoxyCodeLine{    \textcolor{keyword}{auto} A =}
-\DoxyCodeLine{        \mbox{\hyperlink{classgko_1_1range}{gko::range<gko::accessor::row\_major<ValueType, 2>}}>(data, 3u, 3u, 4u);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ A\ =}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1range}{gko::range<gko::accessor::row\_major<ValueType,\ 2>}}>(data,\ 3u,\ 3u,\ 4u);}
 \DoxyCodeLine{}
-\DoxyCodeLine{    factorize(A);}
+\DoxyCodeLine{\ \ \ \ factorize(A);}
 \DoxyCodeLine{}
-\DoxyCodeLine{    print\_lu(A);}
+\DoxyCodeLine{\ \ \ \ print\_lu(A);}
 \DoxyCodeLine{\}}
+
 \end{DoxyCodeInclude}
  

@@ -1,0 +1,120 @@
+\doxysection{cudss.\+hpp}
+\hypertarget{cudss_8hpp_source}{}\label{cudss_8hpp_source}\index{ginkgo/extensions/cuda/solver/cudss.hpp@{ginkgo/extensions/cuda/solver/cudss.hpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//\ SPDX-\/FileCopyrightText:\ 2017\ -\/\ 2026\ The\ Ginkgo\ authors}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ SPDX-\/License-\/Identifier:\ BSD-\/3-\/Clause}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ GKO\_PUBLIC\_EXTENSIONS\_CUDA\_SOLVER\_CUDSS\_HPP\_}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ GKO\_PUBLIC\_EXTENSIONS\_CUDA\_SOLVER\_CUDSS\_HPP\_}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <complex>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <type\_traits>}}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/lin\_op.hpp>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/types.hpp>}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <ginkgo/core/config/config.hpp>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <ginkgo/core/config/registry.hpp>}}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko}{gko}}\ \{}
+\DoxyCodeLine{00020\ \textcolor{keyword}{namespace\ }ext\ \{}
+\DoxyCodeLine{00021\ \textcolor{keyword}{namespace\ }cuda\ \{}
+\DoxyCodeLine{00022\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko_1_1log_a15f71654c6c4f4defc95f9359343fa27a7cbf673200498a0d1324f4330825202a}{solver}}\ \{}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{keyword}{namespace\ }detail\ \{}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00029\ \textcolor{keyword}{struct\ }is\_cudss\_supported\_value\_type\ :\ std::false\_type\ \{\};}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{keyword}{template}\ <>}
+\DoxyCodeLine{00032\ \textcolor{keyword}{struct\ }is\_cudss\_supported\_value\_type<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{float}}>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{00033\ \textcolor{keyword}{template}\ <>}
+\DoxyCodeLine{00034\ \textcolor{keyword}{struct\ }is\_cudss\_supported\_value\_type<\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{double}}>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{00035\ \textcolor{keyword}{template}\ <>}
+\DoxyCodeLine{00036\ \textcolor{keyword}{struct\ }is\_cudss\_supported\_value\_type<\mbox{\hyperlink{namespacestd}{std}}::complex<float>>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{00037\ \textcolor{keyword}{template}\ <>}
+\DoxyCodeLine{00038\ \textcolor{keyword}{struct\ }is\_cudss\_supported\_value\_type<\mbox{\hyperlink{namespacestd}{std}}::complex<double>>\ :\ std::true\_type\ \{\};}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \}\ \ \textcolor{comment}{//\ namespace\ detail}}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#define\ GKO\_EXT\_CUDSS\_ASSERT\_SUPPORTED\_VALUE\_TYPE\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00045\ \textcolor{preprocessor}{\ \ \ \ static\_assert(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00046\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ ::gko::ext::cuda::solver::detail::is\_cudss\_supported\_value\_type<\ \(\backslash\)}}
+\DoxyCodeLine{00047\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ ValueType>::value,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00048\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ "{}cuDSS\ only\ supports\ float,\ double,\ std::complex<float>,\ and\ "{}\ \ \ \(\backslash\)}}
+\DoxyCodeLine{00049\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ "{}std::complex<double>\ value\ types"{})}}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00066\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType,\ \textcolor{keyword}{typename}\ IndexType\ =\ \textcolor{keywordtype}{int}32>}
+\DoxyCodeLine{00067\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1ext_1_1cuda_1_1solver_1_1Cudss}{Cudss}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1LinOp}{LinOp}}\ \{}
+\DoxyCodeLine{00068\ \ \ \ \ GKO\_EXT\_CUDSS\_ASSERT\_SUPPORTED\_VALUE\_TYPE;}
+\DoxyCodeLine{00069\ \ \ \ \ GKO\_ASSERT\_SUPPORTED\_INDEX\_TYPE;}
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00071\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00072\ \ \ \ \ \textcolor{keyword}{using\ }value\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}};}
+\DoxyCodeLine{00073\ \ \ \ \ \textcolor{keyword}{using\ }index\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{IndexType}};}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_1_1Factory}{Factory}};}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_1_1parameters__type}{parameters\_type}}\ :\ \mbox{\hyperlink{classgko_1_1enable__parameters__type}{enable\_parameters\_type}}<parameters\_type,\ Factory>\ \{}
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450}{GKO\_FACTORY\_PARAMETER\_SCALAR}}(\mbox{\hyperlink{structgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_1_1parameters__type_a94db57b9499968799056ce0040b178bb}{matrix\_type}},\ 0);}
+\DoxyCodeLine{00098\ }
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450}{GKO\_FACTORY\_PARAMETER\_SCALAR}}(\mbox{\hyperlink{structgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_1_1parameters__type_ad7d1f6eaa0e10a81791c3286e44f6a66}{matrix\_view}},\ 0);}
+\DoxyCodeLine{00114\ }
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450}{GKO\_FACTORY\_PARAMETER\_SCALAR}}(\mbox{\hyperlink{structgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_1_1parameters__type_a299e3224a818355e70259cedbfbed16e}{reordering\_alg}},\ 0);}
+\DoxyCodeLine{00119\ }
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450}{GKO\_FACTORY\_PARAMETER\_SCALAR}}(\mbox{\hyperlink{structgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_1_1parameters__type_aa458739e6a281f0e3ea9c288b666da92}{hybrid\_execute}},\ \textcolor{keyword}{false});}
+\DoxyCodeLine{00124\ }
+\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450}{GKO\_FACTORY\_PARAMETER\_SCALAR}}(\mbox{\hyperlink{structgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_1_1parameters__type_a2f2444c057cfd521e15ef53447533584}{hybrid\_memory}},\ \textcolor{keyword}{false});}
+\DoxyCodeLine{00129\ \ \ \ \ \};}
+\DoxyCodeLine{00130\ \ \ \ \ \mbox{\hyperlink{group__LinOp_ga8e0af90ec2414b768266f77cedffc309}{GKO\_ENABLE\_LIN\_OP\_FACTORY}}(\mbox{\hyperlink{classgko_1_1ext_1_1cuda_1_1solver_1_1Cudss}{Cudss}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{parameters}},\ \mbox{\hyperlink{classgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_1_1Factory}{Factory}});}
+\DoxyCodeLine{00131\ \ \ \ \ \mbox{\hyperlink{group__LinOp_ga521f65604cc4cf427dcb2ecfa49b757c}{GKO\_ENABLE\_BUILD\_METHOD}}(\mbox{\hyperlink{classgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_1_1Factory}{Factory}});}
+\DoxyCodeLine{00132\ }
+\DoxyCodeLine{00136\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{structgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_1_1parameters__type}{parameters\_type}}\ \mbox{\hyperlink{classgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_a39dfda0fdff92b1e06b27f93d9d4658f}{parse}}(}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1config_1_1pnode}{config::pnode}}\&\ config,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1config_1_1registry}{config::registry}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{context}},}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1config_1_1type__descriptor}{config::type\_descriptor}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{td\_for\_child}}\ =}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \ \ \ \ config::make\_type\_descriptor<ValueType,\ IndexType>());}
+\DoxyCodeLine{00140\ }
+\DoxyCodeLine{00146\ \ \ \ \ \textcolor{keyword}{static}\ config::configuration\_map\ \mbox{\hyperlink{classgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_aed2856d079d21ed502605d88e98a3af5}{get\_config\_map}}();}
+\DoxyCodeLine{00147\ }
+\DoxyCodeLine{00158\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_a36b0838a178e4d6bf00b4504af078da9}{refactorize}}(std::shared\_ptr<const\ LinOp>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{new\_matrix}});}
+\DoxyCodeLine{00159\ }
+\DoxyCodeLine{00160\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00161\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1ext_1_1cuda_1_1solver_1_1Cudss}{Cudss}}(std::shared\_ptr<const\ Executor>\ exec);}
+\DoxyCodeLine{00162\ }
+\DoxyCodeLine{00163\ \ \ \ \ \mbox{\hyperlink{classgko_1_1ext_1_1cuda_1_1solver_1_1Cudss}{Cudss}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1ext_1_1cuda_1_1solver_1_1Cudss_1_1Factory}{Factory}}*\ factory,\ std::shared\_ptr<const\ LinOp>\ system\_matrix);}
+\DoxyCodeLine{00164\ }
+\DoxyCodeLine{00165\ \ \ \ \ \textcolor{keywordtype}{void}\ apply\_impl(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ b,}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ x)\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00167\ }
+\DoxyCodeLine{00168\ \ \ \ \ \textcolor{keywordtype}{void}\ apply\_impl(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ alpha,}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ b,}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ beta,}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ x)\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00172\ }
+\DoxyCodeLine{00173\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00174\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{state}};}
+\DoxyCodeLine{00175\ \ \ \ \ \textcolor{comment}{//\ system\_matrix\_\ must\ be\ declared\ before\ state\_\ so\ that\ the\ CSR\ data}}
+\DoxyCodeLine{00176\ \ \ \ \ \textcolor{comment}{//\ is\ destroyed\ after\ the\ cuDSS\ handles\ that\ reference\ it\ via\ zero-\/copy.}}
+\DoxyCodeLine{00177\ \ \ \ \ std::shared\_ptr<const\ LinOp>\ system\_matrix\_;}
+\DoxyCodeLine{00178\ \ \ \ \ std::shared\_ptr<state>\ state\_;}
+\DoxyCodeLine{00179\ \};}
+\DoxyCodeLine{00180\ }
+\DoxyCodeLine{00181\ }
+\DoxyCodeLine{00182\ \}\ \ \textcolor{comment}{//\ namespace\ solver}}
+\DoxyCodeLine{00183\ \}\ \ \textcolor{comment}{//\ namespace\ cuda}}
+\DoxyCodeLine{00184\ \}\ \ \textcolor{comment}{//\ namespace\ ext}}
+\DoxyCodeLine{00185\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
+\DoxyCodeLine{00186\ }
+\DoxyCodeLine{00187\ }
+\DoxyCodeLine{00188\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_PUBLIC\_EXTENSIONS\_CUDA\_SOLVER\_CUDSS\_HPP\_}}
+
+\end{DoxyCode}

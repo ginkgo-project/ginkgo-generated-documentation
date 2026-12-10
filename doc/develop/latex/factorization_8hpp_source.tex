@@ -1,0 +1,118 @@
+\doxysection{factorization.\+hpp}
+\hypertarget{factorization_8hpp_source}{}\label{factorization_8hpp_source}\index{ginkgo/core/factorization/factorization.hpp@{ginkgo/core/factorization/factorization.hpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//\ SPDX-\/FileCopyrightText:\ 2017\ -\/\ 2026\ The\ Ginkgo\ authors}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ SPDX-\/License-\/Identifier:\ BSD-\/3-\/Clause}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ GKO\_PUBLIC\_CORE\_FACTORIZATION\_FACTORIZATION\_HPP\_}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ GKO\_PUBLIC\_CORE\_FACTORIZATION\_FACTORIZATION\_HPP\_}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/composition.hpp>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/lin\_op.hpp>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/types.hpp>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <ginkgo/core/matrix/csr.hpp>}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <ginkgo/core/matrix/diagonal.hpp>}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko}{gko}}\ \{}
+\DoxyCodeLine{00017\ \textcolor{keyword}{namespace\ }experimental\ \{}
+\DoxyCodeLine{00018\ \textcolor{keyword}{namespace\ }factorization\ \{}
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00025\ \textcolor{keyword}{enum\ class}\ storage\_type\ \{}
+\DoxyCodeLine{00027\ \ \ \ \ empty,}
+\DoxyCodeLine{00032\ \ \ \ \ composition,}
+\DoxyCodeLine{00033\ \ \ \ \ \textcolor{comment}{/*}}
+\DoxyCodeLine{00034\ \textcolor{comment}{\ \ \ \ \ *\ The\ two\ factors\ are\ stored\ as\ a\ single\ matrix\ containing\ L\ +\ U\ -\/\ I,\ where}}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ \ \ \ \ *\ L\ has\ an\ implicit\ unit\ diagonal.}}
+\DoxyCodeLine{00036\ \textcolor{comment}{\ \ \ \ \ */}}
+\DoxyCodeLine{00037\ \ \ \ \ combined\_lu,}
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{comment}{/*}}
+\DoxyCodeLine{00039\ \textcolor{comment}{\ \ \ \ \ *\ The\ factorization\ L\ *\ D\ *\ U\ is\ stored\ as\ L\ +\ D\ +\ U\ -\/\ 2I,\ where}}
+\DoxyCodeLine{00040\ \textcolor{comment}{\ \ \ \ \ *\ L\ and\ U\ have\ implicit\ unit\ diagonals.}}
+\DoxyCodeLine{00041\ \textcolor{comment}{\ \ \ \ \ */}}
+\DoxyCodeLine{00042\ \ \ \ \ combined\_ldu,}
+\DoxyCodeLine{00047\ \ \ \ \ symm\_composition,}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{comment}{/*}}
+\DoxyCodeLine{00049\ \textcolor{comment}{\ \ \ \ \ *\ The\ factorization\ L\ *\ L\string^H\ is\ symmetric\ and\ stored\ as\ a\ single\ matrix}}
+\DoxyCodeLine{00050\ \textcolor{comment}{\ \ \ \ \ *\ containing\ L\ +\ L\string^H\ -\/\ diag(L).}}
+\DoxyCodeLine{00051\ \textcolor{comment}{\ \ \ \ \ */}}
+\DoxyCodeLine{00052\ \ \ \ \ symm\_combined\_cholesky,}
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{comment}{/*}}
+\DoxyCodeLine{00054\ \textcolor{comment}{\ \ \ \ \ *\ The\ factorization\ is\ symmetric\ and\ stored\ as\ a\ single\ matrix\ containing}}
+\DoxyCodeLine{00055\ \textcolor{comment}{\ \ \ \ \ *\ L\ +\ D\ +\ L\string^H\ -\/\ 2\ *\ diag(L),\ where\ L\ and\ L\string^H\ have\ an\ implicit\ unit}}
+\DoxyCodeLine{00056\ \textcolor{comment}{\ \ \ \ \ *\ diagonal.}}
+\DoxyCodeLine{00057\ \textcolor{comment}{\ \ \ \ \ */}}
+\DoxyCodeLine{00058\ \ \ \ \ symm\_combined\_ldl,}
+\DoxyCodeLine{00059\ \};}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00075\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueType,\ \textcolor{keyword}{typename}\ IndexType>}
+\DoxyCodeLine{00076\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1experimental_1_1factorization_1_1Factorization}{Factorization}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1LinOp}{LinOp}}\ \{}
+\DoxyCodeLine{00077\ \ \ \ \ GKO\_ASSERT\_SUPPORTED\_VALUE\_AND\_INDEX\_TYPE;}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00080\ \ \ \ \ \textcolor{keyword}{using\ }value\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ValueType}};}
+\DoxyCodeLine{00081\ \ \ \ \ \textcolor{keyword}{using\ }index\_type\ =\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{IndexType}};}
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{matrix\_type}}\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{matrix::Csr<ValueType,\ IndexType>}};}
+\DoxyCodeLine{00083\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1matrix_1_1Diagonal}{diag\_type}}\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1Diagonal}{matrix::Diagonal<ValueType>}};}
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classgko_1_1Composition}{composition\_type}}\ =\ \mbox{\hyperlink{classgko_1_1Composition}{Composition<ValueType>}};}
+\DoxyCodeLine{00085\ }
+\DoxyCodeLine{00094\ \ \ \ \ std::unique\_ptr<Factorization>\ \mbox{\hyperlink{classgko_1_1experimental_1_1factorization_1_1Factorization_ad0163a75274ff8054cc4d93732d82501}{unpack}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00097\ \ \ \ \ storage\_type\ \mbox{\hyperlink{classgko_1_1experimental_1_1factorization_1_1Factorization_a83193188cd0fd4fd0e89c50e56dab03c}{get\_storage\_type}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00098\ }
+\DoxyCodeLine{00103\ \ \ \ \ std::shared\_ptr<const\ matrix\_type>\ \mbox{\hyperlink{classgko_1_1experimental_1_1factorization_1_1Factorization_a1ed10321bb3b5a0f4fd46d15382d0b80}{get\_lower\_factor}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00109\ \ \ \ \ std::shared\_ptr<const\ diag\_type>\ \mbox{\hyperlink{classgko_1_1experimental_1_1factorization_1_1Factorization_a44cdb2f93476cdd41e7f4fc41a77163c}{get\_diagonal}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00110\ }
+\DoxyCodeLine{00115\ \ \ \ \ std::shared\_ptr<const\ matrix\_type>\ \mbox{\hyperlink{classgko_1_1experimental_1_1factorization_1_1Factorization_a658230dbe344bf1af7f57668b173aa83}{get\_upper\_factor}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00116\ }
+\DoxyCodeLine{00121\ \ \ \ \ std::shared\_ptr<const\ matrix\_type>\ \mbox{\hyperlink{classgko_1_1experimental_1_1factorization_1_1Factorization_abb4550c4aba839e702e38a09b47a67ce}{get\_combined}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00122\ }
+\DoxyCodeLine{00132\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Factorization>\ \mbox{\hyperlink{classgko_1_1experimental_1_1factorization_1_1Factorization_a4cf8b09e90da8c69e7ac4dd90bcd2771}{create\_from\_composition}}(}
+\DoxyCodeLine{00133\ \ \ \ \ \ \ \ \ std::unique\_ptr<composition\_type>\ composition);}
+\DoxyCodeLine{00134\ }
+\DoxyCodeLine{00145\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Factorization>\ \mbox{\hyperlink{classgko_1_1experimental_1_1factorization_1_1Factorization_a97b209cb7e411cdc93958063c24c9f08}{create\_from\_symm\_composition}}(}
+\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ std::unique\_ptr<composition\_type>\ composition);}
+\DoxyCodeLine{00147\ }
+\DoxyCodeLine{00159\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Factorization>\ \mbox{\hyperlink{classgko_1_1experimental_1_1factorization_1_1Factorization_ae648146d85cce8841b8ced32189832f9}{create\_from\_combined\_lu}}(}
+\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ std::unique\_ptr<matrix\_type>\ matrix);}
+\DoxyCodeLine{00161\ }
+\DoxyCodeLine{00162\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Factorization>\ create\_from\_combined\_ldu(}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ std::unique\_ptr<matrix\_type>\ matrix);}
+\DoxyCodeLine{00164\ }
+\DoxyCodeLine{00165\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Factorization>\ create\_from\_combined\_cholesky(}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ std::unique\_ptr<matrix\_type>\ matrix);}
+\DoxyCodeLine{00167\ }
+\DoxyCodeLine{00168\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<Factorization>\ create\_from\_combined\_ldl(}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ std::unique\_ptr<matrix\_type>\ matrix);}
+\DoxyCodeLine{00170\ }
+\DoxyCodeLine{00171\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00172\ \ \ \ \ \mbox{\hyperlink{classgko_1_1experimental_1_1factorization_1_1Factorization}{Factorization}}(std::unique\_ptr<\mbox{\hyperlink{classgko_1_1Composition}{Composition<ValueType>}}>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{factors}},}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ storage\_type\ type);}
+\DoxyCodeLine{00174\ }
+\DoxyCodeLine{00175\ \ \ \ \ \textcolor{keywordtype}{void}\ apply\_impl(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ b,}
+\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ x)\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00177\ }
+\DoxyCodeLine{00178\ \ \ \ \ \textcolor{keywordtype}{void}\ apply\_impl(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ alpha,}
+\DoxyCodeLine{00179\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ b,}
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ beta,}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1AbstractMultiVector}{AbstractMultiVector}}*\ x)\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00182\ }
+\DoxyCodeLine{00183\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00184\ \ \ \ \ storage\_type\ storage\_type\_;}
+\DoxyCodeLine{00185\ \ \ \ \ std::unique\_ptr<Composition<ValueType>>\ factors\_;}
+\DoxyCodeLine{00186\ \};}
+\DoxyCodeLine{00187\ }
+\DoxyCodeLine{00188\ }
+\DoxyCodeLine{00189\ \}\ \ \textcolor{comment}{//\ namespace\ factorization}}
+\DoxyCodeLine{00190\ \}\ \ \textcolor{comment}{//\ namespace\ experimental}}
+\DoxyCodeLine{00191\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
+\DoxyCodeLine{00192\ }
+\DoxyCodeLine{00193\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_PUBLIC\_CORE\_FACTORIZATION\_FACTORIZATION\_HPP\_}}
+
+\end{DoxyCode}

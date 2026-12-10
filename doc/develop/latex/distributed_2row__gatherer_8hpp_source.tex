@@ -1,0 +1,193 @@
+\doxysection{row\+\_\+gatherer.\+hpp}
+\hypertarget{distributed_2row__gatherer_8hpp_source}{}\label{distributed_2row__gatherer_8hpp_source}\index{ginkgo/core/distributed/row\_gatherer.hpp@{ginkgo/core/distributed/row\_gatherer.hpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//\ SPDX-\/FileCopyrightText:\ 2017\ -\/\ 2026\ The\ Ginkgo\ authors}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ SPDX-\/License-\/Identifier:\ BSD-\/3-\/Clause}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ GKO\_PUBLIC\_CORE\_DISTRIBUTED\_ROW\_GATHERER\_HPP\_}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ GKO\_PUBLIC\_CORE\_DISTRIBUTED\_ROW\_GATHERER\_HPP\_}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <ginkgo/config.hpp>}}
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#if\ GINKGO\_BUILD\_MPI}}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/dense\_cache.hpp>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/event.hpp>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/lin\_op.hpp>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/mpi.hpp>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <ginkgo/core/distributed/base.hpp>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <ginkgo/core/distributed/collective\_communicator.hpp>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <ginkgo/core/distributed/index\_map.hpp>}}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko}{gko}}\ \{}
+\DoxyCodeLine{00025\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko_1_1distributed}{distributed}}\ \{}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ LocalIndexType>}
+\DoxyCodeLine{00029\ \textcolor{keyword}{class\ }RowGatherer;}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ LocalIndexType>}
+\DoxyCodeLine{00032\ \textcolor{keyword}{class\ }RowScatterer;}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ \textcolor{keyword}{namespace\ }detail\ \{}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{comment}{//\ give\ access\ to\ test\ function\ on\ protected\ function}}
+\DoxyCodeLine{00039\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ LocalIndexType>}
+\DoxyCodeLine{00040\ std::shared\_ptr<const\ gko::detail::Event>\ apply\_prepare(}
+\DoxyCodeLine{00041\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RowGatherer<LocalIndexType>}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{rg}},}
+\DoxyCodeLine{00042\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ptr\_param<const\ AbstractMultiVector>}}\ b);}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \textcolor{comment}{//\ give\ access\ to\ test\ function\ on\ protected\ function}}
+\DoxyCodeLine{00045\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ LocalIndexType>}
+\DoxyCodeLine{00046\ std::shared\_ptr<const\ gko::detail::Event>\ apply\_prepare(}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RowGatherer<LocalIndexType>}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{rg}},}
+\DoxyCodeLine{00048\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ptr\_param<const\ AbstractMultiVector>}}\ b,}
+\DoxyCodeLine{00049\ \ \ \ \ gko::detail::GenericDenseCache\&\ workspace);}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \textcolor{comment}{//\ give\ access\ to\ test\ function\ on\ protected\ function}}
+\DoxyCodeLine{00052\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ LocalIndexType>}
+\DoxyCodeLine{00053\ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{mpi::request}}\ apply\_finalize(\textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RowGatherer<LocalIndexType>}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{rg}},}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ptr\_param<const\ AbstractMultiVector>}}\ b,}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ptr\_param<AbstractMultiVector>}}\ x,}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ gko::detail::Event>);}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00058\ \textcolor{comment}{//\ give\ access\ to\ test\ function\ on\ protected\ function}}
+\DoxyCodeLine{00059\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ LocalIndexType>}
+\DoxyCodeLine{00060\ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{mpi::request}}\ apply\_finalize(\textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{RowGatherer<LocalIndexType>}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{rg}},}
+\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ptr\_param<const\ AbstractMultiVector>}}\ b,}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{ptr\_param<AbstractMultiVector>}}\ x,}
+\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ gko::detail::Event>,}
+\DoxyCodeLine{00064\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ gko::detail::GenericDenseCache\&\ workspace);}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \}\ \ \textcolor{comment}{//\ namespace\ detail}}
+\DoxyCodeLine{00068\ }
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00100\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ LocalIndexType\ =\ \textcolor{keywordtype}{int}32>}
+\DoxyCodeLine{00101\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer}{RowGatherer}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{final}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1PolymorphicObject}{PolymorphicObject}},}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1EnableCloneable}{EnableCloneable}}<RowGatherer<LocalIndexType>>,}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1distributed_1_1DistributedBase}{DistributedBase}}\ \{}
+\DoxyCodeLine{00104\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1EnableCloneable}{EnableCloneable}}<\mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer}{RowGatherer}}>;}
+\DoxyCodeLine{00105\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ ValueT,\ \textcolor{keyword}{typename}\ LocalIndexT,\ \textcolor{keyword}{typename}\ GlobalIndexT>}
+\DoxyCodeLine{00106\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{Matrix}};}
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{comment}{//\ for\ test\ purpose}}
+\DoxyCodeLine{00108\ \ \ \ \ \textcolor{keyword}{friend}\ std::shared\_ptr<const\ gko::detail::Event>}
+\DoxyCodeLine{00109\ \ \ \ \ detail::apply\_prepare<LocalIndexType>(}
+\DoxyCodeLine{00110\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer}{RowGatherer}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{rg}},\ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ b);}
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keyword}{friend}\ std::shared\_ptr<const\ gko::detail::Event>}
+\DoxyCodeLine{00112\ \ \ \ \ detail::apply\_prepare<LocalIndexType>(}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer}{RowGatherer}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{rg}},\ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ b,}
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ gko::detail::GenericDenseCache\&\ workspace);}
+\DoxyCodeLine{00115\ \ \ \ \ \textcolor{keyword}{friend}\ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{mpi::request}}\ detail::apply\_finalize<LocalIndexType>(}
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer}{RowGatherer}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{rg}},\ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ b,}
+\DoxyCodeLine{00117\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<AbstractMultiVector>}}\ x,}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ gko::detail::Event>);}
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{keyword}{friend}\ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{mpi::request}}\ detail::apply\_finalize<LocalIndexType>(}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer}{RowGatherer}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{rg}},\ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ b,}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<AbstractMultiVector>}}\ x,}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ gko::detail::Event>,}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ gko::detail::GenericDenseCache\&\ workspace);}
+\DoxyCodeLine{00124\ }
+\DoxyCodeLine{00125\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00126\ \ \ \ \ \textcolor{keywordtype}{void}\ convert\_to(\mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer}{RowGatherer}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result}})\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00127\ }
+\DoxyCodeLine{00128\ \ \ \ \ \textcolor{keywordtype}{void}\ move\_to(\mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer}{RowGatherer}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{result}})\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00129\ }
+\DoxyCodeLine{00146\ \ \ \ \ [[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{nodiscard}}]]\ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{mpi::request}}\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer_a95b872172b65e07d3770a0875d5c4bb3}{apply\_async}}(}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ b,}
+\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<AbstractMultiVector>}}\ x)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00149\ }
+\DoxyCodeLine{00169\ \ \ \ \ [[\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{nodiscard}}]]\ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{mpi::request}}\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer_af91495ed07455928672b75a4ce9d8e93}{apply\_async}}(}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ b,}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<AbstractMultiVector>}}\ x,}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ gko::detail::GenericDenseCache\&\ workspace)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00173\ }
+\DoxyCodeLine{00177\ \ \ \ \ \mbox{\hyperlink{structgko_1_1dim}{dim<2>}}\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer_aa63fbb3600777f0a30ba1a46d0516e7c}{get\_size}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00178\ }
+\DoxyCodeLine{00182\ \ \ \ \ std::shared\_ptr<const\ mpi::CollectiveCommunicator>}
+\DoxyCodeLine{00183\ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer_a2e4d2531efd542cbf755582cb943afe4}{get\_collective\_communicator}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00184\ }
+\DoxyCodeLine{00188\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}}*\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer_a5419a06c4985709d464b4999ed2862b9}{get\_const\_send\_idxs}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00189\ }
+\DoxyCodeLine{00193\ \ \ \ \ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer_abe70a21b2983a956c693c1b0e186cb55}{get\_num\_send\_idxs}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00194\ }
+\DoxyCodeLine{00215\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GlobalIndexType}}\ =\ \mbox{\hyperlink{namespacegko_a6c57dbf3168b1ecad3ea133aaf2efbc1}{int64}},}
+\DoxyCodeLine{00216\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{typename}\ =\ std::enable\_if\_t<\textcolor{keyword}{sizeof}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{GlobalIndexType}})\ >=}
+\DoxyCodeLine{00217\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{sizeof}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{LocalIndexType}})>>}
+\DoxyCodeLine{00218\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<RowGatherer>\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer_a5bddeb2be23e7065a641b31fd3624293}{create}}(}
+\DoxyCodeLine{00219\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00220\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ mpi::CollectiveCommunicator>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{coll\_comm}},}
+\DoxyCodeLine{00221\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1index__map}{index\_map<LocalIndexType,\ GlobalIndexType>}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{imap}})}
+\DoxyCodeLine{00222\ \ \ \ \ \{}
+\DoxyCodeLine{00223\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::unique\_ptr<RowGatherer>(}
+\DoxyCodeLine{00224\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{new}\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer}{RowGatherer}}(std::move(exec),\ std::move(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{coll\_comm}}),\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{imap}}));}
+\DoxyCodeLine{00225\ \ \ \ \ \}}
+\DoxyCodeLine{00226\ }
+\DoxyCodeLine{00239\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<RowGatherer>\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer_abb9e06988f46ee567f19b2531e7a6796}{create\_from\_scatterer}}(}
+\DoxyCodeLine{00240\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00241\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param}}<\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowScatterer}{RowScatterer<LocalIndexType>}}>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{scatterer}});}
+\DoxyCodeLine{00242\ }
+\DoxyCodeLine{00246\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<RowGatherer>\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer_a0df5d0f614ac72ad7cf86bfd7fe40edc}{create}}(}
+\DoxyCodeLine{00247\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{mpi::communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}});}
+\DoxyCodeLine{00248\ }
+\DoxyCodeLine{00265\ \ \ \ \ \textcolor{keyword}{static}\ std::unique\_ptr<RowGatherer>\ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer_ab9aafdde69c09a0ca9640efbe2da928e}{create}}(}
+\DoxyCodeLine{00266\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00267\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ mpi::CollectiveCommunicator>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{coll\_comm\_template}});}
+\DoxyCodeLine{00268\ }
+\DoxyCodeLine{00269\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00270\ \ \ \ \ std::shared\_ptr<const\ gko::detail::Event>\ apply\_prepare(}
+\DoxyCodeLine{00271\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ b)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00272\ }
+\DoxyCodeLine{00273\ \ \ \ \ std::shared\_ptr<const\ gko::detail::Event>\ apply\_prepare(}
+\DoxyCodeLine{00274\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ b,}
+\DoxyCodeLine{00275\ \ \ \ \ \ \ \ \ gko::detail::GenericDenseCache\&\ workspace)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00276\ }
+\DoxyCodeLine{00277\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{mpi::request}}\ apply\_finalize(}
+\DoxyCodeLine{00278\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ b,}
+\DoxyCodeLine{00279\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<AbstractMultiVector>}}\ x,}
+\DoxyCodeLine{00280\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ gko::detail::Event>)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00281\ }
+\DoxyCodeLine{00282\ \ \ \ \ \mbox{\hyperlink{classgko_1_1mpi_1_1request}{mpi::request}}\ apply\_finalize(}
+\DoxyCodeLine{00283\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<const\ AbstractMultiVector>}}\ b,}
+\DoxyCodeLine{00284\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1ptr__param}{ptr\_param<AbstractMultiVector>}}\ x,}
+\DoxyCodeLine{00285\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ gko::detail::Event>,}
+\DoxyCodeLine{00286\ \ \ \ \ \ \ \ \ gko::detail::GenericDenseCache\&\ workspace)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00287\ }
+\DoxyCodeLine{00288\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00294\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ GlobalIndexType>}
+\DoxyCodeLine{00295\ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer}{RowGatherer}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00296\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ mpi::CollectiveCommunicator>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{coll\_comm}},}
+\DoxyCodeLine{00297\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1distributed_1_1index__map}{index\_map<LocalIndexType,\ GlobalIndexType>}}\&\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{imap}});}
+\DoxyCodeLine{00298\ }
+\DoxyCodeLine{00303\ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer}{RowGatherer}}(std::shared\_ptr<const\ Executor>\ exec,\ \mbox{\hyperlink{classgko_1_1mpi_1_1communicator}{mpi::communicator}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{comm}});}
+\DoxyCodeLine{00304\ }
+\DoxyCodeLine{00309\ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer}{RowGatherer}}(}
+\DoxyCodeLine{00310\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00311\ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ mpi::CollectiveCommunicator>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{coll\_comm\_template}});}
+\DoxyCodeLine{00312\ }
+\DoxyCodeLine{00313\ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1RowGatherer}{RowGatherer}}(std::shared\_ptr<const\ Executor>\ exec,}
+\DoxyCodeLine{00314\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ mpi::CollectiveCommunicator>\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{coll\_comm}},}
+\DoxyCodeLine{00315\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1array}{array<LocalIndexType>}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{send\_idxs}},\ \mbox{\hyperlink{structgko_1_1dim}{dim<2>}}\ size);}
+\DoxyCodeLine{00316\ }
+\DoxyCodeLine{00317\ \ \ \ \ \mbox{\hyperlink{structgko_1_1dim}{dim<2>}}\ size\_;}
+\DoxyCodeLine{00318\ \ \ \ \ std::shared\_ptr<const\ mpi::CollectiveCommunicator>\ coll\_comm\_;}
+\DoxyCodeLine{00319\ \ \ \ \ \mbox{\hyperlink{classgko_1_1array}{array<LocalIndexType>}}\ send\_idxs\_;}
+\DoxyCodeLine{00320\ \ \ \ \ \textcolor{keyword}{mutable}\ gko::detail::GenericDenseCache\ send\_cache\_;}
+\DoxyCodeLine{00321\ \};}
+\DoxyCodeLine{00322\ }
+\DoxyCodeLine{00323\ }
+\DoxyCodeLine{00324\ \}\ \ \textcolor{comment}{//\ namespace\ distributed}}
+\DoxyCodeLine{00325\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
+\DoxyCodeLine{00326\ }
+\DoxyCodeLine{00327\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00328\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_PUBLIC\_CORE\_DISTRIBUTED\_ROW\_GATHERER\_HPP\_}}
+
+\end{DoxyCode}

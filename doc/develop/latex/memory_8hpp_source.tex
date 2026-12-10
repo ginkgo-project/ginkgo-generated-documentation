@@ -1,0 +1,315 @@
+\doxysection{memory.\+hpp}
+\hypertarget{memory_8hpp_source}{}\label{memory_8hpp_source}\index{ginkgo/core/base/memory.hpp@{ginkgo/core/base/memory.hpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//\ SPDX-\/FileCopyrightText:\ 2017\ -\/\ 2026\ The\ Ginkgo\ authors}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ SPDX-\/License-\/Identifier:\ BSD-\/3-\/Clause}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ GKO\_PUBLIC\_CORE\_BASE\_MEMORY\_HPP\_}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ GKO\_PUBLIC\_CORE\_BASE\_MEMORY\_HPP\_}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/fwd\_decls.hpp>}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <ginkgo/core/base/types.hpp>}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegko}{gko}}\ \{}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00023\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1Allocator}{Allocator}}\ \{}
+\DoxyCodeLine{00024\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00025\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgko_1_1Allocator}{\string~Allocator}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}*\ allocate(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ num\_bytes)\ =\ 0;}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ deallocate(\textcolor{keywordtype}{void}*\ ptr)\ =\ 0;}
+\DoxyCodeLine{00030\ \};}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00037\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1CpuAllocatorBase}{CpuAllocatorBase}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1Allocator}{Allocator}}\ \{\};}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00043\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1CudaAllocatorBase}{CudaAllocatorBase}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1Allocator}{Allocator}}\ \{}
+\DoxyCodeLine{00044\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1CudaExecutor}{CudaExecutor}};}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{bool}\ check\_environment(\textcolor{keywordtype}{int}\ device\_id,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{CUstream\_st}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stream}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00059\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00061\ \ \ \ \ \}}
+\DoxyCodeLine{00062\ \};}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00068\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1HipAllocatorBase}{HipAllocatorBase}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1Allocator}{Allocator}}\ \{}
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1HipExecutor}{HipExecutor}};}
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00071\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00083\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{bool}\ check\_environment(\textcolor{keywordtype}{int}\ device\_id,}
+\DoxyCodeLine{00084\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ GKO\_HIP\_STREAM\_STRUCT*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stream}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00085\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00087\ \ \ \ \ \}}
+\DoxyCodeLine{00088\ \};}
+\DoxyCodeLine{00089\ }
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00094\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1CpuAllocator}{CpuAllocator}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1CpuAllocatorBase}{CpuAllocatorBase}}\ \{}
+\DoxyCodeLine{00095\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keywordtype}{void}*\ allocate(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ num\_bytes)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00097\ }
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keywordtype}{void}\ deallocate(\textcolor{keywordtype}{void}*\ ptr)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00099\ \};}
+\DoxyCodeLine{00100\ }
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00105\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1CudaAllocator}{CudaAllocator}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1CudaAllocatorBase}{CudaAllocatorBase}}\ \{}
+\DoxyCodeLine{00106\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{keywordtype}{void}*\ allocate(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ num\_bytes)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00108\ }
+\DoxyCodeLine{00109\ \ \ \ \ \textcolor{keywordtype}{void}\ deallocate(\textcolor{keywordtype}{void}*\ ptr)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00110\ \};}
+\DoxyCodeLine{00111\ }
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00114\ \textcolor{comment}{\ *\ Allocator\ using\ cudaMallocAsync.}}
+\DoxyCodeLine{00115\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00116\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1CudaAsyncAllocator}{CudaAsyncAllocator}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1CudaAllocatorBase}{CudaAllocatorBase}}\ \{}
+\DoxyCodeLine{00117\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{keywordtype}{void}*\ allocate(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ num\_bytes)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00119\ }
+\DoxyCodeLine{00120\ \ \ \ \ \textcolor{keywordtype}{void}\ deallocate(\textcolor{keywordtype}{void}*\ ptr)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00121\ }
+\DoxyCodeLine{00122\ \ \ \ \ \mbox{\hyperlink{classgko_1_1CudaAsyncAllocator}{CudaAsyncAllocator}}(\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{CUstream\_st}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stream}});}
+\DoxyCodeLine{00123\ }
+\DoxyCodeLine{00124\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgko_1_1CudaAsyncAllocator_ade0fbb75c0270b9df4895123965c4a65}{check\_environment}}(\textcolor{keywordtype}{int}\ device\_id,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{CUstream\_st}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stream}})\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00125\ }
+\DoxyCodeLine{00126\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00127\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{CUstream\_st}}*\ stream\_;}
+\DoxyCodeLine{00128\ \};}
+\DoxyCodeLine{00129\ }
+\DoxyCodeLine{00130\ }
+\DoxyCodeLine{00131\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00132\ \textcolor{comment}{\ *\ Allocator\ using\ cudaMallocManaged}}
+\DoxyCodeLine{00133\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00134\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1CudaUnifiedAllocator}{CudaUnifiedAllocator}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1CudaAllocatorBase}{CudaAllocatorBase}},\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1CpuAllocatorBase}{CpuAllocatorBase}}\ \{}
+\DoxyCodeLine{00135\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00136\ \ \ \ \ \textcolor{keywordtype}{void}*\ allocate(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ num\_bytes)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00138\ \ \ \ \ \textcolor{keywordtype}{void}\ deallocate(\textcolor{keywordtype}{void}*\ ptr)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00140\ \ \ \ \ \mbox{\hyperlink{classgko_1_1CudaUnifiedAllocator}{CudaUnifiedAllocator}}(\textcolor{keywordtype}{int}\ device\_id);}
+\DoxyCodeLine{00141\ }
+\DoxyCodeLine{00142\ \ \ \ \ \mbox{\hyperlink{classgko_1_1CudaUnifiedAllocator}{CudaUnifiedAllocator}}(\textcolor{keywordtype}{int}\ device\_id,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{flags}});}
+\DoxyCodeLine{00143\ }
+\DoxyCodeLine{00144\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00145\ \ \ \ \ \textcolor{keywordtype}{bool}\ check\_environment(\textcolor{keywordtype}{int}\ device\_id,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{CUstream\_st}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stream}})\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00146\ }
+\DoxyCodeLine{00147\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00148\ \ \ \ \ \textcolor{keywordtype}{int}\ device\_id\_;}
+\DoxyCodeLine{00149\ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ flags\_;}
+\DoxyCodeLine{00150\ \};}
+\DoxyCodeLine{00151\ }
+\DoxyCodeLine{00152\ }
+\DoxyCodeLine{00153\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00154\ \textcolor{comment}{\ *\ Allocator\ using\ cudaHostMalloc.}}
+\DoxyCodeLine{00155\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00156\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1CudaHostAllocator}{CudaHostAllocator}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1CudaAllocatorBase}{CudaAllocatorBase}},\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1CpuAllocatorBase}{CpuAllocatorBase}}\ \{}
+\DoxyCodeLine{00157\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00158\ \ \ \ \ \textcolor{keywordtype}{void}*\ allocate(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ num\_bytes)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00159\ }
+\DoxyCodeLine{00160\ \ \ \ \ \textcolor{keywordtype}{void}\ deallocate(\textcolor{keywordtype}{void}*\ ptr)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00161\ }
+\DoxyCodeLine{00162\ \ \ \ \ \mbox{\hyperlink{classgko_1_1CudaHostAllocator}{CudaHostAllocator}}(\textcolor{keywordtype}{int}\ device\_id);}
+\DoxyCodeLine{00163\ }
+\DoxyCodeLine{00164\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00165\ \ \ \ \ \textcolor{keywordtype}{bool}\ check\_environment(\textcolor{keywordtype}{int}\ device\_id,\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{CUstream\_st}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stream}})\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00166\ }
+\DoxyCodeLine{00167\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00168\ \ \ \ \ \textcolor{keywordtype}{int}\ device\_id\_;}
+\DoxyCodeLine{00169\ \};}
+\DoxyCodeLine{00170\ }
+\DoxyCodeLine{00171\ }
+\DoxyCodeLine{00172\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00173\ \textcolor{comment}{\ *\ Allocator\ using\ hipMalloc.}}
+\DoxyCodeLine{00174\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00175\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1HipAllocator}{HipAllocator}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1HipAllocatorBase}{HipAllocatorBase}}\ \{}
+\DoxyCodeLine{00176\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00177\ \ \ \ \ \textcolor{keywordtype}{void}*\ allocate(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ num\_bytes)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00178\ }
+\DoxyCodeLine{00179\ \ \ \ \ \textcolor{keywordtype}{void}\ deallocate(\textcolor{keywordtype}{void}*\ ptr)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00180\ \};}
+\DoxyCodeLine{00181\ }
+\DoxyCodeLine{00182\ }
+\DoxyCodeLine{00183\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00184\ \textcolor{comment}{\ *\ Allocator\ using\ hipMallocAsync.}}
+\DoxyCodeLine{00185\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00186\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1HipAsyncAllocator}{HipAsyncAllocator}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1HipAllocatorBase}{HipAllocatorBase}}\ \{}
+\DoxyCodeLine{00187\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00188\ \ \ \ \ \textcolor{keywordtype}{void}*\ allocate(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ num\_bytes)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00189\ }
+\DoxyCodeLine{00190\ \ \ \ \ \textcolor{keywordtype}{void}\ deallocate(\textcolor{keywordtype}{void}*\ ptr)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00191\ }
+\DoxyCodeLine{00192\ \ \ \ \ \mbox{\hyperlink{classgko_1_1HipAsyncAllocator}{HipAsyncAllocator}}(GKO\_HIP\_STREAM\_STRUCT*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stream}});}
+\DoxyCodeLine{00193\ }
+\DoxyCodeLine{00194\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00195\ \ \ \ \ \textcolor{keywordtype}{bool}\ check\_environment(\textcolor{keywordtype}{int}\ device\_id,}
+\DoxyCodeLine{00196\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ GKO\_HIP\_STREAM\_STRUCT*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stream}})\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00197\ }
+\DoxyCodeLine{00198\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00199\ \ \ \ \ GKO\_HIP\_STREAM\_STRUCT*\ stream\_;}
+\DoxyCodeLine{00200\ \};}
+\DoxyCodeLine{00201\ }
+\DoxyCodeLine{00202\ }
+\DoxyCodeLine{00203\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00204\ \textcolor{comment}{\ *\ Allocator\ using\ hipMallocManaged}}
+\DoxyCodeLine{00205\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00206\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1HipUnifiedAllocator}{HipUnifiedAllocator}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1HipAllocatorBase}{HipAllocatorBase}},\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1CpuAllocatorBase}{CpuAllocatorBase}}\ \{}
+\DoxyCodeLine{00207\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00208\ \ \ \ \ \textcolor{keywordtype}{void}*\ allocate(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ num\_bytes)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00209\ }
+\DoxyCodeLine{00210\ \ \ \ \ \textcolor{keywordtype}{void}\ deallocate(\textcolor{keywordtype}{void}*\ ptr)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00211\ }
+\DoxyCodeLine{00212\ \ \ \ \ \mbox{\hyperlink{classgko_1_1HipUnifiedAllocator}{HipUnifiedAllocator}}(\textcolor{keywordtype}{int}\ device\_id);}
+\DoxyCodeLine{00213\ }
+\DoxyCodeLine{00214\ \ \ \ \ \mbox{\hyperlink{classgko_1_1HipUnifiedAllocator}{HipUnifiedAllocator}}(\textcolor{keywordtype}{int}\ device\_id,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{flags}});}
+\DoxyCodeLine{00215\ }
+\DoxyCodeLine{00216\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00217\ \ \ \ \ \textcolor{keywordtype}{bool}\ check\_environment(\textcolor{keywordtype}{int}\ device\_id,}
+\DoxyCodeLine{00218\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ GKO\_HIP\_STREAM\_STRUCT*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stream}})\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00219\ }
+\DoxyCodeLine{00220\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00221\ \ \ \ \ \textcolor{keywordtype}{int}\ device\_id\_;}
+\DoxyCodeLine{00222\ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ flags\_;}
+\DoxyCodeLine{00223\ \};}
+\DoxyCodeLine{00224\ }
+\DoxyCodeLine{00225\ }
+\DoxyCodeLine{00226\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00227\ \textcolor{comment}{\ *\ Allocator\ using\ hipHostAlloc.}}
+\DoxyCodeLine{00228\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00229\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1HipHostAllocator}{HipHostAllocator}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1HipAllocatorBase}{HipAllocatorBase}},\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1CpuAllocatorBase}{CpuAllocatorBase}}\ \{}
+\DoxyCodeLine{00230\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00231\ \ \ \ \ \textcolor{keywordtype}{void}*\ allocate(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ num\_bytes)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00232\ }
+\DoxyCodeLine{00233\ \ \ \ \ \textcolor{keywordtype}{void}\ deallocate(\textcolor{keywordtype}{void}*\ ptr)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00234\ }
+\DoxyCodeLine{00235\ \ \ \ \ \mbox{\hyperlink{classgko_1_1HipHostAllocator}{HipHostAllocator}}(\textcolor{keywordtype}{int}\ device\_id);}
+\DoxyCodeLine{00236\ }
+\DoxyCodeLine{00237\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00238\ \ \ \ \ \textcolor{keywordtype}{bool}\ check\_environment(\textcolor{keywordtype}{int}\ device\_id,}
+\DoxyCodeLine{00239\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ GKO\_HIP\_STREAM\_STRUCT*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{stream}})\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00240\ }
+\DoxyCodeLine{00241\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00242\ \ \ \ \ \textcolor{keywordtype}{int}\ device\_id\_;}
+\DoxyCodeLine{00243\ \};}
+\DoxyCodeLine{00244\ }
+\DoxyCodeLine{00245\ }
+\DoxyCodeLine{00262\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1UmpireAllocatorBase}{UmpireAllocatorBase}}\ \{}
+\DoxyCodeLine{00263\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00265\ \ \ \ \ \textcolor{keyword}{const}\ std::string\&\ \mbox{\hyperlink{classgko_1_1UmpireAllocatorBase_afbc839d0d15e1ad3d30e43a48fbe94b2}{get\_name}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00266\ }
+\DoxyCodeLine{00271\ \ \ \ \ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ \mbox{\hyperlink{classgko_1_1UmpireAllocatorBase_aee5c01ab83161c36812badb9eea7b746}{get\_current\_size}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00272\ }
+\DoxyCodeLine{00278\ \ \ \ \ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ \mbox{\hyperlink{classgko_1_1UmpireAllocatorBase_af89ff3a88fda5946ab544c9a047d0c0f}{get\_actual\_size}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00279\ }
+\DoxyCodeLine{00281\ \ \ \ \ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ \mbox{\hyperlink{classgko_1_1UmpireAllocatorBase_aa78d7f225d5c459adfb5aca19e2db13b}{get\_high\_watermark}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00282\ }
+\DoxyCodeLine{00284\ \ \ \ \ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ \mbox{\hyperlink{classgko_1_1UmpireAllocatorBase_a1bf73645c2da49e8be3d5163f65486b2}{get\_allocation\_count}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00285\ }
+\DoxyCodeLine{00287\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgko_1_1UmpireAllocatorBase_a4361bd7e4ecbbc223262268e05b0f3a9}{release}}();}
+\DoxyCodeLine{00288\ }
+\DoxyCodeLine{00289\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00290\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1UmpireAllocatorBase}{UmpireAllocatorBase}}(std::string\ name);}
+\DoxyCodeLine{00291\ }
+\DoxyCodeLine{00292\ \ \ \ \ \textcolor{comment}{//\ the\ destructor\ stays\ out-\/of-\/line\ because\ \`{}data`\ is\ incomplete\ here}}
+\DoxyCodeLine{00293\ \ \ \ \ \textcolor{comment}{//\ NOLINTNEXTLINE(performance-\/trivially-\/destructible)}}
+\DoxyCodeLine{00294\ \ \ \ \ \mbox{\hyperlink{classgko_1_1UmpireAllocatorBase}{\string~UmpireAllocatorBase}}();}
+\DoxyCodeLine{00295\ }
+\DoxyCodeLine{00296\ \ \ \ \ \textcolor{keywordtype}{void}*\ allocate\_impl(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ num\_bytes);}
+\DoxyCodeLine{00297\ }
+\DoxyCodeLine{00298\ \ \ \ \ \textcolor{keywordtype}{void}\ deallocate\_impl(\textcolor{keywordtype}{void}*\ ptr)\ \textcolor{keyword}{noexcept};}
+\DoxyCodeLine{00299\ }
+\DoxyCodeLine{00301\ \ \ \ \ \textcolor{keywordtype}{bool}\ is\_host\_accessible()\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}};}
+\DoxyCodeLine{00302\ }
+\DoxyCodeLine{00304\ \ \ \ \ \textcolor{keywordtype}{bool}\ is\_device\_accessible()\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}};}
+\DoxyCodeLine{00305\ }
+\DoxyCodeLine{00307\ \ \ \ \ \textcolor{keywordtype}{bool}\ matches\_device(\textcolor{keywordtype}{int}\ device\_id)\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{noexcept}};}
+\DoxyCodeLine{00308\ }
+\DoxyCodeLine{00309\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{private}}:}
+\DoxyCodeLine{00310\ \ \ \ \ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{struct}}\ data;}
+\DoxyCodeLine{00311\ \ \ \ \ \mbox{\hyperlink{namespacestd}{std}}::unique\_ptr<data>\ data\_;}
+\DoxyCodeLine{00312\ \};}
+\DoxyCodeLine{00313\ }
+\DoxyCodeLine{00314\ }
+\DoxyCodeLine{00323\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{class}}\ \mbox{\hyperlink{classgko_1_1UmpireCpuAllocator}{UmpireCpuAllocator}}\ :\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{public}}\ \mbox{\hyperlink{classgko_1_1CpuAllocatorBase}{CpuAllocatorBase}},\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{public}}\ \mbox{\hyperlink{classgko_1_1UmpireAllocatorBase}{UmpireAllocatorBase}}\ \{}
+\DoxyCodeLine{00324\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00332\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1UmpireCpuAllocator_a91be54a5b4e84a06be1319dc050a9853}{UmpireCpuAllocator}}(std::string\ name);}
+\DoxyCodeLine{00333\ }
+\DoxyCodeLine{00334\ \ \ \ \ \textcolor{keywordtype}{void}*\ allocate(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ num\_bytes)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00335\ }
+\DoxyCodeLine{00336\ \ \ \ \ \textcolor{keywordtype}{void}\ deallocate(\textcolor{keywordtype}{void}*\ ptr)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00337\ \};}
+\DoxyCodeLine{00338\ }
+\DoxyCodeLine{00339\ }
+\DoxyCodeLine{00344\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1UmpireCudaAllocator}{UmpireCudaAllocator}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1CudaAllocatorBase}{CudaAllocatorBase}},}
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1UmpireAllocatorBase}{UmpireAllocatorBase}}\ \{}
+\DoxyCodeLine{00346\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00354\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1UmpireCudaAllocator_a75f027f17962bc3c26f2e0f613c7e125}{UmpireCudaAllocator}}(std::string\ name);}
+\DoxyCodeLine{00355\ }
+\DoxyCodeLine{00356\ \ \ \ \ \textcolor{keywordtype}{void}*\ allocate(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ num\_bytes)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00357\ }
+\DoxyCodeLine{00358\ \ \ \ \ \textcolor{keywordtype}{void}\ deallocate(\textcolor{keywordtype}{void}*\ ptr)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00359\ }
+\DoxyCodeLine{00360\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00362\ \ \ \ \ \textcolor{keywordtype}{bool}\ check\_environment(\textcolor{keywordtype}{int}\ device\_id,\ CUstream\_st*\ stream)\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00363\ \};}
+\DoxyCodeLine{00364\ }
+\DoxyCodeLine{00365\ }
+\DoxyCodeLine{00370\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1UmpireHipAllocator}{UmpireHipAllocator}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1HipAllocatorBase}{HipAllocatorBase}},\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgko_1_1UmpireAllocatorBase}{UmpireAllocatorBase}}\ \{}
+\DoxyCodeLine{00371\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00379\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgko_1_1UmpireHipAllocator_a8c4559cc99b8c9b83acb7282ab6798bd}{UmpireHipAllocator}}(std::string\ name);}
+\DoxyCodeLine{00380\ }
+\DoxyCodeLine{00381\ \ \ \ \ \textcolor{keywordtype}{void}*\ allocate(\mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ num\_bytes)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00382\ }
+\DoxyCodeLine{00383\ \ \ \ \ \textcolor{keywordtype}{void}\ deallocate(\textcolor{keywordtype}{void}*\ ptr)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00384\ }
+\DoxyCodeLine{00385\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00386\ \ \ \ \ \textcolor{keywordtype}{bool}\ check\_environment(\textcolor{keywordtype}{int}\ device\_id,}
+\DoxyCodeLine{00387\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ GKO\_HIP\_STREAM\_STRUCT*\ stream)\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00388\ \};}
+\DoxyCodeLine{00389\ }
+\DoxyCodeLine{00390\ }
+\DoxyCodeLine{00397\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structgko_1_1umpire__pool__config}{umpire\_pool\_config}}\ \{}
+\DoxyCodeLine{00406\ \ \ \ \ std::string\ resource\ =\ \textcolor{stringliteral}{"{}"{}};}
+\DoxyCodeLine{00407\ }
+\DoxyCodeLine{00413\ \ \ \ \ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ initial\_block\_size\ =\ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\{512\}\ <<\ 20;}
+\DoxyCodeLine{00414\ }
+\DoxyCodeLine{00416\ \ \ \ \ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ growth\_block\_size\ =\ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\{64\}\ <<\ 20;}
+\DoxyCodeLine{00417\ }
+\DoxyCodeLine{00423\ \ \ \ \ \mbox{\hyperlink{namespacegko_a6e5c95df0ae4e47aab2f604a22d98ee7}{size\_type}}\ alignment\ =\ 256;}
+\DoxyCodeLine{00424\ }
+\DoxyCodeLine{00430\ \ \ \ \ \textcolor{keywordtype}{bool}\ tracked\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00431\ }
+\DoxyCodeLine{00437\ \ \ \ \ \textcolor{keywordtype}{bool}\ thread\_safe\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00438\ \};}
+\DoxyCodeLine{00439\ }
+\DoxyCodeLine{00440\ }
+\DoxyCodeLine{00456\ std::shared\_ptr<UmpireCpuAllocator>\ \mbox{\hyperlink{namespacegko_aab43a3cf590106d846332eb57d0bff93}{make\_umpire\_cpu\_pool}}(}
+\DoxyCodeLine{00457\ \ \ \ \ std::string\ name,\ \mbox{\hyperlink{structgko_1_1umpire__pool__config}{umpire\_pool\_config}}\ config\ =\ \{\});}
+\DoxyCodeLine{00458\ }
+\DoxyCodeLine{00459\ }
+\DoxyCodeLine{00475\ std::shared\_ptr<UmpireCudaAllocator>\ \mbox{\hyperlink{namespacegko_a4c931c12df1d60dfdf2b0071b4f3fb47}{make\_umpire\_cuda\_pool}}(}
+\DoxyCodeLine{00476\ \ \ \ \ std::string\ name,\ \mbox{\hyperlink{structgko_1_1umpire__pool__config}{umpire\_pool\_config}}\ config\ =\ \{\});}
+\DoxyCodeLine{00477\ }
+\DoxyCodeLine{00478\ }
+\DoxyCodeLine{00494\ std::shared\_ptr<UmpireHipAllocator>\ \mbox{\hyperlink{namespacegko_a0d0d9745e219bd7031a4d8af085454cf}{make\_umpire\_hip\_pool}}(}
+\DoxyCodeLine{00495\ \ \ \ \ std::string\ name,\ \mbox{\hyperlink{structgko_1_1umpire__pool__config}{umpire\_pool\_config}}\ config\ =\ \{\});}
+\DoxyCodeLine{00496\ }
+\DoxyCodeLine{00497\ }
+\DoxyCodeLine{00498\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
+\DoxyCodeLine{00499\ }
+\DoxyCodeLine{00500\ }
+\DoxyCodeLine{00501\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_PUBLIC\_CORE\_BASE\_MEMORY\_HPP\_}}
+
+\end{DoxyCode}
