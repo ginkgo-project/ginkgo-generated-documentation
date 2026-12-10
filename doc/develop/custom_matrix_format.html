@@ -30,7 +30,7 @@ MathJax.Hub.Config({
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo_doc.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Ginkgo<span id="projectnumber">&#160;Generated from pipelines/3180410339 branch based on develop. Ginkgo version 2.0.0</span>
+   <div id="projectname">Ginkgo<span id="projectnumber">&#160;Generated from pipelines/3181526163 branch based on develop. Ginkgo version 2.0.0</span>
    </div>
    <div id="projectbrief">A numerical linear algebra library targeting many-core architectures</div>
   </td>
@@ -178,33 +178,45 @@ u(x - h) = u(x) + u&#39;(x)h + 1/2 u&#39;&#39;(x)h^2 + O(h^3)  / +\\
 <div class="line">                      vec* x)</div>
 <div class="line">        : coefficients{coefficients}, b{b}, x{x}</div>
 <div class="line">    {}</div>
-<div class="ttc" id="aclassgko_1_1Operation_html"><div class="ttname"><a href="classgko_1_1Operation.html">gko::Operation</a></div><div class="ttdoc">Operations can be used to define functionalities whose implementations differ among devices.</div><div class="ttdef"><b>Definition</b> executor.hpp:257</div></div>
+<div class="ttc" id="aclassgko_1_1Operation_html"><div class="ttname"><a href="classgko_1_1Operation.html">gko::Operation</a></div><div class="ttdoc">Operations can be used to define functionalities whose implementations differ among devices.</div><div class="ttdef"><b>Definition</b> executor.hpp:253</div></div>
+</div><!-- fragment --><p>computes a single row of the stencil product on the host</p>
+<div class="fragment"><div class="line"><span class="keywordtype">void</span> compute_row(std::size_t i)<span class="keyword"> const</span></div>
+<div class="line"><span class="keyword"></span>{</div>
+<div class="line">    <span class="keyword">auto</span> coefs = coefficients.get_const_data();</div>
+<div class="line">    <span class="keyword">auto</span> b_values = b-&gt;get_const_values();</div>
+<div class="line">    <span class="keyword">auto</span> result = coefs[1] * b_values[i];</div>
+<div class="line">    <span class="keywordflow">if</span> (i &gt; 0) {</div>
+<div class="line">        result += coefs[0] * b_values[i - 1];</div>
+<div class="line">    }</div>
+<div class="line">    <span class="keywordflow">if</span> (i &lt; x-&gt;get_size()[0] - 1) {</div>
+<div class="line">        result += coefs[2] * b_values[i + 1];</div>
+<div class="line">    }</div>
+<div class="line">    x-&gt;get_values()[i] = result;</div>
+<div class="line">}</div>
+</div><!-- fragment --><p>Sequential reference implementation</p>
+<div class="fragment"><div class="line"><span class="keywordtype">void</span> run(</div>
+<div class="line">    std::shared_ptr&lt;const gko::ReferenceExecutor&gt;)<span class="keyword"> const override</span></div>
+<div class="line"><span class="keyword"></span>{</div>
+<div class="line">    <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; x-&gt;<a class="code hl_function" href="classgko_1_1AbstractMultiVector.html#a2a83820ecf7af2b21a9bcf545388083f">get_size</a>()[0]; ++i) {</div>
+<div class="line">        compute_row(i);</div>
+<div class="line">    }</div>
+<div class="line">}</div>
+<div class="ttc" id="aclassgko_1_1AbstractMultiVector_html_a2a83820ecf7af2b21a9bcf545388083f"><div class="ttname"><a href="classgko_1_1AbstractMultiVector.html#a2a83820ecf7af2b21a9bcf545388083f">gko::AbstractMultiVector::get_size</a></div><div class="ttdeci">dim&lt; 2 &gt; get_size() const noexcept</div><div class="ttdoc">Gets the size (number of rows and columns) of this vector.</div></div>
 </div><!-- fragment --><p>OpenMP implementation</p>
 <div class="fragment"><div class="line">            <span class="keywordtype">void</span> run(std::shared_ptr&lt;const gko::OmpExecutor&gt;)<span class="keyword"> const override</span></div>
 <div class="line"><span class="keyword">            </span>{</div>
-<div class="line">                <span class="keyword">auto</span> b_values = b-&gt;get_const_values();</div>
-<div class="line">                <span class="keyword">auto</span> x_values = x-&gt;get_values();</div>
 <div class="line"><span class="preprocessor">#pragma omp parallel for</span></div>
 <div class="line">                <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; x-&gt;<a class="code hl_function" href="classgko_1_1AbstractMultiVector.html#a2a83820ecf7af2b21a9bcf545388083f">get_size</a>()[0]; ++i) {</div>
-<div class="line">                    <span class="keyword">auto</span> coefs = coefficients.get_const_data();</div>
-<div class="line">                    <span class="keyword">auto</span> result = coefs[1] * b_values[i];</div>
-<div class="line">                    <span class="keywordflow">if</span> (i &gt; 0) {</div>
-<div class="line">                        result += coefs[0] * b_values[i - 1];</div>
-<div class="line">                    }</div>
-<div class="line">                    <span class="keywordflow">if</span> (i &lt; x-&gt;get_size()[0] - 1) {</div>
-<div class="line">                        result += coefs[2] * b_values[i + 1];</div>
-<div class="line">                    }</div>
-<div class="line">                    x_values[i] = result;</div>
+<div class="line">                    compute_row(i);</div>
 <div class="line">                }</div>
 <div class="line">            }</div>
-<div class="ttc" id="aclassgko_1_1AbstractMultiVector_html_a2a83820ecf7af2b21a9bcf545388083f"><div class="ttname"><a href="classgko_1_1AbstractMultiVector.html#a2a83820ecf7af2b21a9bcf545388083f">gko::AbstractMultiVector::get_size</a></div><div class="ttdeci">dim&lt; 2 &gt; get_size() const noexcept</div><div class="ttdoc">Gets the size (number of rows and columns) of this vector.</div></div>
 </div><!-- fragment --><p>CUDA implementation</p>
 <div class="fragment"><div class="line"><span class="keywordtype">void</span> run(std::shared_ptr&lt;const gko::CudaExecutor&gt;)<span class="keyword"> const override</span></div>
 <div class="line"><span class="keyword"></span>{</div>
 <div class="line">    stencil_kernel(x-&gt;<a class="code hl_function" href="classgko_1_1AbstractMultiVector.html#a2a83820ecf7af2b21a9bcf545388083f">get_size</a>()[0], coefficients.get_const_data(),</div>
 <div class="line">                   b-&gt;get_const_values(), x-&gt;get_values());</div>
 <div class="line">}</div>
-</div><!-- fragment --><p>We do not provide an implementation for reference executor. If not provided, Ginkgo will use the implementation for the OpenMP executor when calling it in the reference executor.</p>
+</div><!-- fragment --><p>Executors without an implementation (HIP, SYCL) will throw a <a class="el" href="classgko_1_1NotImplemented.html" title="NotImplemented is thrown in case an operation has not yet been implemented (but will be implemented i...">gko::NotImplemented</a> exception.</p>
 <div class="fragment"><div class="line">        <span class="keyword">const</span> coef_type&amp; coefficients;</div>
 <div class="line">        <span class="keyword">const</span> vec* b;</div>
 <div class="line">        vec* x;</div>
@@ -327,27 +339,28 @@ u(x - h) = u(x) + u&#39;(x)h + 1/2 u&#39;&#39;(x)h^2 + O(h^3)  / +\\
 <div class="line">        {<span class="stringliteral">&quot;omp&quot;</span>, [] { <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1OmpExecutor.html#af977cb680e0427ca4eb71eb7b1266211">gko::OmpExecutor::create</a>(); }},</div>
 <div class="line">        {<span class="stringliteral">&quot;cuda&quot;</span>,</div>
 <div class="line">         [] {</div>
-<div class="line">             <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1CudaExecutor.html#a075a1957241de65c0cad59f9534430a2">gko::CudaExecutor::create</a>(0,</div>
+<div class="line">             <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1CudaExecutor.html#aa79b5a8f2b03287f7009bf88ed74325e">gko::CudaExecutor::create</a>(0,</div>
 <div class="line">                                              <a class="code hl_function" href="classgko_1_1OmpExecutor.html#af977cb680e0427ca4eb71eb7b1266211">gko::OmpExecutor::create</a>());</div>
 <div class="line">         }},</div>
 <div class="line">        {<span class="stringliteral">&quot;hip&quot;</span>,</div>
 <div class="line">         [] {</div>
-<div class="line">             <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1HipExecutor.html#a8afc5210bf8dd8aedfceab4b73f0047b">gko::HipExecutor::create</a>(0, <a class="code hl_function" href="classgko_1_1OmpExecutor.html#af977cb680e0427ca4eb71eb7b1266211">gko::OmpExecutor::create</a>());</div>
+<div class="line">             <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1HipExecutor.html#a7b0974e902884a6a31faba5ec2735862">gko::HipExecutor::create</a>(0, <a class="code hl_function" href="classgko_1_1OmpExecutor.html#af977cb680e0427ca4eb71eb7b1266211">gko::OmpExecutor::create</a>());</div>
 <div class="line">         }},</div>
 <div class="line">        {<span class="stringliteral">&quot;dpcpp&quot;</span>,</div>
 <div class="line">         [] {</div>
-<div class="line">             <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1DpcppExecutor.html#af69a356ee07f641010df5d2e9e518bb0">gko::DpcppExecutor::create</a>(0,</div>
+<div class="line">             <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1DpcppExecutor.html#a3e5ed746aa00240f21de07791765270f">gko::DpcppExecutor::create</a>(0,</div>
 <div class="line">                                               <a class="code hl_function" href="classgko_1_1OmpExecutor.html#af977cb680e0427ca4eb71eb7b1266211">gko::OmpExecutor::create</a>());</div>
 <div class="line">         }},</div>
-<div class="line">        {<span class="stringliteral">&quot;reference&quot;</span>, [] { <span class="keywordflow">return</span> gko::ReferenceExecutor::create(); }}};</div>
-<div class="ttc" id="aclassgko_1_1CudaExecutor_html_a075a1957241de65c0cad59f9534430a2"><div class="ttname"><a href="classgko_1_1CudaExecutor.html#a075a1957241de65c0cad59f9534430a2">gko::CudaExecutor::create</a></div><div class="ttdeci">static std::shared_ptr&lt; CudaExecutor &gt; create(int device_id, std::shared_ptr&lt; Executor &gt; master, bool device_reset, allocation_mode alloc_mode=default_cuda_alloc_mode, CUstream_st *stream=nullptr)</div><div class="ttdoc">Creates a new CudaExecutor.</div></div>
-<div class="ttc" id="aclassgko_1_1DpcppExecutor_html_af69a356ee07f641010df5d2e9e518bb0"><div class="ttname"><a href="classgko_1_1DpcppExecutor.html#af69a356ee07f641010df5d2e9e518bb0">gko::DpcppExecutor::create</a></div><div class="ttdeci">static std::shared_ptr&lt; DpcppExecutor &gt; create(int device_id, std::shared_ptr&lt; Executor &gt; master, std::string device_type=&quot;all&quot;, dpcpp_queue_property property=dpcpp_queue_property::in_order)</div><div class="ttdoc">Creates a new DpcppExecutor.</div></div>
-<div class="ttc" id="aclassgko_1_1HipExecutor_html_a8afc5210bf8dd8aedfceab4b73f0047b"><div class="ttname"><a href="classgko_1_1HipExecutor.html#a8afc5210bf8dd8aedfceab4b73f0047b">gko::HipExecutor::create</a></div><div class="ttdeci">static std::shared_ptr&lt; HipExecutor &gt; create(int device_id, std::shared_ptr&lt; Executor &gt; master, bool device_reset, allocation_mode alloc_mode=default_hip_alloc_mode, CUstream_st *stream=nullptr)</div><div class="ttdoc">Creates a new HipExecutor.</div></div>
-<div class="ttc" id="aclassgko_1_1OmpExecutor_html_af977cb680e0427ca4eb71eb7b1266211"><div class="ttname"><a href="classgko_1_1OmpExecutor.html#af977cb680e0427ca4eb71eb7b1266211">gko::OmpExecutor::create</a></div><div class="ttdeci">static std::shared_ptr&lt; OmpExecutor &gt; create(std::shared_ptr&lt; CpuAllocatorBase &gt; alloc=std::make_shared&lt; CpuAllocator &gt;())</div><div class="ttdoc">Creates a new OmpExecutor.</div><div class="ttdef"><b>Definition</b> executor.hpp:1380</div></div>
+<div class="line">        {<span class="stringliteral">&quot;reference&quot;</span>, [] { <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1ReferenceExecutor.html#a8d1589ec28d78a8376d332e20a9a5ba3">gko::ReferenceExecutor::create</a>(); }}};</div>
+<div class="ttc" id="aclassgko_1_1CudaExecutor_html_aa79b5a8f2b03287f7009bf88ed74325e"><div class="ttname"><a href="classgko_1_1CudaExecutor.html#aa79b5a8f2b03287f7009bf88ed74325e">gko::CudaExecutor::create</a></div><div class="ttdeci">static std::shared_ptr&lt; CudaExecutor &gt; create(int device_id, std::shared_ptr&lt; Executor &gt; host, bool device_reset, allocation_mode alloc_mode=default_cuda_alloc_mode, CUstream_st *stream=nullptr)</div><div class="ttdoc">Creates a new CudaExecutor.</div></div>
+<div class="ttc" id="aclassgko_1_1DpcppExecutor_html_a3e5ed746aa00240f21de07791765270f"><div class="ttname"><a href="classgko_1_1DpcppExecutor.html#a3e5ed746aa00240f21de07791765270f">gko::DpcppExecutor::create</a></div><div class="ttdeci">static std::shared_ptr&lt; DpcppExecutor &gt; create(int device_id, std::shared_ptr&lt; Executor &gt; host, std::string device_type=&quot;all&quot;, dpcpp_queue_property property=dpcpp_queue_property::in_order)</div><div class="ttdoc">Creates a new DpcppExecutor.</div></div>
+<div class="ttc" id="aclassgko_1_1HipExecutor_html_a7b0974e902884a6a31faba5ec2735862"><div class="ttname"><a href="classgko_1_1HipExecutor.html#a7b0974e902884a6a31faba5ec2735862">gko::HipExecutor::create</a></div><div class="ttdeci">static std::shared_ptr&lt; HipExecutor &gt; create(int device_id, std::shared_ptr&lt; Executor &gt; host, bool device_reset, allocation_mode alloc_mode=default_hip_alloc_mode, CUstream_st *stream=nullptr)</div><div class="ttdoc">Creates a new HipExecutor.</div></div>
+<div class="ttc" id="aclassgko_1_1OmpExecutor_html_af977cb680e0427ca4eb71eb7b1266211"><div class="ttname"><a href="classgko_1_1OmpExecutor.html#af977cb680e0427ca4eb71eb7b1266211">gko::OmpExecutor::create</a></div><div class="ttdeci">static std::shared_ptr&lt; OmpExecutor &gt; create(std::shared_ptr&lt; CpuAllocatorBase &gt; alloc=std::make_shared&lt; CpuAllocator &gt;())</div><div class="ttdoc">Creates a new OmpExecutor.</div><div class="ttdef"><b>Definition</b> executor.hpp:1371</div></div>
+<div class="ttc" id="aclassgko_1_1ReferenceExecutor_html_a8d1589ec28d78a8376d332e20a9a5ba3"><div class="ttname"><a href="classgko_1_1ReferenceExecutor.html#a8d1589ec28d78a8376d332e20a9a5ba3">gko::ReferenceExecutor::create</a></div><div class="ttdeci">static std::shared_ptr&lt; ReferenceExecutor &gt; create(std::shared_ptr&lt; CpuAllocatorBase &gt; alloc=std::make_shared&lt; CpuAllocator &gt;())</div><div class="ttdoc">Creates a new ReferenceExecutor.</div><div class="ttdef"><b>Definition</b> executor.hpp:1455</div></div>
 </div><!-- fragment --><p>executor where Ginkgo will perform the computation</p>
 <div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keyword">auto</span> exec = exec_map.at(executor_string)();  <span class="comment">// throws if not valid</span></div>
 </div><!-- fragment --><p>executor used by the application</p>
-<div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keyword">auto</span> app_exec = exec-&gt;get_master();</div>
+<div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keyword">auto</span> app_exec = exec-&gt;get_host();</div>
 </div><!-- fragment --><p>problem:</p>
 <div class="fragment"><div class="line"><span class="keyword">auto</span> correct_u = [](ValueType x) { <span class="keywordflow">return</span> x * x * x; };</div>
 <div class="line"><span class="keyword">auto</span> f = [](ValueType x) { <span class="keywordflow">return</span> ValueType{6} * x; };</div>
@@ -428,21 +441,33 @@ u(x - h) = u(x) + u&#39;(x)h + 1/2 u&#39;&#39;(x)h^2 + O(h^3)  / +\\
 <div class="line">                : coefficients{coefficients}, b{b}, x{x}</div>
 <div class="line">            {}</div>
 <div class="line"> </div>
+<div class="line">            <span class="keywordtype">void</span> compute_row(std::size_t i)<span class="keyword"> const</span></div>
+<div class="line"><span class="keyword">            </span>{</div>
+<div class="line">                <span class="keyword">auto</span> coefs = coefficients.get_const_data();</div>
+<div class="line">                <span class="keyword">auto</span> b_values = b-&gt;get_const_values();</div>
+<div class="line">                <span class="keyword">auto</span> result = coefs[1] * b_values[i];</div>
+<div class="line">                <span class="keywordflow">if</span> (i &gt; 0) {</div>
+<div class="line">                    result += coefs[0] * b_values[i - 1];</div>
+<div class="line">                }</div>
+<div class="line">                <span class="keywordflow">if</span> (i &lt; x-&gt;get_size()[0] - 1) {</div>
+<div class="line">                    result += coefs[2] * b_values[i + 1];</div>
+<div class="line">                }</div>
+<div class="line">                x-&gt;get_values()[i] = result;</div>
+<div class="line">            }</div>
+<div class="line"> </div>
+<div class="line">            <span class="keywordtype">void</span> run(</div>
+<div class="line">                std::shared_ptr&lt;const gko::ReferenceExecutor&gt;)<span class="keyword"> const override</span></div>
+<div class="line"><span class="keyword">            </span>{</div>
+<div class="line">                <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; x-&gt;<a class="code hl_function" href="classgko_1_1AbstractMultiVector.html#a2a83820ecf7af2b21a9bcf545388083f">get_size</a>()[0]; ++i) {</div>
+<div class="line">                    compute_row(i);</div>
+<div class="line">                }</div>
+<div class="line">            }</div>
+<div class="line"> </div>
 <div class="line">            <span class="keywordtype">void</span> run(std::shared_ptr&lt;const gko::OmpExecutor&gt;)<span class="keyword"> const override</span></div>
 <div class="line"><span class="keyword">            </span>{</div>
-<div class="line">                <span class="keyword">auto</span> b_values = b-&gt;get_const_values();</div>
-<div class="line">                <span class="keyword">auto</span> x_values = x-&gt;get_values();</div>
 <div class="line"><span class="preprocessor">#pragma omp parallel for</span></div>
 <div class="line">                <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; x-&gt;<a class="code hl_function" href="classgko_1_1AbstractMultiVector.html#a2a83820ecf7af2b21a9bcf545388083f">get_size</a>()[0]; ++i) {</div>
-<div class="line">                    <span class="keyword">auto</span> coefs = coefficients.get_const_data();</div>
-<div class="line">                    <span class="keyword">auto</span> result = coefs[1] * b_values[i];</div>
-<div class="line">                    <span class="keywordflow">if</span> (i &gt; 0) {</div>
-<div class="line">                        result += coefs[0] * b_values[i - 1];</div>
-<div class="line">                    }</div>
-<div class="line">                    <span class="keywordflow">if</span> (i &lt; x-&gt;get_size()[0] - 1) {</div>
-<div class="line">                        result += coefs[2] * b_values[i + 1];</div>
-<div class="line">                    }</div>
-<div class="line">                    x_values[i] = result;</div>
+<div class="line">                    compute_row(i);</div>
 <div class="line">                }</div>
 <div class="line">            }</div>
 <div class="line"> </div>
@@ -570,22 +595,22 @@ u(x - h) = u(x) + u&#39;(x)h + 1/2 u&#39;&#39;(x)h^2 + O(h^3)  / +\\
 <div class="line">            {<span class="stringliteral">&quot;omp&quot;</span>, [] { <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1OmpExecutor.html#af977cb680e0427ca4eb71eb7b1266211">gko::OmpExecutor::create</a>(); }},</div>
 <div class="line">            {<span class="stringliteral">&quot;cuda&quot;</span>,</div>
 <div class="line">             [] {</div>
-<div class="line">                 <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1CudaExecutor.html#a075a1957241de65c0cad59f9534430a2">gko::CudaExecutor::create</a>(0,</div>
+<div class="line">                 <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1CudaExecutor.html#aa79b5a8f2b03287f7009bf88ed74325e">gko::CudaExecutor::create</a>(0,</div>
 <div class="line">                                                  <a class="code hl_function" href="classgko_1_1OmpExecutor.html#af977cb680e0427ca4eb71eb7b1266211">gko::OmpExecutor::create</a>());</div>
 <div class="line">             }},</div>
 <div class="line">            {<span class="stringliteral">&quot;hip&quot;</span>,</div>
 <div class="line">             [] {</div>
-<div class="line">                 <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1HipExecutor.html#a8afc5210bf8dd8aedfceab4b73f0047b">gko::HipExecutor::create</a>(0, <a class="code hl_function" href="classgko_1_1OmpExecutor.html#af977cb680e0427ca4eb71eb7b1266211">gko::OmpExecutor::create</a>());</div>
+<div class="line">                 <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1HipExecutor.html#a7b0974e902884a6a31faba5ec2735862">gko::HipExecutor::create</a>(0, <a class="code hl_function" href="classgko_1_1OmpExecutor.html#af977cb680e0427ca4eb71eb7b1266211">gko::OmpExecutor::create</a>());</div>
 <div class="line">             }},</div>
 <div class="line">            {<span class="stringliteral">&quot;dpcpp&quot;</span>,</div>
 <div class="line">             [] {</div>
-<div class="line">                 <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1DpcppExecutor.html#af69a356ee07f641010df5d2e9e518bb0">gko::DpcppExecutor::create</a>(0,</div>
+<div class="line">                 <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1DpcppExecutor.html#a3e5ed746aa00240f21de07791765270f">gko::DpcppExecutor::create</a>(0,</div>
 <div class="line">                                                   <a class="code hl_function" href="classgko_1_1OmpExecutor.html#af977cb680e0427ca4eb71eb7b1266211">gko::OmpExecutor::create</a>());</div>
 <div class="line">             }},</div>
-<div class="line">            {<span class="stringliteral">&quot;reference&quot;</span>, [] { <span class="keywordflow">return</span> gko::ReferenceExecutor::create(); }}};</div>
+<div class="line">            {<span class="stringliteral">&quot;reference&quot;</span>, [] { <span class="keywordflow">return</span> <a class="code hl_function" href="classgko_1_1ReferenceExecutor.html#a8d1589ec28d78a8376d332e20a9a5ba3">gko::ReferenceExecutor::create</a>(); }}};</div>
 <div class="line"> </div>
 <div class="line">    <span class="keyword">const</span> <span class="keyword">auto</span> exec = exec_map.at(executor_string)();  <span class="comment">// throws if not valid</span></div>
-<div class="line">    <span class="keyword">const</span> <span class="keyword">auto</span> app_exec = exec-&gt;get_master();</div>
+<div class="line">    <span class="keyword">const</span> <span class="keyword">auto</span> app_exec = exec-&gt;get_host();</div>
 <div class="line"> </div>
 <div class="line">    <span class="keyword">auto</span> correct_u = [](ValueType x) { <span class="keywordflow">return</span> x * x * x; };</div>
 <div class="line">    <span class="keyword">auto</span> f = [](ValueType x) { <span class="keywordflow">return</span> ValueType{6} * x; };</div>
