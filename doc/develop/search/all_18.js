@@ -24,7 +24,7 @@ var searchData=
   ['segmented_5farray_3c_20local_5findex_5ftype_20_3e_21',['segmented_array&lt; local_index_type &gt;',['../structgko_1_1segmented__array.html',1,'gko']]],
   ['segmented_5farray_3c_20localindextype_20_3e_22',['segmented_array&lt; LocalIndexType &gt;',['../structgko_1_1segmented__array.html',1,'gko']]],
   ['segmented_5farray_3c_20size_5ftype_20_3e_23',['segmented_array&lt; size_type &gt;',['../structgko_1_1segmented__array.html',1,'gko']]],
-  ['sellp_24',['sellp',['../structgko_1_1matrix_1_1view_1_1sellp.html#acd647e0ca4ca45993fa682699651a750',1,'gko::matrix::view::sellp::sellp()'],['../structgko_1_1matrix_1_1view_1_1sellp.html',1,'gko::matrix::view::sellp&lt; ValueType, IndexType &gt;'],['../classgko_1_1matrix_1_1Sellp.html',1,'gko::matrix::Sellp&lt; ValueType, IndexType &gt;']]],
+  ['sellp_24',['sellp',['../structgko_1_1matrix_1_1view_1_1sellp.html#a74523d1f9cdc9ea7df7a950eb8eeee76',1,'gko::matrix::view::sellp::sellp()'],['../structgko_1_1matrix_1_1view_1_1sellp.html',1,'gko::matrix::view::sellp&lt; ValueType, IndexType &gt;'],['../classgko_1_1matrix_1_1Sellp.html',1,'gko::matrix::Sellp&lt; ValueType, IndexType &gt;']]],
   ['send_25',['send',['../classgko_1_1mpi_1_1communicator.html#abd48064500de46287b8ec9c3cf27ad05',1,'gko::mpi::communicator']]],
   ['set_5fcomplex_5fsubpsace_26',['set_complex_subpsace',['../classgko_1_1solver_1_1Idr.html#a1e08efc79a76f2e2501b841a9c8f8e2b',1,'gko::solver::Idr']]],
   ['set_5fcomplex_5fsubspace_27',['set_complex_subspace',['../classgko_1_1solver_1_1Idr.html#aad43e606ac6624832c45e144f2d74305',1,'gko::solver::Idr']]],
