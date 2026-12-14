@@ -151,6 +151,8 @@ class \mbox{\hyperlink{classgko_1_1solver_1_1Nullspace}{gko\+::solver\+::\+Nulls
 \begin{DoxyCompactList}\small\item\em \doxylink{classgko_1_1solver_1_1Nullspace}{Nullspace} represents the (right or left) nullspace of an operator and {\itshape is} the orthogonal projector $ P = I - V V^H $ onto its complement, where $ V $ is an orthonormal basis of the nullspace. \end{DoxyCompactList}\item 
 class \mbox{\hyperlink{classgko_1_1solver_1_1PipeCg}{gko\+::solver\+::\+Pipe\+Cg$<$ Value\+Type $>$}}
 \begin{DoxyCompactList}\small\item\em PIPE\+\_\+\+CG or the pipelined conjugate gradient method is an iterative type Krylov subspace method which is suitable for symmetric positive definite methods. \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{classgko_1_1solver_1_1SolverBase}{gko\+::solver\+::\+Solver\+Base}}
+\begin{DoxyCompactList}\small\item\em A \doxylink{classgko_1_1LinOp}{Lin\+Op} implementing this interface stores a system matrix. \end{DoxyCompactList}\item 
 class \mbox{\hyperlink{classgko_1_1solver_1_1EnableSolverBase}{gko\+::solver\+::\+Enable\+Solver\+Base$<$ Derived\+Type, Matrix\+Type $>$}}
 \begin{DoxyCompactList}\small\item\em A \doxylink{classgko_1_1LinOp}{Lin\+Op} deriving from this CRTP class stores a system matrix. \end{DoxyCompactList}\item 
 class \mbox{\hyperlink{classgko_1_1solver_1_1IterativeBase}{gko\+::solver\+::\+Iterative\+Base}}
@@ -170,11 +172,9 @@ class \mbox{\hyperlink{classgko_1_1solver_1_1UpperTrs}{gko\+::solver\+::\+Upper\
 \begin{DoxyCompactList}\small\item\em This Macro will generate a new type containing the parameters for the factory {\ttfamily \+\_\+factory\+\_\+name}. \end{DoxyCompactList}\item 
 \#define \mbox{\hyperlink{group__LinOp_ga521f65604cc4cf427dcb2ecfa49b757c}{GKO\+\_\+\+ENABLE\+\_\+\+BUILD\+\_\+\+METHOD}}(\+\_\+factory\+\_\+name)
 \begin{DoxyCompactList}\small\item\em Defines a build method for the factory, simplifying its construction by removing the repetitive typing of factory\textquotesingle{}s name. \end{DoxyCompactList}\item 
-\#define \mbox{\hyperlink{group__LinOp_gaa037309884bbd0562b897cee95dd91c8}{GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER}}(\+\_\+name, ...)
-\begin{DoxyCompactList}\small\item\em Creates a factory parameter in the factory parameters structure. \end{DoxyCompactList}\item 
-\#define \mbox{\hyperlink{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450}{GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER\+\_\+\+SCALAR}}(\+\_\+name,  \+\_\+default)~    \mbox{\hyperlink{group__LinOp_gaa037309884bbd0562b897cee95dd91c8}{GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER}}(\+\_\+name, \+\_\+default)
+\#define \mbox{\hyperlink{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450}{GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER\+\_\+\+SCALAR}}(\+\_\+name,  \+\_\+default)~    \mbox{\hyperlink{group__LinOp_gaa292314d27ec1fb7ad54debaa3606ea8}{GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER\+\_\+\+VECTOR}}(\+\_\+name, \+\_\+default)
 \begin{DoxyCompactList}\small\item\em Creates a scalar factory parameter in the factory parameters structure. \end{DoxyCompactList}\item 
-\#define \mbox{\hyperlink{group__LinOp_gaa292314d27ec1fb7ad54debaa3606ea8}{GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER\+\_\+\+VECTOR}}(\+\_\+name, ...)~    \mbox{\hyperlink{group__LinOp_gaa037309884bbd0562b897cee95dd91c8}{GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER}}(\+\_\+name, \+\_\+\+\_\+\+VA\+\_\+\+ARGS\+\_\+\+\_\+)
+\#define \mbox{\hyperlink{group__LinOp_gaa292314d27ec1fb7ad54debaa3606ea8}{GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER\+\_\+\+VECTOR}}(\+\_\+name, ...)
 \begin{DoxyCompactList}\small\item\em Creates a vector factory parameter in the factory parameters structure. \end{DoxyCompactList}\item 
 \#define \mbox{\hyperlink{group__LinOp_ga8e0af90ec2414b768266f77cedffc309}{GKO\+\_\+\+ENABLE\+\_\+\+LIN\+\_\+\+OP\+\_\+\+FACTORY}}(\+\_\+lin\+\_\+op,  \+\_\+parameters\+\_\+name,  \+\_\+factory\+\_\+name)
 \begin{DoxyCompactList}\small\item\em This macro will generate a default implementation of a Lin\+Op\+Factory for the Lin\+Op subclass it is defined in. \end{DoxyCompactList}\item 
@@ -357,13 +357,13 @@ My\+Lin\+Op can then be created as follows\+:
 \DoxyCodeLine{\textcolor{comment}{//\ create\ a\ factory\ with\ default\ \`{}my\_value`\ parameter}}
 \DoxyCodeLine{\textcolor{keyword}{auto}\ fact\ =\ MyLinOp::build().on(exec);}
 \DoxyCodeLine{\textcolor{comment}{//\ create\ a\ operator\ using\ the\ factory:}}
-\DoxyCodeLine{\textcolor{keyword}{auto}\ my\_op\ =\ fact-\/>generate(\mbox{\hyperlink{classgko_1_1matrix_1_1Identity_a55417b971157946c8f5f4f8d30b11aba}{gko::matrix::Identity::create}}(exec,\ 2));}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ my\_op\ =\ fact-\/>generate(\mbox{\hyperlink{classgko_1_1matrix_1_1Identity_aa69427eb2fd05e98813ee0c2353b455b}{gko::matrix::Identity::create}}(exec,\ 2));}
 \DoxyCodeLine{std::cout\ <<\ my\_op-\/>get\_my\_parameters().my\_value;\ \ \textcolor{comment}{//\ prints\ 5}}
 \DoxyCodeLine{}
 \DoxyCodeLine{\textcolor{comment}{//\ create\ a\ factory\ with\ custom\ \`{}my\_value`\ parameter}}
 \DoxyCodeLine{\textcolor{keyword}{auto}\ fact\ =\ MyLinOp::build().with\_my\_value(0).on(exec);}
 \DoxyCodeLine{\textcolor{comment}{//\ create\ a\ operator\ using\ the\ factory:}}
-\DoxyCodeLine{\textcolor{keyword}{auto}\ my\_op\ =\ fact-\/>generate(\mbox{\hyperlink{classgko_1_1matrix_1_1Identity_a55417b971157946c8f5f4f8d30b11aba}{gko::matrix::Identity::create}}(exec,\ 2));}
+\DoxyCodeLine{\textcolor{keyword}{auto}\ my\_op\ =\ fact-\/>generate(\mbox{\hyperlink{classgko_1_1matrix_1_1Identity_aa69427eb2fd05e98813ee0c2353b455b}{gko::matrix::Identity::create}}(exec,\ 2));}
 \DoxyCodeLine{std::cout\ <<\ my\_op-\/>get\_my\_parameters().my\_value;\ \ \textcolor{comment}{//\ prints\ 0}}
 
 \end{DoxyCode}
@@ -431,48 +431,11 @@ The Lin\+Op additionally provides what Enable\+Default\+Reusable\+Lin\+Op\+Facto
 \begin{DoxyNote}{Note}
 This interface is experimental. 
 \end{DoxyNote}
-\Hypertarget{group__LinOp_gaa037309884bbd0562b897cee95dd91c8}\label{group__LinOp_gaa037309884bbd0562b897cee95dd91c8} 
-\index{Linear Operators@{Linear Operators}!GKO\_FACTORY\_PARAMETER@{GKO\_FACTORY\_PARAMETER}}
-\index{GKO\_FACTORY\_PARAMETER@{GKO\_FACTORY\_PARAMETER}!Linear Operators@{Linear Operators}}
-\doxysubsubsection{\texorpdfstring{GKO\_FACTORY\_PARAMETER}{GKO\_FACTORY\_PARAMETER}}
-{\footnotesize\ttfamily \#define GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER(\begin{DoxyParamCaption}\item[{}]{\+\_\+name,  }\item[{}]{... }\end{DoxyParamCaption})}
-
-{\bfseries Value\+:}
-\begin{DoxyCode}{0}
-\DoxyCodeLine{\ \ \ \ \_name\{\_\_VA\_ARGS\_\_\};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
-\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}...\ Args>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
-\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ with\_\#\#\_name(Args\&\&...\ \_value)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ -\/>std::decay\_t<\textcolor{keyword}{decltype}(*(this-\/>self()))>\&\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
-\DoxyCodeLine{\ \ \ \ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{using\ }type\ =\ \textcolor{keyword}{decltype}(this-\/>\_name);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ this-\/>\_name\ =\ type\{std::forward<Args>(\_value)...\};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *(this-\/>self());\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
-\DoxyCodeLine{\ \ \ \ \}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
-\DoxyCodeLine{\ \ \ \ static\_assert(\textcolor{keyword}{true},\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}This\ assert\ is\ used\ to\ counter\ the\ false\ positive\ extra\ "{}}\ \(\backslash\)}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}semi-\/colon\ warnings"{}})}
-
-\end{DoxyCode}
-
-
-Creates a factory parameter in the factory parameters structure. 
-
-
-\begin{DoxyParams}{Parameters}
-{\em \+\_\+name} & name of the parameter \\
-\hline
-{\em \+\_\+\+\_\+\+VA\+\_\+\+ARGS\+\_\+\+\_\+} & default value of the parameter\\
-\hline
-\end{DoxyParams}
-\begin{DoxySeeAlso}{See also}
-\doxylink{group__LinOp_ga8e0af90ec2414b768266f77cedffc309}{GKO\+\_\+\+ENABLE\+\_\+\+LIN\+\_\+\+OP\+\_\+\+FACTORY} for more details, and usage example
-\end{DoxySeeAlso}
 \Hypertarget{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450}\label{group__LinOp_ga49d4c09c39f06b22bebbbfd1d8bfe450} 
 \index{Linear Operators@{Linear Operators}!GKO\_FACTORY\_PARAMETER\_SCALAR@{GKO\_FACTORY\_PARAMETER\_SCALAR}}
 \index{GKO\_FACTORY\_PARAMETER\_SCALAR@{GKO\_FACTORY\_PARAMETER\_SCALAR}!Linear Operators@{Linear Operators}}
 \doxysubsubsection{\texorpdfstring{GKO\_FACTORY\_PARAMETER\_SCALAR}{GKO\_FACTORY\_PARAMETER\_SCALAR}}
-{\footnotesize\ttfamily \#define GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER\+\_\+\+SCALAR(\begin{DoxyParamCaption}\item[{}]{\+\_\+name,  }\item[{}]{\+\_\+default }\end{DoxyParamCaption})~    \mbox{\hyperlink{group__LinOp_gaa037309884bbd0562b897cee95dd91c8}{GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER}}(\+\_\+name, \+\_\+default)}
+{\footnotesize\ttfamily \#define GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER\+\_\+\+SCALAR(\begin{DoxyParamCaption}\item[{}]{\+\_\+name,  }\item[{}]{\+\_\+default }\end{DoxyParamCaption})~    \mbox{\hyperlink{group__LinOp_gaa292314d27ec1fb7ad54debaa3606ea8}{GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER\+\_\+\+VECTOR}}(\+\_\+name, \+\_\+default)}
 
 
 
@@ -494,8 +457,25 @@ Scalar in this context means that the constructor for this type only takes a sin
 \index{Linear Operators@{Linear Operators}!GKO\_FACTORY\_PARAMETER\_VECTOR@{GKO\_FACTORY\_PARAMETER\_VECTOR}}
 \index{GKO\_FACTORY\_PARAMETER\_VECTOR@{GKO\_FACTORY\_PARAMETER\_VECTOR}!Linear Operators@{Linear Operators}}
 \doxysubsubsection{\texorpdfstring{GKO\_FACTORY\_PARAMETER\_VECTOR}{GKO\_FACTORY\_PARAMETER\_VECTOR}}
-{\footnotesize\ttfamily \#define GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER\+\_\+\+VECTOR(\begin{DoxyParamCaption}\item[{}]{\+\_\+name,  }\item[{}]{... }\end{DoxyParamCaption})~    \mbox{\hyperlink{group__LinOp_gaa037309884bbd0562b897cee95dd91c8}{GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER}}(\+\_\+name, \+\_\+\+\_\+\+VA\+\_\+\+ARGS\+\_\+\+\_\+)}
+{\footnotesize\ttfamily \#define GKO\+\_\+\+FACTORY\+\_\+\+PARAMETER\+\_\+\+VECTOR(\begin{DoxyParamCaption}\item[{}]{\+\_\+name,  }\item[{}]{... }\end{DoxyParamCaption})}
 
+{\bfseries Value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\ \ \ \ \_name\{\_\_VA\_ARGS\_\_\};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}...\ Args>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ with\_\#\#\_name(Args\&\&...\ \_value)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ -\/>std::decay\_t<\textcolor{keyword}{decltype}(*(this-\/>self()))>\&\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{using\ }type\ =\ \textcolor{keyword}{decltype}(this-\/>\_name);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ this-\/>\_name\ =\ type\{std::forward<Args>(\_value)...\};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *(this-\/>self());\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ static\_assert(\textcolor{keyword}{true},\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}This\ assert\ is\ used\ to\ counter\ the\ false\ positive\ extra\ "{}}\ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}semi-\/colon\ warnings"{}})}
+
+\end{DoxyCode}
 
 
 Creates a vector factory parameter in the factory parameters structure. 

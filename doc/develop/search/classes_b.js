@@ -7,14 +7,13 @@ var searchData=
   ['linop_5fdata_4',['linop_data',['../structgko_1_1log_1_1linop__data.html',1,'gko::log']]],
   ['linop_5ffactory_5fdata_5',['linop_factory_data',['../structgko_1_1log_1_1linop__factory__data.html',1,'gko::log']]],
   ['linopfactory_6',['LinOpFactory',['../classgko_1_1LinOpFactory.html',1,'gko']]],
-  ['load_5fbalance_7',['load_balance',['../classgko_1_1matrix_1_1Csr_1_1load__balance.html',1,'gko::matrix::Csr']]],
-  ['local_5fspan_8',['local_span',['../structgko_1_1local__span.html',1,'gko']]],
-  ['loggable_9',['Loggable',['../classgko_1_1log_1_1Loggable.html',1,'gko::log']]],
-  ['logged_5fdata_10',['logged_data',['../structgko_1_1log_1_1Record_1_1logged__data.html',1,'gko::log::Record']]],
-  ['logger_11',['Logger',['../classgko_1_1log_1_1Logger.html',1,'gko::log']]],
-  ['logical_5fand_12',['logical_and',['../structgko_1_1accessor_1_1logical__and.html',1,'gko::accessor']]],
-  ['logical_5fnot_13',['logical_not',['../structgko_1_1accessor_1_1logical__not.html',1,'gko::accessor']]],
-  ['logical_5for_14',['logical_or',['../structgko_1_1accessor_1_1logical__or.html',1,'gko::accessor']]],
-  ['lowertrs_15',['LowerTrs',['../classgko_1_1solver_1_1LowerTrs.html',1,'gko::solver']]],
-  ['lu_16',['Lu',['../classgko_1_1experimental_1_1factorization_1_1Lu.html',1,'gko::experimental::factorization']]]
+  ['local_5fspan_7',['local_span',['../structgko_1_1local__span.html',1,'gko']]],
+  ['loggable_8',['Loggable',['../classgko_1_1log_1_1Loggable.html',1,'gko::log']]],
+  ['logged_5fdata_9',['logged_data',['../structgko_1_1log_1_1Record_1_1logged__data.html',1,'gko::log::Record']]],
+  ['logger_10',['Logger',['../classgko_1_1log_1_1Logger.html',1,'gko::log']]],
+  ['logical_5fand_11',['logical_and',['../structgko_1_1accessor_1_1logical__and.html',1,'gko::accessor']]],
+  ['logical_5fnot_12',['logical_not',['../structgko_1_1accessor_1_1logical__not.html',1,'gko::accessor']]],
+  ['logical_5for_13',['logical_or',['../structgko_1_1accessor_1_1logical__or.html',1,'gko::accessor']]],
+  ['lowertrs_14',['LowerTrs',['../classgko_1_1solver_1_1LowerTrs.html',1,'gko::solver']]],
+  ['lu_15',['Lu',['../classgko_1_1experimental_1_1factorization_1_1Lu.html',1,'gko::experimental::factorization']]]
 ];
