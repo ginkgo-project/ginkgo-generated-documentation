@@ -28,5 +28,7 @@ var searchData=
   ['streamerror_25',['StreamError',['../classgko_1_1StreamError.html',1,'gko']]],
   ['sub_26',['sub',['../structgko_1_1accessor_1_1sub.html',1,'gko::accessor']]],
   ['summary_5fentry_27',['summary_entry',['../structgko_1_1log_1_1ProfilerHook_1_1summary__entry.html',1,'gko::log::ProfilerHook']]],
-  ['summarywriter_28',['SummaryWriter',['../classgko_1_1log_1_1ProfilerHook_1_1SummaryWriter.html',1,'gko::log::ProfilerHook']]]
+  ['summarywriter_28',['SummaryWriter',['../classgko_1_1log_1_1ProfilerHook_1_1SummaryWriter.html',1,'gko::log::ProfilerHook']]],
+  ['syclexecutor_29',['SyclExecutor',['../classgko_1_1SyclExecutor.html',1,'gko']]],
+  ['sycltimer_30',['SyclTimer',['../classgko_1_1SyclTimer.html',1,'gko']]]
 ];

@@ -61,8 +61,8 @@ struct \mbox{\hyperlink{structgko_1_1factorization_1_1ParIct_1_1parameters__type
 \Hypertarget{classgko_1_1factorization_1_1ParIct_a5dee702d8f98ad21796b7b3b31c4e435}\label{classgko_1_1factorization_1_1ParIct_a5dee702d8f98ad21796b7b3b31c4e435} 
 std\+::shared\+\_\+ptr$<$ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}} \mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{matrix\+\_\+type}} $>$ {\bfseries get\+\_\+l\+\_\+factor} () \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}
 \item 
-\Hypertarget{classgko_1_1factorization_1_1ParIct_a85cfa0a9204cc6045711017cd2d61f31}\label{classgko_1_1factorization_1_1ParIct_a85cfa0a9204cc6045711017cd2d61f31} 
-std\+::shared\+\_\+ptr$<$ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}} \mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{matrix\+\_\+type}} $>$ {\bfseries get\+\_\+lt\+\_\+factor} () \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}
+\Hypertarget{classgko_1_1factorization_1_1ParIct_ae98c019c74969a210c8269437d9e4ce5}\label{classgko_1_1factorization_1_1ParIct_ae98c019c74969a210c8269437d9e4ce5} 
+std\+::shared\+\_\+ptr$<$ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}} \mbox{\hyperlink{classgko_1_1matrix_1_1Csr}{matrix\+\_\+type}} $>$ {\bfseries get\+\_\+lh\+\_\+factor} () \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}
 \item 
 \Hypertarget{classgko_1_1factorization_1_1ParIct_afd36b3c45fdaba3470560df67936dcbc}\label{classgko_1_1factorization_1_1ParIct_afd36b3c45fdaba3470560df67936dcbc} 
 \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}} \mbox{\hyperlink{structgko_1_1factorization_1_1ParIct_1_1parameters__type}{parameters\+\_\+type}} \& {\bfseries get\+\_\+parameters} () \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}
@@ -145,13 +145,13 @@ void \mbox{\hyperlink{classgko_1_1log_1_1EnableLogging_a46d9630d014e4bb094b9e4f7
 class gko\+::factorization\+::\+Par\+Ict$<$ Value\+Type, Index\+Type $>$}
 Par\+ICT is an incomplete threshold-\/based Cholesky factorization which is computed in parallel. 
 
-$L$ is a lower triangular matrix which approximates a given symmetric positive definite matrix $A$ with $A \approx LL^T$. Here, $L$ has a sparsity pattern that is improved iteratively based on its element-\/wise magnitude. The initial sparsity pattern is chosen based on the lower triangle of $A$.
+$L$ is a lower triangular matrix which approximates a given Hermitian positive definite matrix $A$ with $A \approx LL^H$. Here, $L$ has a sparsity pattern that is improved iteratively based on its element-\/wise magnitude. The initial sparsity pattern is chosen based on the lower triangle of $A$.
 
 One iteration of the Par\+ICT algorithm consists of the following steps\+:
 
 
 \begin{DoxyEnumerate}
-\item Calculate the residual $R = A - LL^T$.
+\item Calculate the residual $R = A - LL^H$.
 \item Add new non-\/zero locations from $R$ to $L$. The new non-\/zero locations are initialized from the corresponding residual entries.
 \item Execute a fixed-\/point iteration on $L$ according to
 \end{DoxyEnumerate}
@@ -159,9 +159,9 @@ One iteration of the Par\+ICT algorithm consists of the following steps\+:
 \[
      F(L)_{ij} = \begin{cases}
        \frac{1}{l_{jj}}
-         \left( a_{ij} - \sum_{k=1}^{j-1} l_{ik} l_{jk} \right),
+         \left( a_{ij} - \sum_{k=1}^{j-1} l_{ik} l_{jk}^* \right),
          & i \neq j, \\
-       \sqrt{ a_{ij} - \sum_{k=1}^{j-1} l_{ik} l_{jk} },
+       \sqrt{ a_{ij} - \sum_{k=1}^{j-1} l_{ik} l_{jk}^* },
          & i = j.
      \end{cases}
    \]

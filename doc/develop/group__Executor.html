@@ -30,7 +30,7 @@ MathJax.Hub.Config({
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo_doc.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Ginkgo<span id="projectnumber">&#160;Generated from pipelines/3202393816 branch based on develop. Ginkgo version 2.0.0</span>
+   <div id="projectname">Ginkgo<span id="projectnumber">&#160;Generated from pipelines/3204794337 branch based on develop. Ginkgo version 2.0.0</span>
    </div>
    <div id="projectbrief">A numerical linear algebra library targeting many-core architectures</div>
   </td>
@@ -100,8 +100,8 @@ Modules</h2></td></tr>
 <tr class="memitem:group__exec__cuda" id="r_group__exec__cuda"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__exec__cuda.html">CUDA Executor</a></td></tr>
 <tr class="memdesc:group__exec__cuda"><td class="mdescLeft">&#160;</td><td class="mdescRight">A module dedicated to the implementation and usage of the CUDA executor in Ginkgo. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:group__exec__dpcpp" id="r_group__exec__dpcpp"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__exec__dpcpp.html">DPC++ Executor</a></td></tr>
-<tr class="memdesc:group__exec__dpcpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">A module dedicated to the implementation and usage of the DPC++ executor in Ginkgo. <br /></td></tr>
+<tr class="memitem:group__exec__sycl" id="r_group__exec__sycl"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__exec__sycl.html">SYCL Executor</a></td></tr>
+<tr class="memdesc:group__exec__sycl"><td class="mdescLeft">&#160;</td><td class="mdescRight">A module dedicated to the implementation and usage of the SYCL executor in Ginkgo. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:group__exec__hip" id="r_group__exec__hip"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__exec__hip.html">HIP Executor</a></td></tr>
 <tr class="memdesc:group__exec__hip"><td class="mdescLeft">&#160;</td><td class="mdescRight">A module dedicated to the implementation and usage of the HIP executor in Ginkgo. <br /></td></tr>
@@ -136,8 +136,8 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgko_1_1HipExecutor.html">gko::HipExecutor</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">This is the <a class="el" href="classgko_1_1Executor.html" title="The first step in using the Ginkgo library consists of creating an executor.">Executor</a> subclass which represents the HIP enhanced device.  <a href="classgko_1_1HipExecutor.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgko_1_1DpcppExecutor.html">gko::DpcppExecutor</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">This is the <a class="el" href="classgko_1_1Executor.html" title="The first step in using the Ginkgo library consists of creating an executor.">Executor</a> subclass which represents a DPC++ enhanced device.  <a href="classgko_1_1DpcppExecutor.html#details">More...</a><br /></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgko_1_1SyclExecutor.html">gko::SyclExecutor</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">This is the <a class="el" href="classgko_1_1Executor.html" title="The first step in using the Ginkgo library consists of creating an executor.">Executor</a> subclass which represents a SYCL enhanced device.  <a href="classgko_1_1SyclExecutor.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
@@ -154,12 +154,12 @@ Macros</h2></td></tr>
 <p>Below, we provide a brief introduction to executors in Ginkgo, how they have been implemented, how to best make use of them and how to add new executors.</p>
 <h1><a class="anchor" id="exec_1"></a>
 Executors in Ginkgo.</h1>
-<p>The first step in using the Ginkgo library consists of creating an executor. Executors are used to specify the location for the data of linear algebra objects, and to determine where the operations will be executed. Ginkgo currently supports three different executor types:</p>
+<p>The first step in using the Ginkgo library consists of creating an executor. Executors are used to specify the location for the data of linear algebra objects, and to determine where the operations will be executed. Ginkgo currently supports five different executor types:</p>
 <ul>
 <li><a class="el" href="group__exec__omp.html">OpenMP Executor</a> specifies that the data should be stored and the associated operations executed on an OpenMP-supporting device (e.g. host CPU);</li>
 <li><a class="el" href="group__exec__cuda.html">CUDA Executor</a> specifies that the data should be stored and the operations executed on the NVIDIA GPU accelerator;</li>
 <li><a class="el" href="group__exec__hip.html">HIP Executor</a> uses the HIP library to compile code for the AMD GPU accelerator;</li>
-<li><a class="el" href="group__exec__dpcpp.html">DPC++ Executor</a> uses the DPC++ compiler for any DPC++ supported hardware (e.g. Intel CPUs, GPU, FPGAs, ...);</li>
+<li><a class="el" href="group__exec__sycl.html">SYCL Executor</a> uses a SYCL compiler for any SYCL-supported hardware (e.g. Intel CPUs, GPU, FPGAs, ...);</li>
 <li><a class="el" href="group__exec__ref.html">Reference Executor</a> executes a non-optimized reference implementation, which can be used to debug the library. </li>
 </ul>
 <h2 class="groupheader">Macro Definition Documentation</h2>
@@ -307,7 +307,7 @@ Example</h2>
 <div class="line">    <span class="keyword">auto</span> omp = OmpExecutor::create();</div>
 <div class="line">    <span class="keyword">auto</span> cuda = CudaExecutor::create(0, omp);</div>
 <div class="line">    <span class="keyword">auto</span> hip = HipExecutor::create(0, omp);</div>
-<div class="line">    <span class="keyword">auto</span> dpcpp = DpcppExecutor::create(0, omp);</div>
+<div class="line">    <span class="keyword">auto</span> sycl = SyclExecutor::create(0, omp);</div>
 <div class="line">    <span class="keyword">auto</span> ref = ReferenceExecutor::create();</div>
 <div class="line"> </div>
 <div class="line">    <span class="comment">// create the operation</span></div>
@@ -316,7 +316,7 @@ Example</h2>
 <div class="line">    omp-&gt;run(op);  <span class="comment">// run omp kernel</span></div>
 <div class="line">    cuda-&gt;run(op);  <span class="comment">// run cuda kernel</span></div>
 <div class="line">    hip-&gt;run(op);  <span class="comment">// run hip kernel</span></div>
-<div class="line">    dpcpp-&gt;run(op);  <span class="comment">// run DPC++ kernel</span></div>
+<div class="line">    sycl-&gt;run(op);  <span class="comment">// run sycl kernel</span></div>
 <div class="line">    ref-&gt;run(op);  <span class="comment">// run reference kernel</span></div>
 <div class="line">}</div>
 <div class="ttc" id="agroup__Executor_html_ga7f2c119ff9f4f51c7f8e2d5dbbbbd044"><div class="ttname"><a href="group__Executor.html#ga7f2c119ff9f4f51c7f8e2d5dbbbbd044">GKO_REGISTER_OPERATION</a></div><div class="ttdeci">#define GKO_REGISTER_OPERATION(_name, _kernel)</div><div class="ttdoc">Binds a set of device-specific kernels to an Operation.</div><div class="ttdef"><b>Definition</b> executor.hpp:369</div></div>

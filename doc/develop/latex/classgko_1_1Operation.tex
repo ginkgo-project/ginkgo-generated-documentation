@@ -31,8 +31,8 @@ Inheritance diagram for gko\+::Operation\+:
 \Hypertarget{classgko_1_1Operation_aaf3b457bd9522005e230b557882b1615}\label{classgko_1_1Operation_aaf3b457bd9522005e230b557882b1615} 
 \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{virtual}} \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{void}} {\bfseries run} (std\+::shared\+\_\+ptr$<$ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}} \mbox{\hyperlink{classgko_1_1HipExecutor}{Hip\+Executor}} $>$) \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}
 \item 
-\Hypertarget{classgko_1_1Operation_aedeae9ad780ef795586b28bc465cea1c}\label{classgko_1_1Operation_aedeae9ad780ef795586b28bc465cea1c} 
-\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{virtual}} \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{void}} {\bfseries run} (std\+::shared\+\_\+ptr$<$ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}} \mbox{\hyperlink{classgko_1_1DpcppExecutor}{Dpcpp\+Executor}} $>$) \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}
+\Hypertarget{classgko_1_1Operation_a87a390462279d56249ac7162d8b6175b}\label{classgko_1_1Operation_a87a390462279d56249ac7162d8b6175b} 
+\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{virtual}} \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{void}} {\bfseries run} (std\+::shared\+\_\+ptr$<$ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}} \mbox{\hyperlink{classgko_1_1SyclExecutor}{Sycl\+Executor}} $>$) \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}
 \item 
 \Hypertarget{classgko_1_1Operation_aa09b89cdd9526e2654aedb5b83b8b5ef}\label{classgko_1_1Operation_aa09b89cdd9526e2654aedb5b83b8b5ef} 
 \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{virtual}} \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{void}} {\bfseries run} (std\+::shared\+\_\+ptr$<$ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}} \mbox{\hyperlink{classgko_1_1CudaExecutor}{Cuda\+Executor}} $>$) \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}}
@@ -71,8 +71,8 @@ One possible implementation would be to use RTTI to find the dynamic type of the
 \DoxyCodeLine{\ \ \ \ \textcolor{keywordtype}{void}\ run(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1HipExecutor}{gko::HipExecutor}}\ *exec)\textcolor{keyword}{\ const\ override}}
 \DoxyCodeLine{\textcolor{keyword}{\ \ \ \ }\{\ os\_\ <<\ \textcolor{stringliteral}{"{}HIP("{}}\ <<\ exec-\/>\mbox{\hyperlink{classgko_1_1HipExecutor_a37a35665c3983e56105c6acea9de73c6}{get\_device\_id}}()\ <<\ \textcolor{stringliteral}{"{})"{}};\ \}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\ \ \ \ \textcolor{keywordtype}{void}\ run(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1DpcppExecutor}{gko::DpcppExecutor}}\ *exec)\textcolor{keyword}{\ const\ override}}
-\DoxyCodeLine{\textcolor{keyword}{\ \ \ \ }\{\ os\_\ <<\ \textcolor{stringliteral}{"{}DPC++("{}}\ <<\ exec-\/>\mbox{\hyperlink{classgko_1_1DpcppExecutor_aefdd7095f2d18ff8e4ab8354006f305b}{get\_device\_id}}()\ <<\ \textcolor{stringliteral}{"{})"{}};\ \}}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordtype}{void}\ run(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1SyclExecutor}{gko::SyclExecutor}}\ *exec)\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{\textcolor{keyword}{\ \ \ \ }\{\ os\_\ <<\ \textcolor{stringliteral}{"{}SYCL("{}}\ <<\ exec-\/>\mbox{\hyperlink{classgko_1_1SyclExecutor_a2ee0358908fdd7fe6501de308afa4484}{get\_device\_id}}()\ <<\ \textcolor{stringliteral}{"{})"{}};\ \}}
 \DoxyCodeLine{}
 \DoxyCodeLine{\ \ \ \ \textcolor{keywordtype}{void}\ run(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1ReferenceExecutor}{gko::ReferenceExecutor}}\ *)\textcolor{keyword}{\ const\ override}}
 \DoxyCodeLine{\textcolor{keyword}{\ \ \ \ }\{\ os\_\ <<\ \textcolor{stringliteral}{"{}Reference\ CPU"{}};\ \}}
@@ -106,7 +106,7 @@ Now it is possible to write the following code\+:
 \DoxyCodeLine{std::cout\ <<\ *omp\ <<\ std::endl}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ *\mbox{\hyperlink{classgko_1_1CudaExecutor_aa8c745d0fa02e0796d495d510c40bc76}{gko::CudaExecutor::create}}(0,\ omp)\ <<\ std::endl}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ *gko::HipExecutor::create(0,\ omp)\ <<\ std::endl}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ *\mbox{\hyperlink{classgko_1_1DpcppExecutor_a3e5ed746aa00240f21de07791765270f}{gko::DpcppExecutor::create}}(0,\ omp)\ <<\ std::endl}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ *\mbox{\hyperlink{classgko_1_1SyclExecutor_a67ee57353a545af2b603da281f028e07}{gko::SyclExecutor::create}}(0,\ omp)\ <<\ std::endl}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ <<\ *\mbox{\hyperlink{classgko_1_1ReferenceExecutor_a8d1589ec28d78a8376d332e20a9a5ba3}{gko::ReferenceExecutor::create}}()\ <<\ std::endl;}
 
 \end{DoxyCode}
@@ -119,13 +119,13 @@ which produces the expected output\+:
 \DoxyCodeLine{\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{OMP}}}
 \DoxyCodeLine{\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{CUDA}}(0)}
 \DoxyCodeLine{\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{HIP}}(0)}
-\DoxyCodeLine{\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{DPC}}++(0)}
+\DoxyCodeLine{\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{SYCL}}(0)}
 \DoxyCodeLine{\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{Reference}}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{CPU}}}
 
 \end{DoxyCode}
 
 
-One might feel that this code is too complicated for such a simple task. Luckily, there is an overload of the \doxylink{classgko_1_1Executor_a1de8e2668b76e66690acf5eef9e8324d}{Executor\+::run()} method, which is designed to facilitate writing simple operations like this one. The method takes four closures as input\+: one which is run for OMP, one for CUDA executors, one for HIP executors, and the last one for DPC++ executors. Using this method, there is no need to implement an \doxylink{classgko_1_1Operation}{Operation} subclass\+:
+One might feel that this code is too complicated for such a simple task. Luckily, there is an overload of the \doxylink{classgko_1_1Executor_a1de8e2668b76e66690acf5eef9e8324d}{Executor\+::run()} method, which is designed to facilitate writing simple operations like this one. The method takes four closures as input\+: one which is run for OMP, one for CUDA executors, one for HIP executors, and the last one for SYCL executors. Using this method, there is no need to implement an \doxylink{classgko_1_1Operation}{Operation} subclass\+:
 
 
 \begin{DoxyCode}{0}
@@ -140,9 +140,9 @@ One might feel that this code is too complicated for such a simple task. Luckily
 \DoxyCodeLine{\ \ \ \ \ \ \ \ [\&]()\ \{\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{os}}\ <<\ \textcolor{stringliteral}{"{}HIP("{}}\ \ \ \ \textcolor{comment}{//\ HIP\ closure}}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{keyword}{static\_cast<}\mbox{\hyperlink{classgko_1_1HipExecutor}{gko::HipExecutor}}\&\textcolor{keyword}{>}(exec)}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .get\_device\_id()}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{})"{}};\ \});}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ [\&]()\ \{\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{os}}\ <<\ \textcolor{stringliteral}{"{}DPC++("{}}\ \ \ \ \textcolor{comment}{//\ DPC++\ closure}}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{keyword}{static\_cast<}\mbox{\hyperlink{classgko_1_1DpcppExecutor}{gko::DpcppExecutor}}\&\textcolor{keyword}{>}(exec)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{})"{}};\ \},}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ [\&]()\ \{\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{os}}\ <<\ \textcolor{stringliteral}{"{}SYCL("{}}\ \ \ \ \textcolor{comment}{//\ SYCL\ closure}}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{keyword}{static\_cast<}\mbox{\hyperlink{classgko_1_1SyclExecutor}{gko::SyclExecutor}}\&\textcolor{keyword}{>}(exec)}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .get\_device\_id()}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{})"{}};\ \});}
 \DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{os}};}

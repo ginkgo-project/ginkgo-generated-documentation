@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['wait_0',['wait',['../classgko_1_1mpi_1_1request.html#a3848d95c69ccc373b74b8632d33559a7',1,'gko::mpi::request::wait()'],['../classgko_1_1Timer.html#a895f02685ba5da78e8cceef4246fd399',1,'gko::Timer::wait()'],['../classgko_1_1CpuTimer.html#acf1d0af0c06e29c54b6e4b3b88839a63',1,'gko::CpuTimer::wait()'],['../classgko_1_1CudaTimer.html#a9b555245710892bad0ec3c092255530a',1,'gko::CudaTimer::wait()'],['../classgko_1_1HipTimer.html#a015ae24012216bb2ac53aab461590e08',1,'gko::HipTimer::wait()'],['../classgko_1_1DpcppTimer.html#aea1f314a29fecb8bd45c0ea4a0a17dc9',1,'gko::DpcppTimer::wait()']]],
+  ['wait_0',['wait',['../classgko_1_1mpi_1_1request.html#a3848d95c69ccc373b74b8632d33559a7',1,'gko::mpi::request::wait()'],['../classgko_1_1Timer.html#a895f02685ba5da78e8cceef4246fd399',1,'gko::Timer::wait()'],['../classgko_1_1CpuTimer.html#acf1d0af0c06e29c54b6e4b3b88839a63',1,'gko::CpuTimer::wait()'],['../classgko_1_1CudaTimer.html#a9b555245710892bad0ec3c092255530a',1,'gko::CudaTimer::wait()'],['../classgko_1_1HipTimer.html#a015ae24012216bb2ac53aab461590e08',1,'gko::HipTimer::wait()'],['../classgko_1_1SyclTimer.html#a3f2ff79853afe157a89cee6882b9dd7c',1,'gko::SyclTimer::wait()']]],
   ['wait_5fall_1',['wait_all',['../namespacegko_1_1mpi.html#ae7dc32ee47a148039fe08bb0e913d005',1,'gko::mpi']]],
   ['wait_5fand_5faccumulate_2',['wait_and_accumulate',['../classgko_1_1distributed_1_1RowScatterer.html#a0c7369ae04f51fbc45734ed677f0c1ad',1,'gko::distributed::RowScatterer']]],
   ['warnings_3',['Warnings',['../contributing_guidelines.html#autotoc_md81',1,'']]],

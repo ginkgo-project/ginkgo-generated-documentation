@@ -18,8 +18,8 @@ Collaboration diagram for Executors\+:
 \item 
 \mbox{\hyperlink{group__exec__cuda}{CUDA Executor}}
 \begin{DoxyCompactList}\small\item\em A module dedicated to the implementation and usage of the CUDA executor in Ginkgo. \end{DoxyCompactList}\item 
-\mbox{\hyperlink{group__exec__dpcpp}{DPC++ Executor}}
-\begin{DoxyCompactList}\small\item\em A module dedicated to the implementation and usage of the DPC++ executor in Ginkgo. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{group__exec__sycl}{SYCL Executor}}
+\begin{DoxyCompactList}\small\item\em A module dedicated to the implementation and usage of the SYCL executor in Ginkgo. \end{DoxyCompactList}\item 
 \mbox{\hyperlink{group__exec__hip}{HIP Executor}}
 \begin{DoxyCompactList}\small\item\em A module dedicated to the implementation and usage of the HIP executor in Ginkgo. \end{DoxyCompactList}\item 
 \mbox{\hyperlink{group__exec__omp}{Open\+MP Executor}}
@@ -43,8 +43,8 @@ class \mbox{\hyperlink{classgko_1_1CudaExecutor}{gko\+::\+Cuda\+Executor}}
 \begin{DoxyCompactList}\small\item\em This is the \doxylink{classgko_1_1Executor}{Executor} subclass which represents the CUDA device. \end{DoxyCompactList}\item 
 class \mbox{\hyperlink{classgko_1_1HipExecutor}{gko\+::\+Hip\+Executor}}
 \begin{DoxyCompactList}\small\item\em This is the \doxylink{classgko_1_1Executor}{Executor} subclass which represents the HIP enhanced device. \end{DoxyCompactList}\item 
-class \mbox{\hyperlink{classgko_1_1DpcppExecutor}{gko\+::\+Dpcpp\+Executor}}
-\begin{DoxyCompactList}\small\item\em This is the \doxylink{classgko_1_1Executor}{Executor} subclass which represents a DPC++ enhanced device. \end{DoxyCompactList}\end{DoxyCompactItemize}
+class \mbox{\hyperlink{classgko_1_1SyclExecutor}{gko\+::\+Sycl\+Executor}}
+\begin{DoxyCompactList}\small\item\em This is the \doxylink{classgko_1_1Executor}{Executor} subclass which represents a SYCL enhanced device. \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Macros}
 \begin{DoxyCompactItemize}
 \item 
@@ -58,14 +58,14 @@ class \mbox{\hyperlink{classgko_1_1DpcppExecutor}{gko\+::\+Dpcpp\+Executor}}
 A module dedicated to the implementation and usage of the executors in Ginkgo. 
 
 Below, we provide a brief introduction to executors in Ginkgo, how they have been implemented, how to best make use of them and how to add new executors.\hypertarget{group__Executor_exec_1}{}\doxysubsection{\texorpdfstring{Executors in Ginkgo.}{Executors in Ginkgo.}}\label{group__Executor_exec_1}
-The first step in using the Ginkgo library consists of creating an executor. Executors are used to specify the location for the data of linear algebra objects, and to determine where the operations will be executed. Ginkgo currently supports three different executor types\+:
+The first step in using the Ginkgo library consists of creating an executor. Executors are used to specify the location for the data of linear algebra objects, and to determine where the operations will be executed. Ginkgo currently supports five different executor types\+:
 
 
 \begin{DoxyItemize}
 \item \doxylink{group__exec__omp}{Open\+MP Executor} specifies that the data should be stored and the associated operations executed on an Open\+MP-\/supporting device (e.\+g. host CPU);
 \item \doxylink{group__exec__cuda}{CUDA Executor} specifies that the data should be stored and the operations executed on the NVIDIA GPU accelerator;
 \item \doxylink{group__exec__hip}{HIP Executor} uses the HIP library to compile code for the AMD GPU accelerator;
-\item \doxylink{group__exec__dpcpp}{DPC++ Executor} uses the DPC++ compiler for any DPC++ supported hardware (e.\+g. Intel CPUs, GPU, FPGAs, ...);
+\item \doxylink{group__exec__sycl}{SYCL Executor} uses a SYCL compiler for any SYCL-\/supported hardware (e.\+g. Intel CPUs, GPU, FPGAs, ...);
 \item \doxylink{group__exec__ref}{Reference Executor} executes a non-\/optimized reference implementation, which can be used to debug the library. 
 \end{DoxyItemize}
 
@@ -187,7 +187,7 @@ The kernels used to bind the operation are searched in {\ttfamily kernels\+::\+D
 \DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ omp\ =\ OmpExecutor::create();}
 \DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ cuda\ =\ CudaExecutor::create(0,\ omp);}
 \DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ hip\ =\ HipExecutor::create(0,\ omp);}
-\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ dpcpp\ =\ DpcppExecutor::create(0,\ omp);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ sycl\ =\ SyclExecutor::create(0,\ omp);}
 \DoxyCodeLine{\ \ \ \ \textcolor{keyword}{auto}\ ref\ =\ ReferenceExecutor::create();}
 \DoxyCodeLine{}
 \DoxyCodeLine{\ \ \ \ \textcolor{comment}{//\ create\ the\ operation}}
@@ -196,13 +196,13 @@ The kernels used to bind the operation are searched in {\ttfamily kernels\+::\+D
 \DoxyCodeLine{\ \ \ \ omp-\/>run(op);\ \ \textcolor{comment}{//\ run\ omp\ kernel}}
 \DoxyCodeLine{\ \ \ \ cuda-\/>run(op);\ \ \textcolor{comment}{//\ run\ cuda\ kernel}}
 \DoxyCodeLine{\ \ \ \ hip-\/>run(op);\ \ \textcolor{comment}{//\ run\ hip\ kernel}}
-\DoxyCodeLine{\ \ \ \ dpcpp-\/>run(op);\ \ \textcolor{comment}{//\ run\ DPC++\ kernel}}
+\DoxyCodeLine{\ \ \ \ sycl-\/>run(op);\ \ \textcolor{comment}{//\ run\ sycl\ kernel}}
 \DoxyCodeLine{\ \ \ \ ref-\/>run(op);\ \ \textcolor{comment}{//\ run\ reference\ kernel}}
 \DoxyCodeLine{\}}
 
 \end{DoxyCode}
  \input{group__exec__cuda}
-\input{group__exec__dpcpp}
+\input{group__exec__sycl}
 \input{group__exec__hip}
 \input{group__exec__omp}
 \input{group__exec__ref}

@@ -6,7 +6,7 @@ var searchData=
   ['parict_3',['ParIct',['../classgko_1_1factorization_1_1ParIct.html',1,'gko::factorization']]],
   ['parilu_4',['ParIlu',['../classgko_1_1factorization_1_1ParIlu.html',1,'gko::factorization']]],
   ['parilut_5',['ParIlut',['../classgko_1_1factorization_1_1ParIlut.html',1,'gko::factorization']]],
-  ['partition_6',['Partition',['../classgko_1_1distributed_1_1Partition.html',1,'gko::distributed']]],
+  ['partition_6',['partition',['../classgko_1_1distributed_1_1partition.html',1,'gko::distributed']]],
   ['performancehint_7',['PerformanceHint',['../classgko_1_1log_1_1PerformanceHint.html',1,'gko::log']]],
   ['permutable_8',['Permutable',['../classgko_1_1Permutable.html',1,'gko']]],
   ['permutable_3c_20int32_20_3e_9',['Permutable&lt; int32 &gt;',['../classgko_1_1Permutable.html',1,'gko']]],

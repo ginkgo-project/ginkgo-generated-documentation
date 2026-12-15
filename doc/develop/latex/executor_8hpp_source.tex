@@ -42,17 +42,17 @@
 \DoxyCodeLine{00049\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
 \DoxyCodeLine{00050\ }
 \DoxyCodeLine{00051\ }
-\DoxyCodeLine{00056\ \textcolor{keyword}{enum\ class}\ dpcpp\_queue\_property\ \{}
+\DoxyCodeLine{00056\ \textcolor{keyword}{enum\ class}\ sycl\_queue\_property\ \{}
 \DoxyCodeLine{00060\ \ \ \ \ in\_order\ =\ 1,}
 \DoxyCodeLine{00061\ }
 \DoxyCodeLine{00065\ \ \ \ \ enable\_profiling\ =\ 2}
 \DoxyCodeLine{00066\ \};}
 \DoxyCodeLine{00067\ }
-\DoxyCodeLine{00068\ GKO\_ATTRIBUTES\ GKO\_INLINE\ dpcpp\_queue\_property\ operator|(dpcpp\_queue\_property\ a,}
-\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ dpcpp\_queue\_property\ b)}
+\DoxyCodeLine{00068\ GKO\_ATTRIBUTES\ GKO\_INLINE\ sycl\_queue\_property\ operator|(sycl\_queue\_property\ a,}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ sycl\_queue\_property\ b)}
 \DoxyCodeLine{00070\ \{}
-\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}dpcpp\_queue\_property\textcolor{keyword}{>}(\textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(a)\ |}
-\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(b));}
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}sycl\_queue\_property\textcolor{keyword}{>}(\textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(a)\ |}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(b));}
 \DoxyCodeLine{00073\ \}}
 \DoxyCodeLine{00074\ }
 \DoxyCodeLine{00075\ }
@@ -123,7 +123,7 @@
 \DoxyCodeLine{00273\ \ \ \ \ \ \ \ \ op\_(exec);}
 \DoxyCodeLine{00274\ \ \ \ \ \}}
 \DoxyCodeLine{00275\ }
-\DoxyCodeLine{00276\ \ \ \ \ \textcolor{keywordtype}{void}\ run(std::shared\_ptr<const\ DpcppExecutor>\ exec)\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{00276\ \ \ \ \ \textcolor{keywordtype}{void}\ run(std::shared\_ptr<const\ SyclExecutor>\ exec)\textcolor{keyword}{\ const\ override}}
 \DoxyCodeLine{00277\ \textcolor{keyword}{\ \ \ \ }\{}
 \DoxyCodeLine{00278\ \ \ \ \ \ \ \ \ op\_(exec);}
 \DoxyCodeLine{00279\ \ \ \ \ \}}
@@ -145,61 +145,61 @@
 \DoxyCodeLine{00295\ \}\ \ \textcolor{comment}{//\ namespace\ detail}}
 \DoxyCodeLine{00296\ }
 \DoxyCodeLine{00297\ }
-\DoxyCodeLine{00369\ \textcolor{preprocessor}{\#define\ GKO\_REGISTER\_OPERATION(\_name,\ \_kernel)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00370\ \textcolor{preprocessor}{\ \ \ \ template\ <typename...\ Args>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00371\ \textcolor{preprocessor}{\ \ \ \ auto\ make\_\#\#\_name(Args\&\&...\ args)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00372\ \textcolor{preprocessor}{\ \ \ \ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00373\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ return\ ::gko::detail::make\_register\_operation(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00374\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \#\_kernel,\ [\&args...](auto\ exec)\ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00375\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ using\ exec\_type\ =\ decltype(exec);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00376\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ if\ constexpr\ (std::is\_same<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00377\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec\_type,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00378\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00379\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ const\ ::gko::ReferenceExecutor>>::\ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00380\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ value)\ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00381\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ::gko::kernels::reference::\_kernel(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00382\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::dynamic\_pointer\_cast<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00383\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ const\ ::gko::ReferenceExecutor>(exec),\ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00384\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::forward<Args>(args)...);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00385\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ else\ if\ constexpr\ (\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00386\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::is\_same<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00387\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec\_type,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00388\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ ::gko::OmpExecutor>>::value)\ \{\ \ \ \(\backslash\)}}
-\DoxyCodeLine{00389\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ::gko::kernels::omp::\_kernel(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00390\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::dynamic\_pointer\_cast<const\ ::gko::OmpExecutor>(\ \ \ \(\backslash\)}}
-\DoxyCodeLine{00391\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec),\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00392\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::forward<Args>(args)...);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00393\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ else\ if\ constexpr\ (\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00394\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::is\_same<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00395\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec\_type,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00396\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ ::gko::CudaExecutor>>::value)\ \{\ \ \(\backslash\)}}
-\DoxyCodeLine{00397\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ::gko::kernels::cuda::\_kernel(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00398\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::dynamic\_pointer\_cast<const\ ::gko::CudaExecutor>(\ \ \(\backslash\)}}
-\DoxyCodeLine{00399\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec),\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00400\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::forward<Args>(args)...);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00401\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ else\ if\ constexpr\ (\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00402\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::is\_same<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00403\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec\_type,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00404\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ ::gko::HipExecutor>>::value)\ \{\ \ \ \(\backslash\)}}
-\DoxyCodeLine{00405\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ::gko::kernels::hip::\_kernel(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00406\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::dynamic\_pointer\_cast<const\ ::gko::HipExecutor>(\ \ \ \(\backslash\)}}
-\DoxyCodeLine{00407\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec),\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00408\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::forward<Args>(args)...);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00409\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ else\ if\ constexpr\ (\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00410\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::is\_same<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00411\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec\_type,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00412\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ ::gko::DpcppExecutor>>::value)\ \{\ \(\backslash\)}}
-\DoxyCodeLine{00413\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ::gko::kernels::dpcpp::\_kernel(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00414\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::dynamic\_pointer\_cast<const\ ::gko::DpcppExecutor>(\ \(\backslash\)}}
-\DoxyCodeLine{00415\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec),\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00416\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::forward<Args>(args)...);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00417\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ else\ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00418\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ GKO\_NOT\_IMPLEMENTED;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00419\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00420\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \});\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00421\ \textcolor{preprocessor}{\ \ \ \ \}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00422\ \textcolor{preprocessor}{\ \ \ \ static\_assert(true,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
-\DoxyCodeLine{00423\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ "{}This\ assert\ is\ used\ to\ counter\ the\ false\ positive\ extra\ "{}\ \ \ \(\backslash\)}}
+\DoxyCodeLine{00369\ \textcolor{preprocessor}{\#define\ GKO\_REGISTER\_OPERATION(\_name,\ \_kernel)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00370\ \textcolor{preprocessor}{\ \ \ \ template\ <typename...\ Args>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00371\ \textcolor{preprocessor}{\ \ \ \ auto\ make\_\#\#\_name(Args\&\&...\ args)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00372\ \textcolor{preprocessor}{\ \ \ \ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00373\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ return\ ::gko::detail::make\_register\_operation(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00374\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \#\_kernel,\ [\&args...](auto\ exec)\ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00375\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ using\ exec\_type\ =\ decltype(exec);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00376\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ if\ constexpr\ (std::is\_same<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00377\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec\_type,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00378\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00379\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ const\ ::gko::ReferenceExecutor>>::\ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00380\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ value)\ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00381\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ::gko::kernels::reference::\_kernel(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00382\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::dynamic\_pointer\_cast<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00383\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ const\ ::gko::ReferenceExecutor>(exec),\ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00384\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::forward<Args>(args)...);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00385\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ else\ if\ constexpr\ (\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00386\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::is\_same<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00387\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec\_type,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00388\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ ::gko::OmpExecutor>>::value)\ \{\ \ \(\backslash\)}}
+\DoxyCodeLine{00389\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ::gko::kernels::omp::\_kernel(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00390\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::dynamic\_pointer\_cast<const\ ::gko::OmpExecutor>(\ \ \(\backslash\)}}
+\DoxyCodeLine{00391\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec),\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00392\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::forward<Args>(args)...);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00393\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ else\ if\ constexpr\ (\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00394\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::is\_same<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00395\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec\_type,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00396\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ ::gko::CudaExecutor>>::value)\ \{\ \(\backslash\)}}
+\DoxyCodeLine{00397\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ::gko::kernels::cuda::\_kernel(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00398\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::dynamic\_pointer\_cast<const\ ::gko::CudaExecutor>(\ \(\backslash\)}}
+\DoxyCodeLine{00399\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec),\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00400\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::forward<Args>(args)...);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00401\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ else\ if\ constexpr\ (\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00402\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::is\_same<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00403\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec\_type,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00404\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ ::gko::HipExecutor>>::value)\ \{\ \ \(\backslash\)}}
+\DoxyCodeLine{00405\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ::gko::kernels::hip::\_kernel(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00406\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::dynamic\_pointer\_cast<const\ ::gko::HipExecutor>(\ \ \(\backslash\)}}
+\DoxyCodeLine{00407\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec),\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00408\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::forward<Args>(args)...);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00409\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ else\ if\ constexpr\ (\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00410\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::is\_same<\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00411\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec\_type,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00412\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::shared\_ptr<const\ ::gko::SyclExecutor>>::value)\ \{\ \(\backslash\)}}
+\DoxyCodeLine{00413\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ::gko::kernels::dpcpp::\_kernel(\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00414\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::dynamic\_pointer\_cast<const\ ::gko::SyclExecutor>(\ \(\backslash\)}}
+\DoxyCodeLine{00415\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ exec),\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00416\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::forward<Args>(args)...);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00417\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ else\ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00418\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ GKO\_NOT\_IMPLEMENTED;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00419\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00420\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \});\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00421\ \textcolor{preprocessor}{\ \ \ \ \}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00422\ \textcolor{preprocessor}{\ \ \ \ static\_assert(true,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00423\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ "{}This\ assert\ is\ used\ to\ counter\ the\ false\ positive\ extra\ "{}\ \ \(\backslash\)}}
 \DoxyCodeLine{00424\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ "{}semi-\/colon\ warnings"{})}}
 \DoxyCodeLine{00425\ }
 \DoxyCodeLine{00426\ }
@@ -458,7 +458,7 @@
 \DoxyCodeLine{01075\ \ \ \ \ \ \ \ \ \ \ \ \ op\_hip\_();}
 \DoxyCodeLine{01076\ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{01077\ }
-\DoxyCodeLine{01078\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ run(std::shared\_ptr<const\ DpcppExecutor>)\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{01078\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ run(std::shared\_ptr<const\ SyclExecutor>)\textcolor{keyword}{\ const\ override}}
 \DoxyCodeLine{01079\ \textcolor{keyword}{\ \ \ \ \ \ \ \ }\{}
 \DoxyCodeLine{01080\ \ \ \ \ \ \ \ \ \ \ \ \ op\_dpcpp\_();}
 \DoxyCodeLine{01081\ \ \ \ \ \ \ \ \ \}}
@@ -527,7 +527,7 @@
 \DoxyCodeLine{01162\ \ \ \ \ \textcolor{comment}{//\ full\ name}}
 \DoxyCodeLine{01163\ \ \ \ \ \textcolor{keyword}{friend}\ class\ ::gko::OmpExecutor;}
 \DoxyCodeLine{01164\ \ \ \ \ \textcolor{keyword}{friend}\ class\ ::gko::HipExecutor;}
-\DoxyCodeLine{01165\ \ \ \ \ \textcolor{keyword}{friend}\ class\ ::gko::DpcppExecutor;}
+\DoxyCodeLine{01165\ \ \ \ \ \textcolor{keyword}{friend}\ class\ ::gko::SyclExecutor;}
 \DoxyCodeLine{01166\ \ \ \ \ \textcolor{keyword}{friend}\ class\ ::gko::CudaExecutor;}
 \DoxyCodeLine{01167\ \ \ \ \ \textcolor{keyword}{friend}\ class\ ::gko::ReferenceExecutor;}
 \DoxyCodeLine{01168\ }
@@ -644,7 +644,7 @@
 \DoxyCodeLine{01289\ }
 \DoxyCodeLine{01290\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(\mbox{\hyperlink{classgko_1_1CudaExecutor}{CudaExecutor}},\ \textcolor{keyword}{false});}
 \DoxyCodeLine{01291\ }
-\DoxyCodeLine{01292\ \ \ \ \ \textcolor{keywordtype}{bool}\ verify\_memory\_to(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1DpcppExecutor}{DpcppExecutor}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{dest\_exec}})\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{01292\ \ \ \ \ \textcolor{keywordtype}{bool}\ verify\_memory\_to(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgko_1_1SyclExecutor}{SyclExecutor}}*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{dest\_exec}})\ \textcolor{keyword}{const\ override};}
 \DoxyCodeLine{01293\ }
 \DoxyCodeLine{01294\ \ \ \ \ std::shared\_ptr<CpuAllocatorBase>\ alloc\_;}
 \DoxyCodeLine{01295\ \};}
@@ -710,7 +710,7 @@
 \DoxyCodeLine{01366\ }
 \DoxyCodeLine{01367\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(OmpExecutor,\ \textcolor{keyword}{false});}
 \DoxyCodeLine{01368\ }
-\DoxyCodeLine{01369\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(DpcppExecutor,\ \textcolor{keyword}{false});}
+\DoxyCodeLine{01369\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(SyclExecutor,\ \textcolor{keyword}{false});}
 \DoxyCodeLine{01370\ }
 \DoxyCodeLine{01371\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(CudaExecutor,\ \textcolor{keyword}{false});}
 \DoxyCodeLine{01372\ }
@@ -829,7 +829,7 @@
 \DoxyCodeLine{01543\ }
 \DoxyCodeLine{01544\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(ReferenceExecutor,\ \textcolor{keyword}{false});}
 \DoxyCodeLine{01545\ }
-\DoxyCodeLine{01546\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(DpcppExecutor,\ \textcolor{keyword}{false});}
+\DoxyCodeLine{01546\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(SyclExecutor,\ \textcolor{keyword}{false});}
 \DoxyCodeLine{01547\ }
 \DoxyCodeLine{01548\ \ \ \ \ \textcolor{keywordtype}{bool}\ verify\_memory\_to(\textcolor{keyword}{const}\ HipExecutor*\ \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{dest\_exec}})\ \textcolor{keyword}{const\ override};}
 \DoxyCodeLine{01549\ }
@@ -953,7 +953,7 @@
 \DoxyCodeLine{01707\ }
 \DoxyCodeLine{01708\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(ReferenceExecutor,\ \textcolor{keyword}{false});}
 \DoxyCodeLine{01709\ }
-\DoxyCodeLine{01710\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(DpcppExecutor,\ \textcolor{keyword}{false});}
+\DoxyCodeLine{01710\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(SyclExecutor,\ \textcolor{keyword}{false});}
 \DoxyCodeLine{01711\ }
 \DoxyCodeLine{01712\ \ \ \ \ \textcolor{keywordtype}{bool}\ verify\_memory\_to(\textcolor{keyword}{const}\ CudaExecutor*\ dest\_exec)\ \textcolor{keyword}{const\ override};}
 \DoxyCodeLine{01713\ }
@@ -980,19 +980,19 @@
 \DoxyCodeLine{01734\ \}\ \ \textcolor{comment}{//\ namespace\ kernels}}
 \DoxyCodeLine{01735\ }
 \DoxyCodeLine{01736\ }
-\DoxyCodeLine{01743\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1DpcppExecutor}{DpcppExecutor}}\ :\ \textcolor{keyword}{public}\ detail::ExecutorBase<DpcppExecutor>,}
-\DoxyCodeLine{01744\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{public}\ std::enable\_shared\_from\_this<DpcppExecutor>\ \{}
-\DoxyCodeLine{01745\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }detail::ExecutorBase<\mbox{\hyperlink{classgko_1_1DpcppExecutor}{DpcppExecutor}}>;}
+\DoxyCodeLine{01743\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgko_1_1SyclExecutor}{SyclExecutor}}\ :\ \textcolor{keyword}{public}\ detail::ExecutorBase<SyclExecutor>,}
+\DoxyCodeLine{01744\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{public}\ std::enable\_shared\_from\_this<SyclExecutor>\ \{}
+\DoxyCodeLine{01745\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }detail::ExecutorBase<\mbox{\hyperlink{classgko_1_1SyclExecutor}{SyclExecutor}}>;}
 \DoxyCodeLine{01746\ }
 \DoxyCodeLine{01747\ \textcolor{keyword}{public}:}
 \DoxyCodeLine{01748\ \ \ \ \ \textcolor{keyword}{using\ }Executor::run;}
 \DoxyCodeLine{01749\ }
-\DoxyCodeLine{01762\ \ \ \ \ \textcolor{keyword}{static}\ std::shared\_ptr<DpcppExecutor>\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_a3e5ed746aa00240f21de07791765270f}{create}}(}
+\DoxyCodeLine{01762\ \ \ \ \ \textcolor{keyword}{static}\ std::shared\_ptr<SyclExecutor>\ \mbox{\hyperlink{classgko_1_1SyclExecutor_a67ee57353a545af2b603da281f028e07}{create}}(}
 \DoxyCodeLine{01763\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ device\_id,\ std::shared\_ptr<Executor>\ host,}
 \DoxyCodeLine{01764\ \ \ \ \ \ \ \ \ std::string\ device\_type\ =\ \textcolor{stringliteral}{"{}all"{}},}
-\DoxyCodeLine{01765\ \ \ \ \ \ \ \ \ dpcpp\_queue\_property\ property\ =\ dpcpp\_queue\_property::in\_order);}
+\DoxyCodeLine{01765\ \ \ \ \ \ \ \ \ sycl\_queue\_property\ property\ =\ sycl\_queue\_property::in\_order);}
 \DoxyCodeLine{01766\ }
-\DoxyCodeLine{01767\ \ \ \ \ std::shared\_ptr<Executor>\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_a08b93eb89aaed48d499708398c3d1c4d}{get\_host}}()\ noexcept\ override;}
+\DoxyCodeLine{01767\ \ \ \ \ std::shared\_ptr<Executor>\ \mbox{\hyperlink{classgko_1_1SyclExecutor_afbbf7cb6a334c52efdb053a4bd2c0fdf}{get\_host}}()\ noexcept\ override;}
 \DoxyCodeLine{01768\ }
 \DoxyCodeLine{01769\ \ \ \ \ \mbox{\hyperlink{namespacestd}{std}}::shared\_ptr<const\ \mbox{\hyperlink{classgko_1_1Executor}{Executor}}>\ get\_host()\ const\ noexcept\ override;}
 \DoxyCodeLine{01770\ }
@@ -1009,101 +1009,100 @@
 \DoxyCodeLine{01786\ }
 \DoxyCodeLine{01787\ \ \ \ \ sycl::queue*\ get\_queue()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ queue\_.get();\ \}}
 \DoxyCodeLine{01788\ }
-\DoxyCodeLine{01796\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{get\_num\_devices}}(std::string\ device\_type);}
+\DoxyCodeLine{01796\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1SyclExecutor_a62d3098fcc675546a5601bdd48c3ce77}{get\_num\_devices}}(std::string\ device\_type);}
 \DoxyCodeLine{01797\ }
-\DoxyCodeLine{01803\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<int>\&\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_a04ffb17d22dd9c0f970f25fb77535f33}{get\_subgroup\_sizes}}()\ const\ noexcept}
+\DoxyCodeLine{01803\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<int>\&\ \mbox{\hyperlink{classgko_1_1SyclExecutor_aebd34fe7582f52733846cae91e16edf7}{get\_subgroup\_sizes}}()\ const\ noexcept}
 \DoxyCodeLine{01804\ \ \ \ \ \{}
 \DoxyCodeLine{01805\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>get\_exec\_info().subgroup\_sizes;}
 \DoxyCodeLine{01806\ \ \ \ \ \}}
 \DoxyCodeLine{01807\ }
-\DoxyCodeLine{01813\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_a1a9ef86016a05905955e2d05812bf00d}{get\_num\_computing\_units}}()\ const\ noexcept}
+\DoxyCodeLine{01813\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1SyclExecutor_ab9ae440a81974d4c18c32e117c70dd1a}{get\_num\_computing\_units}}()\ const\ noexcept}
 \DoxyCodeLine{01814\ \ \ \ \ \{}
 \DoxyCodeLine{01815\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>get\_exec\_info().num\_computing\_units;}
 \DoxyCodeLine{01816\ \ \ \ \ \}}
 \DoxyCodeLine{01817\ }
-\DoxyCodeLine{01821\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_a5539608a0027a5ff6b1330d9595e7e58}{get\_num\_subgroups}}()\ const\ noexcept}
+\DoxyCodeLine{01821\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1SyclExecutor_a07997810fc770ff9afe4cdf2729776d9}{get\_num\_subgroups}}()\ const\ noexcept}
 \DoxyCodeLine{01822\ \ \ \ \ \{}
 \DoxyCodeLine{01823\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>get\_exec\_info().num\_computing\_units\ *}
 \DoxyCodeLine{01824\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>get\_exec\_info().num\_pu\_per\_cu;}
 \DoxyCodeLine{01825\ \ \ \ \ \}}
 \DoxyCodeLine{01826\ }
-\DoxyCodeLine{01832\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<int>\&\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_a7803d98c1a2ac3356468557ec6e08d3f}{get\_max\_workitem\_sizes}}()\ const\ noexcept}
+\DoxyCodeLine{01832\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<int>\&\ \mbox{\hyperlink{classgko_1_1SyclExecutor_aebef55269967ecc18e3d8799afc7ed23}{get\_max\_workitem\_sizes}}()\ const\ noexcept}
 \DoxyCodeLine{01833\ \ \ \ \ \{}
 \DoxyCodeLine{01834\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>get\_exec\_info().max\_workitem\_sizes;}
 \DoxyCodeLine{01835\ \ \ \ \ \}}
 \DoxyCodeLine{01836\ }
-\DoxyCodeLine{01842\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_a2a4b81ed45477d3c4d38a340cb994ec5}{get\_max\_workgroup\_size}}()\ const\ noexcept}
+\DoxyCodeLine{01842\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1SyclExecutor_a6c28abadf2ef2e748f6102ffd12fdfc8}{get\_max\_workgroup\_size}}()\ const\ noexcept}
 \DoxyCodeLine{01843\ \ \ \ \ \{}
 \DoxyCodeLine{01844\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>get\_exec\_info().max\_workgroup\_size;}
 \DoxyCodeLine{01845\ \ \ \ \ \}}
 \DoxyCodeLine{01846\ }
-\DoxyCodeLine{01852\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_a950a8f15ace58f5f54af3a9b52a11998}{get\_max\_subgroup\_size}}()\ const\ noexcept}
+\DoxyCodeLine{01852\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgko_1_1SyclExecutor_a5f4f45b1cba6f5ed54e598b572e527bc}{get\_max\_subgroup\_size}}()\ const\ noexcept}
 \DoxyCodeLine{01853\ \ \ \ \ \{}
 \DoxyCodeLine{01854\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>get\_exec\_info().max\_subgroup\_size;}
 \DoxyCodeLine{01855\ \ \ \ \ \}}
 \DoxyCodeLine{01856\ }
-\DoxyCodeLine{01862\ \ \ \ \ std::string\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_ab6ff2a7bc51dca54ef9cce5c836ade2f}{get\_device\_type}}()\ const\ noexcept}
+\DoxyCodeLine{01862\ \ \ \ \ std::string\ \mbox{\hyperlink{classgko_1_1SyclExecutor_a974107877641762ba48b3b542ac2d732}{get\_device\_type}}()\ const\ noexcept}
 \DoxyCodeLine{01863\ \ \ \ \ \{}
 \DoxyCodeLine{01864\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>get\_exec\_info().device\_type;}
 \DoxyCodeLine{01865\ \ \ \ \ \}}
 \DoxyCodeLine{01866\ }
 \DoxyCodeLine{01867\ \textcolor{keyword}{protected}:}
 \DoxyCodeLine{01868\ \ \ \ \ \textcolor{keywordtype}{void}\ set\_device\_property(}
-\DoxyCodeLine{01869\ \ \ \ \ \ \ \ \ dpcpp\_queue\_property\ property\ =\ dpcpp\_queue\_property::in\_order);}
+\DoxyCodeLine{01869\ \ \ \ \ \ \ \ \ sycl\_queue\_property\ property\ =\ sycl\_queue\_property::in\_order);}
 \DoxyCodeLine{01870\ }
-\DoxyCodeLine{01871\ \ \ \ \ \mbox{\hyperlink{classgko_1_1DpcppExecutor}{DpcppExecutor}}(}
-\DoxyCodeLine{01872\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ device\_id,\ std::shared\_ptr<Executor>\ host,}
-\DoxyCodeLine{01873\ \ \ \ \ \ \ \ \ std::string\ device\_type\ =\ \textcolor{stringliteral}{"{}all"{}},}
-\DoxyCodeLine{01874\ \ \ \ \ \ \ \ \ dpcpp\_queue\_property\ property\ =\ dpcpp\_queue\_property::in\_order)}
-\DoxyCodeLine{01875\ \ \ \ \ \ \ \ \ :\ host\_(host)}
-\DoxyCodeLine{01876\ \ \ \ \ \{}
-\DoxyCodeLine{01877\ \ \ \ \ \ \ \ \ std::for\_each(device\_type.begin(),\ device\_type.end(),}
-\DoxyCodeLine{01878\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ [](\textcolor{keywordtype}{char}\&\ c)\ \{\ c\ =\ std::tolower(c);\ \});}
-\DoxyCodeLine{01879\ \ \ \ \ \ \ \ \ this-\/>get\_exec\_info().device\_type\ =\ std::string(device\_type);}
-\DoxyCodeLine{01880\ \ \ \ \ \ \ \ \ this-\/>get\_exec\_info().device\_id\ =\ device\_id;}
-\DoxyCodeLine{01881\ \ \ \ \ \ \ \ \ this-\/>set\_device\_property(property);}
-\DoxyCodeLine{01882\ \ \ \ \ \}}
-\DoxyCodeLine{01883\ }
-\DoxyCodeLine{01884\ \ \ \ \ \textcolor{keywordtype}{void}\ populate\_exec\_info()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{01885\ }
-\DoxyCodeLine{01886\ \ \ \ \ \textcolor{keywordtype}{void}*\ raw\_alloc(size\_type\ size)\ \textcolor{keyword}{const\ override};}
-\DoxyCodeLine{01887\ }
-\DoxyCodeLine{01888\ \ \ \ \ \textcolor{keywordtype}{void}\ raw\_free(\textcolor{keywordtype}{void}*\ ptr)\ \textcolor{keyword}{const}\ \textcolor{keyword}{noexcept}\ \textcolor{keyword}{override};}
-\DoxyCodeLine{01889\ }
-\DoxyCodeLine{01890\ \ \ \ \ GKO\_ENABLE\_FOR\_ALL\_EXECUTORS(GKO\_OVERRIDE\_RAW\_COPY\_TO);}
-\DoxyCodeLine{01891\ }
-\DoxyCodeLine{01892\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(CudaExecutor,\ \textcolor{keyword}{false});}
-\DoxyCodeLine{01893\ }
-\DoxyCodeLine{01894\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(HipExecutor,\ \textcolor{keyword}{false});}
-\DoxyCodeLine{01895\ }
-\DoxyCodeLine{01896\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(ReferenceExecutor,\ \textcolor{keyword}{false});}
-\DoxyCodeLine{01897\ }
-\DoxyCodeLine{01898\ \ \ \ \ \textcolor{keywordtype}{bool}\ verify\_memory\_to(\textcolor{keyword}{const}\ OmpExecutor*\ dest\_exec)\ \textcolor{keyword}{const\ override};}
-\DoxyCodeLine{01899\ }
-\DoxyCodeLine{01900\ \ \ \ \ \textcolor{keywordtype}{bool}\ verify\_memory\_to(\textcolor{keyword}{const}\ DpcppExecutor*\ dest\_exec)\ \textcolor{keyword}{const\ override};}
-\DoxyCodeLine{01901\ }
-\DoxyCodeLine{01902\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{01903\ \ \ \ \ std::shared\_ptr<Executor>\ host\_;}
-\DoxyCodeLine{01904\ }
-\DoxyCodeLine{01905\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
-\DoxyCodeLine{01906\ \ \ \ \ \textcolor{keyword}{using\ }queue\_manager\ =\ std::unique\_ptr<T,\ std::function<void(T*)>>;}
-\DoxyCodeLine{01907\ \ \ \ \ queue\_manager<sycl::queue>\ queue\_;}
-\DoxyCodeLine{01908\ \};}
+\DoxyCodeLine{01871\ \ \ \ \ \mbox{\hyperlink{classgko_1_1SyclExecutor}{SyclExecutor}}(\textcolor{keywordtype}{int}\ device\_id,\ std::shared\_ptr<Executor>\ host,}
+\DoxyCodeLine{01872\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ device\_type\ =\ \textcolor{stringliteral}{"{}all"{}},}
+\DoxyCodeLine{01873\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ sycl\_queue\_property\ property\ =\ sycl\_queue\_property::in\_order)}
+\DoxyCodeLine{01874\ \ \ \ \ \ \ \ \ :\ host\_(host)}
+\DoxyCodeLine{01875\ \ \ \ \ \{}
+\DoxyCodeLine{01876\ \ \ \ \ \ \ \ \ std::for\_each(device\_type.begin(),\ device\_type.end(),}
+\DoxyCodeLine{01877\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ [](\textcolor{keywordtype}{char}\&\ c)\ \{\ c\ =\ std::tolower(c);\ \});}
+\DoxyCodeLine{01878\ \ \ \ \ \ \ \ \ this-\/>get\_exec\_info().device\_type\ =\ std::string(device\_type);}
+\DoxyCodeLine{01879\ \ \ \ \ \ \ \ \ this-\/>get\_exec\_info().device\_id\ =\ device\_id;}
+\DoxyCodeLine{01880\ \ \ \ \ \ \ \ \ this-\/>set\_device\_property(property);}
+\DoxyCodeLine{01881\ \ \ \ \ \}}
+\DoxyCodeLine{01882\ }
+\DoxyCodeLine{01883\ \ \ \ \ \textcolor{keywordtype}{void}\ populate\_exec\_info()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{01884\ }
+\DoxyCodeLine{01885\ \ \ \ \ \textcolor{keywordtype}{void}*\ raw\_alloc(size\_type\ size)\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{01886\ }
+\DoxyCodeLine{01887\ \ \ \ \ \textcolor{keywordtype}{void}\ raw\_free(\textcolor{keywordtype}{void}*\ ptr)\ \textcolor{keyword}{const}\ \textcolor{keyword}{noexcept}\ \textcolor{keyword}{override};}
+\DoxyCodeLine{01888\ }
+\DoxyCodeLine{01889\ \ \ \ \ GKO\_ENABLE\_FOR\_ALL\_EXECUTORS(GKO\_OVERRIDE\_RAW\_COPY\_TO);}
+\DoxyCodeLine{01890\ }
+\DoxyCodeLine{01891\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(CudaExecutor,\ \textcolor{keyword}{false});}
+\DoxyCodeLine{01892\ }
+\DoxyCodeLine{01893\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(HipExecutor,\ \textcolor{keyword}{false});}
+\DoxyCodeLine{01894\ }
+\DoxyCodeLine{01895\ \ \ \ \ GKO\_DEFAULT\_OVERRIDE\_VERIFY\_MEMORY(ReferenceExecutor,\ \textcolor{keyword}{false});}
+\DoxyCodeLine{01896\ }
+\DoxyCodeLine{01897\ \ \ \ \ \textcolor{keywordtype}{bool}\ verify\_memory\_to(\textcolor{keyword}{const}\ OmpExecutor*\ dest\_exec)\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{01898\ }
+\DoxyCodeLine{01899\ \ \ \ \ \textcolor{keywordtype}{bool}\ verify\_memory\_to(\textcolor{keyword}{const}\ SyclExecutor*\ dest\_exec)\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{01900\ }
+\DoxyCodeLine{01901\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{01902\ \ \ \ \ std::shared\_ptr<Executor>\ host\_;}
+\DoxyCodeLine{01903\ }
+\DoxyCodeLine{01904\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{01905\ \ \ \ \ \textcolor{keyword}{using\ }queue\_manager\ =\ std::unique\_ptr<T,\ std::function<void(T*)>>;}
+\DoxyCodeLine{01906\ \ \ \ \ queue\_manager<sycl::queue>\ queue\_;}
+\DoxyCodeLine{01907\ \};}
+\DoxyCodeLine{01908\ }
 \DoxyCodeLine{01909\ }
-\DoxyCodeLine{01910\ }
-\DoxyCodeLine{01911\ \textcolor{keyword}{namespace\ }kernels\ \{}
-\DoxyCodeLine{01912\ \textcolor{keyword}{namespace\ }dpcpp\ \{}
-\DoxyCodeLine{01913\ \textcolor{keyword}{using\ }DefaultExecutor\ =\ DpcppExecutor;}
-\DoxyCodeLine{01914\ \}\ \ \textcolor{comment}{//\ namespace\ dpcpp}}
-\DoxyCodeLine{01915\ \}\ \ \textcolor{comment}{//\ namespace\ kernels}}
+\DoxyCodeLine{01910\ \textcolor{keyword}{namespace\ }kernels\ \{}
+\DoxyCodeLine{01911\ \textcolor{keyword}{namespace\ }dpcpp\ \{}
+\DoxyCodeLine{01912\ \textcolor{keyword}{using\ }DefaultExecutor\ =\ SyclExecutor;}
+\DoxyCodeLine{01913\ \}\ \ \textcolor{comment}{//\ namespace\ dpcpp}}
+\DoxyCodeLine{01914\ \}\ \ \textcolor{comment}{//\ namespace\ kernels}}
+\DoxyCodeLine{01915\ }
 \DoxyCodeLine{01916\ }
-\DoxyCodeLine{01917\ }
-\DoxyCodeLine{01918\ \textcolor{preprocessor}{\#undef\ GKO\_OVERRIDE\_RAW\_COPY\_TO}}
+\DoxyCodeLine{01917\ \textcolor{preprocessor}{\#undef\ GKO\_OVERRIDE\_RAW\_COPY\_TO}}
+\DoxyCodeLine{01918\ }
 \DoxyCodeLine{01919\ }
-\DoxyCodeLine{01920\ }
-\DoxyCodeLine{01921\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
+\DoxyCodeLine{01920\ \}\ \ \textcolor{comment}{//\ namespace\ gko}}
+\DoxyCodeLine{01921\ }
 \DoxyCodeLine{01922\ }
-\DoxyCodeLine{01923\ }
-\DoxyCodeLine{01924\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_PUBLIC\_CORE\_BASE\_EXECUTOR\_HPP\_}}
+\DoxyCodeLine{01923\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//\ GKO\_PUBLIC\_CORE\_BASE\_EXECUTOR\_HPP\_}}
 
 \end{DoxyCode}

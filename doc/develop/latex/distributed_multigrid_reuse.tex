@@ -113,7 +113,7 @@ A distributed program needs both global and local indices.
 \DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{gko::distributed::Matrix<ValueType,\ LocalIndexType,\ GlobalIndexType>}};}
 \DoxyCodeLine{\textcolor{keyword}{using\ }vec\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
 \DoxyCodeLine{\textcolor{keyword}{using\ }part\_type\ =}
-\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{gko::distributed::Partition<LocalIndexType,\ GlobalIndexType>}};}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1partition}{gko::distributed::partition<LocalIndexType,\ GlobalIndexType>}};}
 \DoxyCodeLine{\textcolor{keyword}{using\ }cg\ =\ \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<ValueType>}};}
 \DoxyCodeLine{\textcolor{keyword}{using\ }schwarz\ =}
 \DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1preconditioner_1_1Schwarz}{gko::distributed::preconditioner::Schwarz}}<ValueType,\ LocalIndexType,}
@@ -181,16 +181,16 @@ User input settings\+:
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \}\},}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}dpcpp"{}},\ [](MPI\_Comm\ comm)\ \{}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ device\_id\ =\ 0;}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}gpu"{}}))\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classgko_1_1SyclExecutor_a62d3098fcc675546a5601bdd48c3ce77}{gko::SyclExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}gpu"{}}))\ \{}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}gpu"{}}));}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}cpu"{}}))\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1SyclExecutor_a62d3098fcc675546a5601bdd48c3ce77}{gko::SyclExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}gpu"{}}));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classgko_1_1SyclExecutor_a62d3098fcc675546a5601bdd48c3ce77}{gko::SyclExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}cpu"{}}))\ \{}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}cpu"{}}));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1SyclExecutor_a62d3098fcc675546a5601bdd48c3ce77}{gko::SyclExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}cpu"{}}));}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}No\ suitable\ DPC++\ devices"{}});}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}No\ suitable\ SYCL\ devices"{}});}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_a3e5ed746aa00240f21de07791765270f}{gko::DpcppExecutor::create}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1SyclExecutor_a67ee57353a545af2b603da281f028e07}{gko::SyclExecutor::create}}(}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id,\ \mbox{\hyperlink{classgko_1_1ReferenceExecutor_a8d1589ec28d78a8376d332e20a9a5ba3}{gko::ReferenceExecutor::create}}());}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \}\}\};}
 \DoxyCodeLine{}
@@ -478,7 +478,7 @@ The first iteration uses generate(), the second one records the hierarchy, and t
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1Matrix}{gko::distributed::Matrix<ValueType,\ LocalIndexType,\ GlobalIndexType>}};}
 \DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }vec\ =\ \mbox{\hyperlink{classgko_1_1matrix_1_1MultiVector}{gko::matrix::MultiVector<ValueType>}};}
 \DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }part\_type\ =}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1Partition}{gko::distributed::Partition<LocalIndexType,\ GlobalIndexType>}};}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1partition}{gko::distributed::partition<LocalIndexType,\ GlobalIndexType>}};}
 \DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }cg\ =\ \mbox{\hyperlink{classgko_1_1solver_1_1Cg}{gko::solver::Cg<ValueType>}};}
 \DoxyCodeLine{\ \ \ \ \textcolor{keyword}{using\ }schwarz\ =}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \mbox{\hyperlink{classgko_1_1distributed_1_1preconditioner_1_1Schwarz}{gko::distributed::preconditioner::Schwarz}}<ValueType,\ LocalIndexType,}
@@ -529,16 +529,16 @@ The first iteration uses generate(), the second one records the hierarchy, and t
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \}\},}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \{\textcolor{stringliteral}{"{}dpcpp"{}},\ [](MPI\_Comm\ comm)\ \{}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ device\_id\ =\ 0;}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}gpu"{}}))\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classgko_1_1SyclExecutor_a62d3098fcc675546a5601bdd48c3ce77}{gko::SyclExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}gpu"{}}))\ \{}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}gpu"{}}));}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}cpu"{}}))\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1SyclExecutor_a62d3098fcc675546a5601bdd48c3ce77}{gko::SyclExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}gpu"{}}));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classgko_1_1SyclExecutor_a62d3098fcc675546a5601bdd48c3ce77}{gko::SyclExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}cpu"{}}))\ \{}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id\ =\ \mbox{\hyperlink{namespacegko_1_1mpi_a89bb07717ad0057198feb6334b04caa0}{gko::mpi::map\_rank\_to\_device\_id}}(}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_adf306338233c8e8aca0dec96aefe5d93}{gko::DpcppExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}cpu"{}}));}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ comm,\ \mbox{\hyperlink{classgko_1_1SyclExecutor_a62d3098fcc675546a5601bdd48c3ce77}{gko::SyclExecutor::get\_num\_devices}}(\textcolor{stringliteral}{"{}cpu"{}}));}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}No\ suitable\ DPC++\ devices"{}});}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}No\ suitable\ SYCL\ devices"{}});}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1DpcppExecutor_a3e5ed746aa00240f21de07791765270f}{gko::DpcppExecutor::create}}(}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classgko_1_1SyclExecutor_a67ee57353a545af2b603da281f028e07}{gko::SyclExecutor::create}}(}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ device\_id,\ \mbox{\hyperlink{classgko_1_1ReferenceExecutor_a8d1589ec28d78a8376d332e20a9a5ba3}{gko::ReferenceExecutor::create}}());}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \}\}\};}
 \DoxyCodeLine{}

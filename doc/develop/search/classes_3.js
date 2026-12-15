@@ -27,7 +27,5 @@ var searchData=
   ['dimensionmismatch_24',['DimensionMismatch',['../classgko_1_1DimensionMismatch.html',1,'gko']]],
   ['direct_25',['Direct',['../classgko_1_1experimental_1_1solver_1_1Direct.html',1,'gko::experimental::solver']]],
   ['distributedbase_26',['DistributedBase',['../classgko_1_1distributed_1_1DistributedBase.html',1,'gko::distributed']]],
-  ['div_27',['div',['../structgko_1_1accessor_1_1div.html',1,'gko::accessor']]],
-  ['dpcppexecutor_28',['DpcppExecutor',['../classgko_1_1DpcppExecutor.html',1,'gko']]],
-  ['dpcpptimer_29',['DpcppTimer',['../classgko_1_1DpcppTimer.html',1,'gko']]]
+  ['div_27',['div',['../structgko_1_1accessor_1_1div.html',1,'gko::accessor']]]
 ];

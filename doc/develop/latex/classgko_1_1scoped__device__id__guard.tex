@@ -20,8 +20,8 @@ This move-\/only class uses RAII to set the device id within a scoped block, if 
 \begin{DoxyCompactList}\small\item\em Create a scoped device id from an \doxylink{classgko_1_1CudaExecutor}{Cuda\+Executor}. \end{DoxyCompactList}\item 
 \mbox{\hyperlink{classgko_1_1scoped__device__id__guard_a97bba4ea5903f97038952382e9dcd702}{scoped\+\_\+device\+\_\+id\+\_\+guard}} (\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}} \mbox{\hyperlink{classgko_1_1HipExecutor}{Hip\+Executor}} \texorpdfstring{$\ast$}{*}exec, \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{int}} device\+\_\+id)
 \begin{DoxyCompactList}\small\item\em Create a scoped device id from an \doxylink{classgko_1_1HipExecutor}{Hip\+Executor}. \end{DoxyCompactList}\item 
-\mbox{\hyperlink{classgko_1_1scoped__device__id__guard_a3cc19e477c4992b07b22491841bfd9e0}{scoped\+\_\+device\+\_\+id\+\_\+guard}} (\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}} \mbox{\hyperlink{classgko_1_1DpcppExecutor}{Dpcpp\+Executor}} \texorpdfstring{$\ast$}{*}exec, \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{int}} device\+\_\+id)
-\begin{DoxyCompactList}\small\item\em Create a scoped device id from an \doxylink{classgko_1_1DpcppExecutor}{Dpcpp\+Executor}. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classgko_1_1scoped__device__id__guard_afc339740875f2f18858de0887904aa40}{scoped\+\_\+device\+\_\+id\+\_\+guard}} (\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}} \mbox{\hyperlink{classgko_1_1SyclExecutor}{Sycl\+Executor}} \texorpdfstring{$\ast$}{*}exec, \mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{int}} device\+\_\+id)
+\begin{DoxyCompactList}\small\item\em Create a scoped device id from an \doxylink{classgko_1_1SyclExecutor}{Sycl\+Executor}. \end{DoxyCompactList}\item 
 \Hypertarget{classgko_1_1scoped__device__id__guard_ae28c802d71f258d484e466aa9f403a43}\label{classgko_1_1scoped__device__id__guard_ae28c802d71f258d484e466aa9f403a43} 
 {\bfseries scoped\+\_\+device\+\_\+id\+\_\+guard} (\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}} \mbox{\hyperlink{classgko_1_1scoped__device__id__guard}{scoped\+\_\+device\+\_\+id\+\_\+guard}} \&)=\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{delete}}
 \item 
@@ -39,7 +39,7 @@ This move-\/only class uses RAII to set the device id within a scoped block, if 
 \doxysubsection{Detailed Description}
 This move-\/only class uses RAII to set the device id within a scoped block, if necessary. 
 
-The class behaves similar to std\+::scoped\+\_\+lock. The scoped guard will make sure that the device code is run on the correct device within one scoped block, when run with multiple devices. Depending on the executor it will record the current device id and set the device id to the one being passed in. After the scope has been exited, the destructor sets the device\+\_\+id back to the one before entering the scope. The \doxylink{classgko_1_1OmpExecutor}{Omp\+Executor} and \doxylink{classgko_1_1DpcppExecutor}{Dpcpp\+Executor} don\textquotesingle{}t require setting an device id, so in those cases, the class is a no-\/op.
+The class behaves similar to std\+::scoped\+\_\+lock. The scoped guard will make sure that the device code is run on the correct device within one scoped block, when run with multiple devices. Depending on the executor it will record the current device id and set the device id to the one being passed in. After the scope has been exited, the destructor sets the device\+\_\+id back to the one before entering the scope. The \doxylink{classgko_1_1OmpExecutor}{Omp\+Executor} and \doxylink{classgko_1_1SyclExecutor}{Sycl\+Executor} don\textquotesingle{}t require setting an device id, so in those cases, the class is a no-\/op.
 
 The device id scope has to be constructed from a executor with concrete type (not plain \doxylink{classgko_1_1Executor}{Executor}) and a device id. Only the type of the executor object is relevant, so the pointer will not be accessed, and may even be a nullptr. From the executor type the correct derived class of detail\+::generic\+\_\+scoped\+\_\+device\+\_\+id\+\_\+guard is picked. The following illustrates the usage of this class\+: 
 \begin{DoxyCode}{0}
@@ -129,15 +129,15 @@ The resulting object will set the hip device id accordingly.
 {\em device\+\_\+id} & The device id to use within the scope. \\
 \hline
 \end{DoxyParams}
-\Hypertarget{classgko_1_1scoped__device__id__guard_a3cc19e477c4992b07b22491841bfd9e0}\label{classgko_1_1scoped__device__id__guard_a3cc19e477c4992b07b22491841bfd9e0} 
+\Hypertarget{classgko_1_1scoped__device__id__guard_afc339740875f2f18858de0887904aa40}\label{classgko_1_1scoped__device__id__guard_afc339740875f2f18858de0887904aa40} 
 \index{gko::scoped\_device\_id\_guard@{gko::scoped\_device\_id\_guard}!scoped\_device\_id\_guard@{scoped\_device\_id\_guard}}
 \index{scoped\_device\_id\_guard@{scoped\_device\_id\_guard}!gko::scoped\_device\_id\_guard@{gko::scoped\_device\_id\_guard}}
 \doxysubsubsection{\texorpdfstring{scoped\_device\_id\_guard()}{scoped\_device\_id\_guard()}\hspace{0.1cm}{\footnotesize\ttfamily [5/5]}}
-{\footnotesize\ttfamily gko\+::scoped\+\_\+device\+\_\+id\+\_\+guard\+::scoped\+\_\+device\+\_\+id\+\_\+guard (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}} \mbox{\hyperlink{classgko_1_1DpcppExecutor}{Dpcpp\+Executor}} \texorpdfstring{$\ast$}{*}}]{exec,  }\item[{\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{int}}}]{device\+\_\+id }\end{DoxyParamCaption})}
+{\footnotesize\ttfamily gko\+::scoped\+\_\+device\+\_\+id\+\_\+guard\+::scoped\+\_\+device\+\_\+id\+\_\+guard (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{const}} \mbox{\hyperlink{classgko_1_1SyclExecutor}{Sycl\+Executor}} \texorpdfstring{$\ast$}{*}}]{exec,  }\item[{\mbox{\hyperlink{namespacegko_a0059e27f8f4bc348ff65c1e60caf47c8}{int}}}]{device\+\_\+id }\end{DoxyParamCaption})}
 
 
 
-Create a scoped device id from an \doxylink{classgko_1_1DpcppExecutor}{Dpcpp\+Executor}. 
+Create a scoped device id from an \doxylink{classgko_1_1SyclExecutor}{Sycl\+Executor}. 
 
 The resulting object will be a noop.
 

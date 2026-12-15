@@ -2,9 +2,9 @@ var searchData=
 [
   ['half_0',['half',['../classgko_1_1half.html',1,'gko']]],
   ['handled_20by_20clangformat_1',['Other Code Formatting not handled by ClangFormat',['../contributing_guidelines.html#autotoc_md59',1,'']]],
-  ['has_5fconnected_5fparts_2',['has_connected_parts',['../classgko_1_1distributed_1_1Partition.html#a187b8b9c777680511b25e01710f02be3',1,'gko::distributed::Partition']]],
+  ['has_5fconnected_5fparts_2',['has_connected_parts',['../classgko_1_1distributed_1_1partition.html#a1c825f746fd1b08694d7e4b6970e3136',1,'gko::distributed::partition']]],
   ['has_5fconverged_3',['has_converged',['../classgko_1_1stopping__status.html#a825e74142fdaf17e9570d06db0b378db',1,'gko::stopping_status::has_converged()'],['../classgko_1_1log_1_1Convergence.html#a137eb7b867e64fdf158ddf2c0a8add60',1,'gko::log::Convergence::has_converged()']]],
-  ['has_5fordered_5fparts_4',['has_ordered_parts',['../classgko_1_1distributed_1_1Partition.html#a1317294189e879fbc3ac686e1946b8d9',1,'gko::distributed::Partition']]],
+  ['has_5fordered_5fparts_4',['has_ordered_parts',['../classgko_1_1distributed_1_1partition.html#a25c3b3d8c29ac84f73526873cd57198f',1,'gko::distributed::partition']]],
   ['has_5fstopped_5',['has_stopped',['../classgko_1_1stopping__status.html#af374c7164dcf3adb27a15a669714abcc',1,'gko::stopping_status']]],
   ['has_5fwith_5fcriteria_6',['has_with_criteria',['../structgko_1_1solver_1_1has__with__criteria.html',1,'gko::solver']]],
   ['header_7',['Main header',['../contributing_guidelines.html#autotoc_md57',1,'']]],
