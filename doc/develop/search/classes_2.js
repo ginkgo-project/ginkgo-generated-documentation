@@ -42,7 +42,7 @@ var searchData=
   ['convertibleto_3c_20hybrid_3c_20default_5fprecision_2c_20int32_20_3e_20_3e_39',['ConvertibleTo&lt; Hybrid&lt; default_precision, int32 &gt; &gt;',['../classgko_1_1ConvertibleTo.html',1,'gko']]],
   ['convertibleto_3c_20hybrid_3c_20default_5fprecision_2c_20int64_20_3e_20_3e_40',['ConvertibleTo&lt; Hybrid&lt; default_precision, int64 &gt; &gt;',['../classgko_1_1ConvertibleTo.html',1,'gko']]],
   ['convertibleto_3c_20hybrid_3c_20next_5fprecision_3c_20default_5fprecision_20_3e_2c_20int32_20_3e_20_3e_41',['ConvertibleTo&lt; Hybrid&lt; next_precision&lt; default_precision &gt;, int32 &gt; &gt;',['../classgko_1_1ConvertibleTo.html',1,'gko']]],
-  ['convertibleto_3c_20identity_3c_20default_5fprecision_20_3e_20_3e_42',['ConvertibleTo&lt; Identity&lt; default_precision &gt; &gt;',['../classgko_1_1ConvertibleTo.html',1,'gko']]],
+  ['convertibleto_3c_20identity_20_3e_42',['ConvertibleTo&lt; Identity &gt;',['../classgko_1_1ConvertibleTo.html',1,'gko']]],
   ['convertibleto_3c_20jacobi_3c_20default_5fprecision_2c_20int32_20_3e_20_3e_43',['ConvertibleTo&lt; Jacobi&lt; default_precision, int32 &gt; &gt;',['../classgko_1_1ConvertibleTo.html',1,'gko']]],
   ['convertibleto_3c_20matrix_3a_3adense_3c_20default_5fprecision_20_3e_20_3e_44',['ConvertibleTo&lt; matrix::Dense&lt; default_precision &gt; &gt;',['../classgko_1_1ConvertibleTo.html',1,'gko']]],
   ['convertibleto_3c_20matrix_3c_20default_5fprecision_2c_20int32_2c_20int64_20_3e_20_3e_45',['ConvertibleTo&lt; Matrix&lt; default_precision, int32, int64 &gt; &gt;',['../classgko_1_1ConvertibleTo.html',1,'gko']]],

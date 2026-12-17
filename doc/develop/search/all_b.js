@@ -48,7 +48,7 @@ var searchData=
   ['enablecloneable_3c_20fft2_20_3e_45',['EnableCloneable&lt; Fft2 &gt;',['../classgko_1_1EnableCloneable.html',1,'gko']]],
   ['enablecloneable_3c_20fft3_20_3e_46',['EnableCloneable&lt; Fft3 &gt;',['../classgko_1_1EnableCloneable.html',1,'gko']]],
   ['enablecloneable_3c_20hybrid_3c_20default_5fprecision_2c_20int32_20_3e_20_3e_47',['EnableCloneable&lt; Hybrid&lt; default_precision, int32 &gt; &gt;',['../classgko_1_1EnableCloneable.html',1,'gko']]],
-  ['enablecloneable_3c_20identity_3c_20default_5fprecision_20_3e_20_3e_48',['EnableCloneable&lt; Identity&lt; default_precision &gt; &gt;',['../classgko_1_1EnableCloneable.html',1,'gko']]],
+  ['enablecloneable_3c_20identity_20_3e_48',['EnableCloneable&lt; Identity &gt;',['../classgko_1_1EnableCloneable.html',1,'gko']]],
   ['enablecloneable_3c_20jacobi_3c_20default_5fprecision_2c_20int32_20_3e_20_3e_49',['EnableCloneable&lt; Jacobi&lt; default_precision, int32 &gt; &gt;',['../classgko_1_1EnableCloneable.html',1,'gko']]],
   ['enablecloneable_3c_20matrix_3c_20default_5fprecision_2c_20int32_2c_20int64_20_3e_20_3e_50',['EnableCloneable&lt; Matrix&lt; default_precision, int32, int64 &gt; &gt;',['../classgko_1_1EnableCloneable.html',1,'gko']]],
   ['enablecloneable_3c_20multivector_3c_20default_5fprecision_20_3e_20_3e_51',['EnableCloneable&lt; MultiVector&lt; default_precision &gt; &gt;',['../classgko_1_1EnableCloneable.html',1,'gko']]],
